@@ -25,9 +25,7 @@ This repository was assembled from the original project workspace. The original 
 | `ncRNAdatabase/` | `website/` | copied | Django website; venv, staticfiles, .env, .idea, __pycache__ and the 354 MB expression matrix TSV removed |
 | `scripts/release_sqlite/` | `release/sqlite/` | copied | build and verify the offline SQLite release; wheelhouse not included |
 | `scripts/website/` | `release/data_package/` | copied | export and validate the website data package |
-| `scripts/manuscript/` | `manuscript/` | copied | manuscript revision scripts; manuscript text and response letter not included |
 | `local_env/*.py, *.md` | `tools/local_env/` | copied | local MySQL preview environment; .venv, R-library, runtime and reports not included |
-| `deployment/linux-container/` | `deployment/linux_container/` | copied | deployment notes; `reference/` (contains login details) and the docx template not included; server addresses replaced with `<SERVER_IP>` |
 | `test/00_env/environment.yml` | `configs/environment.yml` | copied | conda environment |
 | `cell_annotation_methodology_for_expert_review.md` | `docs/methods/cell_annotation_methodology.md` | copied |  |
 | `model_design_v1.md` | `docs/methods/model_design_v1.md` | copied |  |
@@ -63,7 +61,7 @@ The 26 early scripts in `Rscript/` had Chinese file names. They were renamed to 
 
 ## Path rewrites
 
-Hard-coded absolute paths in the analysis scripts were replaced with `file.path(PROJECT_ROOT, ...)` (R) or `os.path.join(PROJECT_ROOT, ...)` (Python). In Python scripts under `release/`, `manuscript/` and `tools/local_env/`, `Path(__file__).resolve().parents[2]` now reads `AGENCRNA_ROOT`.
+Hard-coded absolute paths in the analysis scripts were replaced with `file.path(PROJECT_ROOT, ...)` (R) or `os.path.join(PROJECT_ROOT, ...)` (Python). In Python scripts under `release/` and `tools/local_env/`, `Path(__file__).resolve().parents[2]` now reads `AGENCRNA_ROOT`.
 
 | File | Rewrites |
 |---|---|
@@ -180,35 +178,6 @@ Hard-coded absolute paths in the analysis scripts were replaced with `file.path(
 | `analysis/pipeline/09_aging_ncrna/35_fdr005_go_kegg_enrichment.R` | 4 |
 | `analysis/pipeline/09_aging_ncrna/36_add_ncrna_biotype_column.R` | 3 |
 | `analysis/pipeline/09_aging_ncrna/check_age_col.R` | 1 |
-| `manuscript/analyze_major5_regions.py` | 1 |
-| `manuscript/audit_actual_batch_workflow.py` | 1 |
-| `manuscript/audit_response_v2.py` | 1 |
-| `manuscript/build_response_materials.py` | 1 |
-| `manuscript/build_revision_plan.py` | 1 |
-| `manuscript/bundle_response_evidence.py` | 1 |
-| `manuscript/finalize_enrichment_step10.py` | 1 |
-| `manuscript/package_major5_regions.py` | 1 |
-| `manuscript/package_response_evidence.py` | 1 |
-| `manuscript/remove_permutation_step09.py` | 1 |
-| `manuscript/render_figure5_step09.py` | 1 |
-| `manuscript/render_revision_plan.py` | 1 |
-| `manuscript/replace_figures_step04.py` | 1 |
-| `manuscript/response_annotation_audit.py` | 1 |
-| `manuscript/response_statistics.py` | 1 |
-| `manuscript/revise_abstract_step01.py` | 1 |
-| `manuscript/revise_age_analysis_step08.py` | 1 |
-| `manuscript/revise_annotation_step07.py` | 1 |
-| `manuscript/revise_enrichment_step10.py` | 1 |
-| `manuscript/revise_integration_step06.py` | 1 |
-| `manuscript/revise_introduction_step02.py` | 1 |
-| `manuscript/revise_methods_step05.py` | 1 |
-| `manuscript/run_major5_r.py` | 1 |
-| `manuscript/run_response_r.py` | 1 |
-| `manuscript/supplement_metadata_step03.py` | 1 |
-| `manuscript/verify_abstract_word_step01.py` | 1 |
-| `manuscript/verify_major5_regions.py` | 1 |
-| `manuscript/verify_response_inputs.py` | 1 |
-| `manuscript/verify_revision_word.py` | 1 |
 | `release/data_package/finalize_data_package.py` | 1 |
 | `release/data_package/finalize_final25_markers.py` | 1 |
 | `release/data_package/prepare_data_package.py` | 1 |

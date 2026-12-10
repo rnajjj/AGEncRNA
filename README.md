@@ -42,9 +42,7 @@ AGEncRNA/
 ├── release/
 │   ├── data_package/            export the website data package from analysis results and validate it
 │   └── sqlite/                  build and verify the offline SQLite release
-├── manuscript/                  plotting, statistics and checking scripts used in manuscript revision
 ├── tools/local_env/             helper scripts for a local MySQL preview environment
-├── deployment/linux_container/  Linux container deployment and upgrade notes
 ├── configs/                     environment and path configuration
 ├── docs/                        method notes and release notes
 └── MIGRATION.md                 map from the original workspace to this repository
@@ -134,7 +132,7 @@ Please contact the authors for access. <!-- TODO: add the Zenodo/GEO link once t
 ## Notes
 
 - `analysis/legacy/` holds early exploratory scripts. Some files mix shell commands and notes into the R code and cannot be sourced directly; their paths were not rewritten. They are kept for reference only.
-- Scripts under `release/`, `manuscript/` and `tools/local_env/` also use `AGENCRNA_ROOT` to find data and output folders in the original workspace.
+- Scripts under `release/` and `tools/local_env/` also use `AGENCRNA_ROOT` to find data and output folders in the original workspace.
 - The website secret key and database password are read only from environment variables or `website/.env`; `.env` is excluded by `.gitignore`.
 - See [MIGRATION.md](MIGRATION.md) for how original files map to this repository.
 

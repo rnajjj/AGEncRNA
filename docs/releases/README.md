@@ -14,5 +14,3 @@ The release package's default port is still 8001; when running several versions 
 
 User-facing text in the figures and pages is in English. The database contains 607079 cells, 43459 genes, 803949479 nonzero expression values, and the original Marker and ncRNA candidate results.
 The offline package still requires the target machine to already have 64-bit Python 3.12 with venv support; neither MySQL nor an R environment is needed.
-
-For migration steps see the [upload notes](../deployment/linux-container/upload-v1.1.0.md); for acceptance records see the [delivery report](../local_env/reports/expression-release/delivery.md).
