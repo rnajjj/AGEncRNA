@@ -1,0 +1,40 @@
+{% extends 'aging_base.html' %}
+{% load static ncrna_display %}
+{% block title %}{{ candidate.gene }} · {{ candidate.analysis_unit|unit_label }}{% endblock %}
+{% block content %}
+<a href="{% url 'aging_candidates' %}" class="back-link">← All candidates</a>
+<div class="page-heading detail-heading"><div><p class="section-label">{{ candidate.analysis_unit|unit_label }}</p><h1>{{ candidate.gene }}</h1><p class="text-muted">{{ candidate.ncrna_biotype }} · Age-associated ncRNA candidate</p></div><span class="direction direction-{{ candidate.direction }}">{{ candidate.get_direction_display }}</span></div>
+<div class="row summary-row">
+    <div class="col-md-4"><div class="summary-card"><strong>{{ candidate.fdr_ncrna_subset|scientific }}</strong><span>ncRNA-subset FDR</span></div></div>
+    <div class="col-md-4"><div class="summary-card"><strong>{{ candidate.logfc_per_year|signed_number }}</strong><span>Age coefficient · logFC / year</span></div></div>
+    <div class="col-md-4"><div class="summary-card"><strong>{{ partner_total }}</strong><span>Coexpressed mRNA partners</span></div></div>
+</div>
+<div class="row plot-row">
+    <div class="col-lg-6"><section class="content-card"><h2>Age trend</h2><a href="{% static candidate.age_trend_image %}" target="_blank" rel="noopener"><img class="candidate-plot" src="{% static candidate.age_trend_image %}" alt="{{ candidate.gene }} age trend in {{ candidate.analysis_unit|unit_label }}" decoding="async"></a><a class="image-link" href="{% static candidate.age_trend_image %}" target="_blank" rel="noopener">Open full-size age trend</a></section></div>
+    <div class="col-lg-6"><section class="content-card"><h2>Correlation distribution</h2><a href="{% static candidate.correlation_histogram_image %}" target="_blank" rel="noopener"><img class="candidate-plot" src="{% static candidate.correlation_histogram_image %}" alt="{{ candidate.gene }} correlation distribution in {{ candidate.analysis_unit|unit_label }}" decoding="async"></a><a class="image-link" href="{% static candidate.correlation_histogram_image %}" target="_blank" rel="noopener">Open full-size correlation distribution</a></section></div>
+</div>
+<section id="partner-genes" class="content-card">
+    <div class="table-heading"><h2>Coexpressed mRNA partners</h2><a class="btn btn-outline-teal btn-sm" href="{{ partners_csv }}" download>Download filtered partners CSV</a></div>
+    <p class="text-muted">Ranked by absolute Spearman correlation; signed coefficients are retained.</p>
+    <form method="get" action="#partner-genes" class="form-inline table-filter">
+        <label for="partner-search" class="mr-2">mRNA gene</label><input id="partner-search" name="partner_q" value="{{ partner_q }}" class="form-control mr-2" maxlength="200" placeholder="Search partners">
+        <input type="hidden" name="term_q" value="{{ term_q }}"><input type="hidden" name="database" value="{{ database }}"><input type="hidden" name="significance" value="{{ significance }}"><input type="hidden" name="term_page" value="{{ terms.number }}">
+        <button type="submit" class="btn btn-teal">Search partners</button>
+    </form>
+    <div class="table-responsive"><table class="table table-hover"><thead><tr><th scope="col">Rank</th><th scope="col">mRNA gene</th><th scope="col">Spearman r</th></tr></thead><tbody>{% for row in partners %}<tr><td>{{ row.rank }}</td><td>{{ row.mrna_gene }}</td><td class="numeric">{{ row.spearman_r|signed_number }}</td></tr>{% empty %}<tr><td colspan="3" class="empty-state">No partner genes match this search.</td></tr>{% endfor %}</tbody></table></div>
+    <nav class="table-pagination" aria-label="Partner pagination"><span>{{ partners.paginator.count }} matching partners · Page {{ partners.number }} of {{ partners.paginator.num_pages }}</span><div>{% if partner_previous %}<a class="btn btn-outline-secondary btn-sm" href="{{ partner_previous }}">Previous partners</a>{% endif %}{% if partner_next %}<a class="btn btn-outline-secondary btn-sm" href="{{ partner_next }}">Next partners</a>{% endif %}</div></nav>
+</section>
+<section id="enrichment" class="content-card">
+    <div class="table-heading"><h2>GO / KEGG enrichment</h2><a class="btn btn-outline-teal btn-sm" href="{{ terms_csv }}" download>Download filtered enrichment CSV</a></div>
+    <form method="get" action="#enrichment" class="row align-items-end table-filter">
+        <div class="col-lg-4 form-group"><label for="term-search">Term ID or description</label><input id="term-search" name="term_q" value="{{ term_q }}" class="form-control" maxlength="200" placeholder="Search enrichment terms"></div>
+        <div class="col-lg-3 col-sm-6 form-group"><label for="term-database">Database</label><select id="term-database" name="database" class="form-control"><option value="">GO BP and KEGG</option><option value="GO_BP" {% if database == 'GO_BP' %}selected{% endif %}>GO biological process</option><option value="KEGG" {% if database == 'KEGG' %}selected{% endif %}>KEGG</option></select></div>
+        <div class="col-lg-3 col-sm-6 form-group"><label for="term-significance">Terms to show</label><select id="term-significance" name="significance" class="form-control"><option value="reported" {% if significance == 'reported' %}selected{% endif %}>Adjusted P &lt; 0.25</option><option value="all" {% if significance == 'all' %}selected{% endif %}>All tested terms</option></select></div>
+        <div class="col-lg-2 form-group"><button type="submit" class="btn btn-teal">Filter terms</button></div>
+        <input type="hidden" name="partner_q" value="{{ partner_q }}"><input type="hidden" name="partner_page" value="{{ partners.number }}">
+    </form>
+    <p class="text-muted">{{ terms.paginator.count }} matching terms of {{ term_total }} total. Enrichment adjusted P is separate from the candidate's age-association FDR.</p>
+    <div class="table-responsive"><table class="table table-hover term-table"><thead><tr><th scope="col">Database / term</th><th scope="col">Description</th><th scope="col">Gene ratio</th><th scope="col">Background ratio</th><th scope="col">Adjusted P</th><th scope="col">Matched genes</th></tr></thead><tbody>{% for row in terms %}<tr><td class="term-id"><span class="text-muted">{% if row.database == 'GO_BP' %}GO BP{% else %}KEGG{% endif %}</span><br>{{ row.term_id }}</td><td>{{ row.description }}</td><td class="numeric">{{ row.gene_ratio }}</td><td class="numeric">{{ row.background_ratio }}</td><td class="numeric">{{ row.p_adjust|scientific }}</td><td><details><summary>{{ row.gene_count }} genes</summary><div class="term-extra"><strong>Entrez IDs</strong><p>{{ row.gene_ids }}</p><dl><dt>Raw P</dt><dd>{{ row.p_value|scientific }}</dd><dt>q value</dt><dd>{{ row.q_value|scientific }}</dd><dt>Rich factor</dt><dd>{{ row.rich_factor|scientific }}</dd><dt>Fold enrichment</dt><dd>{{ row.fold_enrichment|scientific }}</dd><dt>z score</dt><dd>{{ row.z_score|scientific }}</dd></dl></div></details></td></tr>{% empty %}<tr><td colspan="6" class="empty-state">No terms match these filters.</td></tr>{% endfor %}</tbody></table></div>
+    <nav class="table-pagination" aria-label="Enrichment pagination"><span>Page {{ terms.number }} of {{ terms.paginator.num_pages }}</span><div>{% if term_previous %}<a class="btn btn-outline-secondary btn-sm" href="{{ term_previous }}">Previous terms</a>{% endif %}{% if term_next %}<a class="btn btn-outline-secondary btn-sm" href="{{ term_next }}">Next terms</a>{% endif %}</div></nav>
+</section>
+{% endblock %}

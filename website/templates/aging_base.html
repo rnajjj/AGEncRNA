@@ -1,0 +1,35 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Aging ncRNA candidates{% endblock %} | AGEncRNA</title>
+    <link rel="icon" href="{% static 'image/logo.png' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/4.3.1/dist/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/aging_ncrna.css' %}">
+    <script defer src="{% static 'vendor/jquery/3.6.0/dist/jquery.min.js' %}"></script>
+    <script defer src="{% static 'vendor/bootstrap/4.3.1/dist/js/bootstrap.bundle.min.js' %}"></script>
+</head>
+<body class="aging-page">
+<a class="sr-only sr-only-focusable" href="#main-content">Skip to content</a>
+<nav class="navbar navbar-expand-md navbar-light aging-navbar" aria-label="Main navigation">
+    <a class="navbar-brand" href="{% url 'homepage' %}">
+        <img src="{% static 'image/logo.png' %}" alt="AGEncRNA" width="78" height="78">
+        <span>AGEncRNA<span class="brand-description">The Aging ncRNA Database in PBMC</span></span>
+    </a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#agingNavigation" aria-controls="agingNavigation" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="agingNavigation">
+        <ul class="navbar-nav ml-auto">
+            <li class="nav-item"><a class="nav-link" href="{% url 'homepage' %}">Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'allcells' %}">Result</a></li>
+            <li class="nav-item{% if active_nav == 'catalog' %} active{% endif %}"><a class="nav-link"{% if active_nav == 'catalog' %} aria-current="page"{% endif %} href="{% url 'catalog' %}">Project</a></li>
+            <li class="nav-item{% if not active_nav or active_nav == 'trend' %} active{% endif %}"><a class="nav-link"{% if not active_nav or active_nav == 'trend' %} aria-current="page"{% endif %} href="{% url 'aging_candidates' %}">Trend</a></li>
+            <li class="nav-item{% if active_nav == 'about' %} active{% endif %}"><a class="nav-link"{% if active_nav == 'about' %} aria-current="page"{% endif %} href="{% url 'about' %}">About</a></li>
+        </ul>
+    </div>
+</nav>
+<main id="main-content" class="container-fluid aging-content">{% block content %}{% endblock %}</main>
+<footer class="aging-footer">AGEncRNA · The Aging ncRNA Database in PBMC</footer>
+</body>
+</html>

@@ -1,0 +1,8 @@
+Font Awesome 4.7.0 by Dave Gandy
+Upstream license information: https://fontawesome.com/v4/license/
+Font copyright, retained from the upstream SVG metadata: Copyright Dave Gandy 2016. All rights reserved.
+Fonts: SIL Open Font License 1.1. CSS: MIT. Upstream README documentation: CC BY 3.0.
+Original CSS headers, font metadata and attributed upstream README are preserved.
+licenses/OFL-1.1.txt and licenses/MIT.txt are unmodified standard license texts from SPDX;
+the MIT text contains template placeholders and is supplemented by the upstream notices above.
+licenses/upstream-license-page.html preserves the publisher's license-scope statement.

@@ -1,0 +1,57 @@
+# 密钥与本地配置
+.env
+.env.*
+!.env.example
+*.local.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# R
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+
+# 大体积数据与结果（保留在原工作区，通过 AGENCRNA_ROOT 引用）
+*.rds
+*.rds.gz
+*.RDS
+*.h5
+*.h5ad
+*.h5seurat
+*.loom
+*.mtx
+*.mtx.gz
+*.sqlite3
+*.db
+*.zip
+*.gz
+results/
+logs/
+*.log
+
+# 网站运行产物
+website/staticfiles/
+website/media/
+website/static/tsv/integrated_expression_matrix.tsv
+
+# 本地运行环境
+tools/local_env/runtime/
+tools/local_env/R-library/
+tools/local_env/downloads/
+tools/local_env/reports/
+tools/local_env/backups/
+release/sqlite/wheelhouse/
+
+# 编辑器与系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+~$*

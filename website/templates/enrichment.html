@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %} <!-- 加载 static 模板标签库 -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AGEncRNA</title>
+    <link rel="icon" type="image/png" href="{% static '/image/logo.png' %}">
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/4.3.1/dist/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/font-awesome/4.7.0/css/font-awesome.min.css' %}">
+
+    <!-- jQuery (仅加载一次) -->
+    <script src="{% static 'vendor/jquery/3.6.0/dist/jquery.min.js' %}"></script>
+
+    <!-- Bootstrap JS (确保在 jQuery 之后加载，且只加载一次) -->
+    
+
+    <!-- 静态文件替换————为 bundle 版本 -->
+    <script src="{% static 'vendor/bootstrap/4.3.1/dist/js/bootstrap.bundle.min.js' %}"></script>
+
+    
+
+
+    
+
+
+    <!-- 引入 ECharts 和其他相关库 -->
+    <script src="{% static 'vendor/echarts/5.5.0/dist/echarts.min.js' %}"></script>
+    <script src="{% static 'vendor/echarts/5.5.0/dist/extension/dataTool.min.js' %}"></script>
+
+    <!-- 引入 Chroma.js -->
+    <script src="{% static 'vendor/chroma-js/2.4.2/chroma.min.js' %}"></script>
+
+    <!-- 静态文件替换————Plotly -->
+    <script src="{% static 'vendor/plotly.js-dist-min/1.58.5/plotly.min.js' %}"></script>
+    
+
+    <!-- DataTables CSS 和 JS (确保版本一致且加载一次) -->
+    <link rel="stylesheet" type="text/css" href="{% static 'vendor/datatables.net-dt/1.11.5/css/jquery.dataTables.min.css' %}"/>
+    <script type="text/javascript" src="{% static 'vendor/datatables.net/1.11.5/js/jquery.dataTables.min.js' %}"></script>
+
+    <!-- PapaParse (用于解析 CSV/TSV 文件) -->
+    <script src="{% static 'vendor/papaparse/5.3.0/papaparse.min.js' %}"></script>
+
+    <!-- 引入 Bootstrap Autocomplete -->
+    <script src="{% static 'vendor/bootstrap-autocomplete/2.3.7/dist/latest/bootstrap-autocomplete.min.js' %}"></script>
+
+</head>
+
+<style type="text/css">
+    .nav-item a {
+        font-size: calc(1em + 0.5vw);
+    }
+
+    .navbar {
+        margin-bottom: 0;
+    }
+
+    body {
+        background-color: #F5F5F5;
+        font-family: "Helvetica Neue LT W05 55 Roman", Helvetica, Arial, sans-serif;
+    }
+
+    thead, th {
+        text-align: center;
+    }
+
+    .dropdown-menu {
+        max-height: 200px;
+        overflow-y: auto;
+    }
+
+</style>
+
+<style>
+
+
+
+    /* ========== enrichment网页新增 ========== */
+    /* 主内容容器 - 固定顶部间距，高度为视窗高度减去导航栏高度 */
+    .main-container {
+        padding-top: 70px;  /* 预留导航栏高度 */
+        height: calc(100vh - 70px);  /* 全屏高度减去导航栏 */
+    }
+
+    /* 左侧选择栏容器 - 白色背景+阴影+圆角设计 */
+    .selection-sidebar {
+        background: #ffffff;  /* 纯白背景 */
+        padding: 20px;  /* 内边距 */
+        border-radius: 8px;  /* 圆角半径 */
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);  /* 柔和阴影 */
+        height: 100%;  /* 继承父容器高度 */
+        overflow-y: auto;  /* 允许垂直滚动 */
+    }
+
+    /* 右侧主面板 - 浅灰色背景+全高度 */
+    .main-panel {
+        background: #f8f9fa;  /* 浅灰背景 */
+        padding: 20px;  /* 内边距 */
+        height: 100%;  /* 全高度 */
+    }
+
+    /* 图表容器 - 卡片式设计 */
+    .chart-container {
+        background: white;  /* 白色背景 */
+        border-radius: 6px;  /* 圆角半径 */
+        box-shadow: 0 1px 4px rgba(0,0,0,0.08);  /* 更柔和的阴影 */
+        margin-bottom: 20px;  /* 底部外边距 */
+        position: relative;  /* 相对定位 */
+        padding: 15px;  /* 内边距 */
+    }
+
+    /* 上方图表容器 - 占60%高度 */
+    .upper-chart {
+        height: calc(60% - 10px);  /* 动态高度计算 */
+        margin-bottom: 20px;  /* 底部间距 */
+    }
+
+    /* 下方图表容器 - 占40%高度 */
+    .lower-chart {
+        height: calc(40% - 10px);  /* 动态高度计算 */
+    }
+
+    /* 下拉框容器 - 绝对定位在右下角 */
+    .dropdown-container {
+        position: absolute;  /* 绝对定位 */
+        right: 20px;  /* 距右20px */
+        bottom: 20px;  /* 距下20px */
+        width: 200px;  /* 固定宽度 */
+        z-index: 2;  /* 层级控制 */
+    }
+
+    /* 选择标题样式 */
+    .selection-title {
+        color: #2c3e50;  /* 深蓝灰色 */
+        font-weight: 600;  /* 中等字重 */
+        margin-bottom: 15px;  /* 底部间距 */
+        font-size: 1.1rem;  /* 字号相对单位 */
+    }
+
+    /* 表单控件基础样式 */
+    .form-control {
+        border: 1px solid #e0e0e0;  /* 浅灰色边框 */
+        border-radius: 4px;  /* 小圆角 */
+        transition: border-color 0.3s ease;  /* 过渡动画 */
+    }
+
+    /* 表单控件聚焦状态 */
+    .form-control:focus {
+        border-color: #3498db;  /* 聚焦时蓝色边框 */
+        box-shadow: 0 0 0 0.2rem rgba(52,152,219,.25);  /* 蓝色发光效果 */
+    }
+    /* ========== 新增样式结束 ========== */
+
+
+        /* ===== 新增关联样式 ===== */
+    /* 一级选择容器 - 右侧分隔线+最小高度 */
+    #primarySelection {
+        border-right: 2px solid #e2e8f0;  /* 浅灰色右边框 */
+        min-height: 300px;  /* 最小高度保证布局 */
+    }
+
+    /* 二级选项列容器 - 相对定位+左侧内边距 */
+    #trendOptions {
+        position: relative;  /* 相对定位 */
+        padding-left: 12px;  /* 左侧内边距 */
+    }
+
+    /* 关联指示线 - 动态虚线连接 */
+    .secondary-column::before {
+        content: "";  /* 伪元素必须属性 */
+        position: absolute;  /* 绝对定位 */
+        left: -6px;  /* 定位偏移 */
+        top: 0;  /* 顶部对齐 */
+        height: 100%;  /* 全高度 */
+        border-left: 2px dashed #FF0000;  /* 蓝色虚线 */
+        opacity: 0;  /* 初始透明 */
+        transition: opacity 0.3s ease;  /* 淡入淡出动画 */
+    }
+
+    /* 激活状态的关联指示线 */
+    .secondary-column.active::before {
+        opacity: 1;  /* 显示虚线 */
+    }
+
+    /* 一级按钮基础样式 */
+    .list-group-item {
+        border: none;  /* 移除默认边框 */
+        border-radius: 8px;  /* 圆角半径 */
+        margin-bottom: 8px;  /* 按钮间距 */
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);  /* 平滑动画曲线 */
+        color: #2d3748;  /* 深灰色文字 */
+        background: linear-gradient(145deg, #ffffff, #f8f9fa);  /* 微渐变背景 */
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);  /* 按钮阴影 */
+        padding: 12px 16px;  /* 内边距 */
+        font-size: 0.95rem;  /* 字号 */
+        position: relative;  /* 相对定位 */
+        overflow: hidden;  /* 隐藏溢出内容 */
+    }
+
+    /* 一级按钮激活状态 */
+    .list-group-item.active {
+        background: linear-gradient(145deg, #4299e1, #3182ce);  /* 蓝色渐变 */
+        color: white !important;  /* 白色文字 */
+        box-shadow: 0 4px 12px rgba(66, 153, 225, 0.3);  /* 蓝色阴影 */
+        transform: translateX(6px);  /* 向右位移 */
+    }
+
+    /* 一级按钮悬停效果 */
+    .list-group-item:not(.active):hover {
+        transform: translateY(-2px);  /* 向上位移 */
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);  /* 加强阴影 */
+    }
+
+    /* 二级按钮基础样式 */
+    #trendOptions .list-group-item {
+        background: linear-gradient(145deg, #f8f9fa, #edf2f7);  /* 浅灰渐变 */
+        font-size: 0.9rem;  /* 稍小字号 */
+        padding: 10px 14px;  /* 紧凑内边距 */
+        border-left: 3px solid transparent;  /* 透明左边框 */
+    }
+
+    /* 二级按钮激活状态 #4299e1  #FF0000*    background: linear-gradient(145deg, #2b6cb0, #e2e8f0);  /* 浅蓝渐变 #ebf4ff*/
+    #trendOptions .list-group-item.active {
+        background: linear-gradient(145deg, #4299e1, #3182ce);  /* 蓝色渐变 */
+        color: #2b6cb0;  /* 深蓝色文字 */
+        border-left: 5px orange solid ;  /* 蓝色左边框 */
+        box-shadow: 2px 2px 8px rgba(66, 153, 225, 0.1);  /* 柔和阴影 */
+    }
+
+    /* 二级按钮悬停效果 */
+    #trendOptions .list-group-item:not(.active):hover {
+        transform: translateX(4px);  /* 向右位移 */
+        border-left-color: #c3ddfd;  /* 浅蓝色边框 */
+    }
+
+    /* 按钮微交互效果 - 悬停遮罩层 */
+    .list-group-item::after {
+        content: "";  /* 伪元素必须属性 */
+        position: absolute;  /* 绝对定位 */
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.5);  /* 半透明白色遮罩 */
+        opacity: 0;  /* 初始透明 */
+        transition: opacity 0.3s ease;  /* 淡入效果 */
+    }
+
+    /* 悬停时显示遮罩层 */
+    .list-group-item:hover::after {
+        opacity: 1;  /* 完全显示 */
+    }
+
+
+/* 激活状态指示 - 一级按钮右侧蓝线 #FF0000 */
+    #primarySelection .active {
+        box-shadow: 4px 0 0 #FF0000 inset;  /* 右侧内阴影模拟边框 */
+    }
+
+    /* 激活状态指示 - 二级按钮左侧蓝线  -4px 0 0 transparent */
+    #trendOptions .active {
+
+    }
+</style>
+
+
+
+<style>
+    table {
+      width: 80%;
+      margin: auto;
+      border-collapse: collapse;
+      font-family: Arial, sans-serif;
+    }
+    th, td {
+      padding: 8px;
+      text-align: center;
+      border: 1px solid #E0E0E0;
+    }
+    th {
+      background-color: #26A69A;
+      color: white;
+      font-weight: bold;
+    }
+    td {
+      background-color: white;
+      color: black;
+    }
+
+
+
+
+
+
+    /* 默认隐藏且透明——————富集结果对应的按钮设置！！！ */
+.hidden {
+    opacity: 0;
+    pointer-events: none; /* 不可点击 */
+    display: block; /* 保持布局，但透明 */
+}
+
+/* 条件满足时显示 */
+.visible {
+    opacity: 1;
+    pointer-events: auto; /* 可点击 */
+}
+
+/* 按钮定位和样式 */
+#specialButton {
+    position: absolute; /* 启用绝对定位 */
+    bottom: 20px; /* position: absolute; 距离图表底部 20px */
+    right: 20px;  /* 距离图表右侧 20px #007bff*/
+    padding: 10px 20px;
+    background-color: #4299e1;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease; /* 添加平滑过渡效果 */
+}
+
+/* 鼠标移上去时的效果 */
+#specialButton:hover {
+    background-color: #007bff; /* 悬停时变成稍深的蓝色 */
+}
+
+/* 点击时的效果 */
+#specialButton:active {
+    background-color: #0056b3; /* 点击时变成更深的蓝色 */
+}
+  </style>
+
+<body>
+<!-- 外部容器，使用 Bootstrap 的容器类 导航栏的框架！！！ -->
+<div class="container-fluid p-0">
+
+    <!-- 导航栏，使用 Bootstrap 的导航栏组件，支持响应式布局 -->
+    <nav class="navbar navbar-expand-md bg-light navbar-light"
+         style="background-color: #00A8A8 !important;  /* 浅粉色背景替代图片 */
+            height: 100px;              /* 设置导航栏高度 */
+            width: 100%;               /* 默认全宽度（可根据需要调整） */">
+        <!-- 设置导航栏背景图片，且背景不重复，固定并调整背景大小 -->
+
+        <!-- 网站品牌标识，通常为 Logo 或品牌名称 -->
+        <a class="navbar-brand" href="{% url 'homepage' %}">
+            <img src="{% static '/image/logo.png' %}" style="max-height: 90px;">
+            <!-- 显示网站的 Logo 图片，设置最大高度为 90px -->
+            <!-- 添加标题，位于Logo右边 -->
+            <span style="margin-left: 10px; font-size: 24px; font-weight: bold;">AGEncRNA:The Aging ncRNA Database in PBMC</span>
+        </a>
+
+        <!-- 响应式菜单的切换按钮，当屏幕较小时显示 -->
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#collapsibleNavbar">
+            <span class="navbar-toggler-icon"></span>
+            <!-- 菜单图标按钮，Bootstrap 自动提供图标样式 -->
+        </button>
+
+        <!-- 折叠菜单，使用 Bootstrap 的 collapse 类，当点击按钮时会展开/折叠 -->
+        <div class="collapse navbar-collapse" id="collapsibleNavbar">
+            <!-- 右侧菜单项，使用 ml-auto 类实现自动左边距，使菜单靠右对齐 -->
+            <ul class="navbar-nav ml-auto" style="margin-bottom: -20px;">
+                <!-- 使用 Bootstrap 的导航列表类，菜单项的底部内边距调整为 -20px -->
+
+                <!-- 菜单项：Home -->
+                <li class="nav-item">
+                    <a class="nav-link text-light" href="{% url 'homepage' %}">Home</a>
+                    <!-- 导航链接，指向 Home 页，文本颜色为亮色 (text-light) -->
+                </li>
+
+                <!-- 菜单项：Result -->
+                <li class="nav-item">
+                    <a class="nav-link text-light" href="{% url 'allcells' %}">Result</a>
+                    <!-- 导航链接，指向 atlas.html，文本颜色为亮色 -->
+                </li>
+
+                <!-- 菜单项：Project  以下按钮待修改 -->
+                <li class="nav-item">
+                    <a class="nav-link text-light" href="{% url 'catalog' %}">Project</a>
+                    <!-- 导航链接，指向 project.html，文本颜色为亮色 -->
+                </li>
+
+                <!-- 菜单项：Statistics -->
+                <!--<li class="nav-item">
+                    <a class="nav-link text-light" >Statistics</a>
+                </li>  -->
+
+                <!-- 菜单项：Enrichment -->
+                <li class="nav-item">
+                    <a class="nav-link text-light" href="{% url 'aging_candidates' %}">Trend</a>
+                    <!-- 导航链接，指向 conservation/compare.html，文本颜色为亮色 -->
+                </li>
+
+                <!-- 菜单项：About -->
+                <li class="nav-item">
+                    <a class="nav-link text-light" href="{% url 'about' %}">About</a>
+                    <!-- 导航链接，指向 document.html，文本颜色为亮色 -->
+                </li>
+            </ul>
+            <!-- 导航菜单结束 -->
+        </div>
+        <!-- 折叠导航菜单结束 -->
+    </nav>
+    <!-- 导航栏结束 -->
+</div>
+<!-- 容器结束 -->
+
+<!-- 新增主体内容 -->
+    <div class="container-fluid">
+        <div class="row h-100">
+            <!-- 左侧选择栏 -->
+            <div class="col-md-2">
+                <div class="selection-sidebar">
+
+                        <!-- 一级选项列 -->
+                        <div>
+                            <h5 class="selection-title">Cell Type</h5>
+                            <div class="list-group" id="primarySelection">
+                                <a href="#" class="list-group-item list-group-item-action active" data-type="cd4">CD4+ T cell</a>
+                                <a href="#" class="list-group-item list-group-item-action" data-type="cd8">CD8+ T cell</a>
+                                <a href="#" class="list-group-item list-group-item-action" data-type="mono">Monocyte</a>
+                                <a href="#" class="list-group-item list-group-item-action" data-type="nk">NK cell</a>
+                                <a href="#" class="list-group-item list-group-item-action" data-type="b">B cell</a>
+                                <a href="#" class="list-group-item list-group-item-action" data-type="dc">Dendritic cell</a>
+                            </div>
+                        </div>
+
+                        <!-- 二级选项列 -->
+                        <div style="margin-top: 20px;">
+                            <h5 class="selection-title">Trend</h5>
+                            <div class="list-group" id="trendOptions">
+                                <div class="secondary-column" data-type="cd4">
+                                    <a href="#" class="list-group-item list-group-item-action active">Up in old</a>
+                                    <a href="#" class="list-group-item list-group-item-action">Down in old</a>
+                                </div>
+                                <div class="secondary-column" data-type="cd8" style="display:none;">
+                                    <a href="#" class="list-group-item list-group-item-action">Up in old</a>
+                                    <a href="#" class="list-group-item list-group-item-action">Down in old</a>
+                                </div>
+                                <div class="secondary-column" data-type="mono" style="display:none;">
+                                    <a href="#" class="list-group-item list-group-item-action">Up in old</a>
+                                    <a href="#" class="list-group-item list-group-item-action">Down in old</a>
+                                </div>
+                                <div class="secondary-column" data-type="nk" style="display:none;">
+                                    <a href="#" class="list-group-item list-group-item-action">Up in old</a>
+                                    <a href="#" class="list-group-item list-group-item-action">Down in old</a>
+                                </div>
+                                <div class="secondary-column" data-type="b" style="display:none;">
+                                    <a href="#" class="list-group-item list-group-item-action">Up in old</a>
+                                    <a href="#" class="list-group-item list-group-item-action">Down in old</a>
+                                </div>
+                                <div class="secondary-column" data-type="dc" style="display:none;">
+                                    <a href="#" class="list-group-item list-group-item-action">Up in old</a>
+                                    <a href="#" class="list-group-item list-group-item-action">Down in old</a>
+                                </div>
+                            </div>
+                        </div>
+
+                </div>
+            </div>
+
+            <!-- 右侧展示面板 -->
+            <div class="col-md-10">
+                <div class="main-panel">
+                    <!-- 上方图表容器 card-body-->
+                    <div class="card-body" style="margin-top: 10px;margin-bottom: 30px;padding: 15px;
+                        box-shadow: 0 2px 8px rgba(0,0,0,0.1);position:relative;background-color: #FFFFFF">  <!-- 这是外部包裹框chart-container  upper-chart-->
+                        <!-- 在适当的位置添加图表容器 -->
+                        <div id="firstChart" style="width: 100%; height: 600px;"></div>
+
+                        <!-- 新增展示富集结果按钮 -->
+                        <button id="specialButton" class="hidden">Enrichment Results</button>
+                    </div>
+
+                    <!-- 下方图表容器 -->
+                    <div class="card-body" style="margin-top: 10px;margin-bottom: 30px;padding: 15px;
+                        box-shadow: 0 2px 8px rgba(0,0,0,0.1);background-color: #FFFFFF;
+                         /* 新增布局控制 */
+                        display: flex;
+                        flex-direction: column;
+                        gap: 20px;
+                        height: 700px;
+                        position: relative;  <!-- 新增 -->/* 总高度包含图表和下拉框  */">
+
+                        <div id="lowerChart" style="width: 100%;flex: 1;  <!-- 关键：自动填充剩余空间 -->
+                            min-height: 500px;  <!-- 防止过度压缩 -->"></div>
+                        <div class="dropdown-container">
+                            <!-- 基因选择下拉框 -->
+                            <select id="geneSelector" class="form-control">
+                                <option>Loading Gene List...</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+// 左侧选择栏，一级二级选择栏
+    // 页面加载完成后初始化
+    $(document).ready(function() {
+
+        // ██████████ 新增：按钮状态更新函数 ██████████
+        function updateSpecialButton() {
+            // 获取当前选中的一级和二级选项
+            const activePrimary = $('#primarySelection .list-group-item.active');
+            const celltype = activePrimary.data('type')?.toUpperCase(); // 从 data-type 获取细胞类型
+            const activeSecondary = $('#trendOptions .secondary-column.active .list-group-item.active');
+            const trendText = activeSecondary.text()?.trim().toLowerCase(); // 获取趋势文本
+            console.log(`【4】当前一二级选项卡分别是：`,celltype,trendText);
+
+            const button = $('#specialButton');
+
+            // 检查条件：一级为"Dendritic cell" 或 (一级为"Monocyte" 且 二级为"down")
+            if (celltype === 'DC' || (celltype === 'MONO' && trendText === 'down in old')) {
+                console.log(`【5】按钮显现！！！当前一二级选项卡分别是：`,celltype,trendText);
+                button.removeClass('hidden').addClass('visible');
+                // 设置点击跳转逻辑
+                button.off('click').on('click', function() {
+                    console.log('[10]按钮被点击了！');
+                    if (celltype === 'DC' && trendText === 'up in old') {
+                        console.log(`【6】按钮网页1！！！当前一二级选项卡分别是：`,celltype,trendText);
+                        const fileUrl = "{% static 'enrich/DC_up.pptx' %}"; // 文件路径
+                        const link = document.createElement('a'); // 创建 <a> 标签
+                        link.href = fileUrl; // 设置文件 URL
+                        link.download = fileUrl.split('/').pop(); // 提取文件名（如 DC_up）
+                        document.body.appendChild(link); // 添加到 DOM
+                        link.click(); // 触发点击以下载
+                        document.body.removeChild(link); // 下载后移除
+                    } else if (celltype === 'DC' && trendText === 'down in old') {
+                        console.log(`【7】按钮网页2！！！当前一二级选项卡分别是：`,celltype,trendText);
+                        const fileUrl = "{% static 'enrich/DC_down.pptx' %}"; // 文件路径
+                        const link = document.createElement('a'); // 创建 <a> 标签
+                        link.href = fileUrl; // 设置文件 URL
+                        link.download = fileUrl.split('/').pop(); // 提取文件名（如 DC_up）
+                        document.body.appendChild(link); // 添加到 DOM
+                        link.click(); // 触发点击以下载
+                        document.body.removeChild(link); // 下载后移除
+                    } else if (celltype === 'MONO' && trendText === 'down in old') {
+                        console.log(`【8】按钮网页3！！！当前一二级选项卡分别是：`,celltype,trendText);
+                        const fileUrl = "{% static 'enrich/MONO_down.pptx' %}"; // 文件路径
+                        const link = document.createElement('a'); // 创建 <a> 标签
+                        link.href = fileUrl; // 设置文件 URL
+                        link.download = fileUrl.split('/').pop(); // 提取文件名（如 DC_up）
+                        document.body.appendChild(link); // 添加到 DOM
+                        link.click(); // 触发点击以下载
+                        document.body.removeChild(link); // 下载后移除
+                    }
+                });
+            } else {
+                console.log(`【9】按钮消失！！！当前一二级选项卡分别是：`,celltype,trendText);
+                button.removeClass('visible').addClass('hidden');
+            }
+        }
+
+
+        // ██████████ 一级菜单交互逻辑 ██████████
+        $('#primarySelection .list-group-item').click(function(e) {  // 监听一级标签的点击行为
+            e.preventDefault();  // 阻止默认跳转行为
+
+            // 切换激活状态（按钮样式变化）
+            $(this).addClass('active')      // 为当前点击项添加激活样式
+                   .siblings()             // 选择同级所有兄弟元素
+                   .removeClass('active'); // 移除其他项的激活样式
+
+            // 获取数据标识（细胞类型）
+            const type = $(this).data('type');  // 从data-type属性获取类型值
+
+            // ███ 二级菜单联动控制 ███
+            $(`.secondary-column`)            // 选择所有二级菜单容器
+              .hide()                        // 隐藏所有二级菜单
+              .removeClass('active')        // 移除激活状态类
+               .find('.list-group-item')   // 定位到所有二级按钮
+                .removeClass('active');     // 清除所有历史激活状态
+
+            // 显示匹配的二级菜单
+            $(`.secondary-column[data-type="${type}"]`)
+              .show()                        // 显示对应类型的二级菜单
+              .addClass('active')            // 添加激活状态类（用于视觉指示）
+              .find('.list-group-item')      // 在容器内查找选项按钮
+              .first()                       // 选择第一个选项
+              .addClass('active');            // 默认激活第一个选项
+
+                // 调用绘图函数
+                updateChart();  // 新增此行
+                initLowChart();  // 绘制下面的图
+
+                console.log(`【1】激活隐藏按钮函数`);
+                updateSpecialButton(); // 新增：更新按钮状态
+        });
+
+        // ██████████ 二级菜单交互逻辑 ██████████
+        $('#trendOptions').on('click', '.list-group-item', function(e) {
+            e.preventDefault();  // 阻止默认跳转行为
+            // 切换选项激活状态
+            $(this).addClass('active')       // 当前项激活
+                   .siblings()              // 其他同级选项
+                   .removeClass('active');  // 取消激活状态
+
+                // 调用绘图函数
+                updateChart();  // 新增此行
+                initLowChart(); // 绘制下面的图
+                console.log(`【2】激活隐藏按钮函数`);
+                updateSpecialButton(); // 新增：更新按钮状态
+        });
+        // ██████████ 页面加载时初始化按钮状态 ██████████
+        console.log(`【3】激活隐藏按钮函数`);
+        updateSpecialButton(); // 新增：初始化按钮状态
+    });
+
+
+
+// 定义一个全局变量存储读取的信息
+// 读取CSV文件并存储至全局变量
+// 创建全局存储对象
+const csvDataStore = {
+    headers: [],       // 存储列名
+    data: [],          // 存储所有数据行
+    byCellType: {},    // 按细胞类型分类存储
+    byGene: {}         // 按基因分类存储
+};
+
+// 定义全局变量记录数据加载状态
+let isDataLoaded = false;
+
+// 从 Django 的静态文件路径中加载 TSV 文件
+const csvFilePath = '{% static "csv/nihejieguo1.csv" %}';
+console.log(`CSV 文件路径为: ${csvFilePath}`);  // 输出文件路径，确保路径正确
+
+// CSV解析函数
+async function loadCSVData() {
+    try {
+        // 发起HTTP请求获取CSV文件
+        console.log(`发起获取CSV文件的请求！`);
+        const response = await fetch(csvFilePath);
+
+        // 检查响应状态
+        if (!response.ok) {
+            throw new Error(`HTTP错误! 状态码: ${response.status}`);
+        }
+
+        // 读取CSV文本内容
+        const csvText = await response.text();
+
+        // 拆分数据行
+        const rows = csvText.split('\n').filter(row => row.trim() !== '');
+
+        // 解析列头
+        csvDataStore.headers = rows[0].split(',').map(h => h.trim());
+
+        // 解析数据行
+        for (let i = 1; i < rows.length; i++) {
+            const cells = rows[i].split(',');
+            const rowData = {};
+
+            // 构建数据对象
+            csvDataStore.headers.forEach((header, index) => {
+                // 转换数值类型数据
+                rowData[header] = !isNaN(cells[index])
+                    ? parseFloat(cells[index])
+                    : cells[index].trim();
+            });
+
+            // 存入主数据数组
+            csvDataStore.data.push(rowData);
+
+            // 建立索引
+            const ct = rowData.celltype;
+            const gene = rowData.gene;
+
+            // 按细胞类型分类
+            csvDataStore.byCellType[ct] = csvDataStore.byCellType[ct] || [];
+            csvDataStore.byCellType[ct].push(rowData);
+
+            // 按基因分类
+            csvDataStore.byGene[gene] = csvDataStore.byGene[gene] || [];
+            csvDataStore.byGene[gene].push(rowData);
+        }
+        isDataLoaded = true;  // 数据加载完成后设置标志
+
+        // 初始化第一次绘图
+        updateChart();  // 新增此行
+        console.log('CSV数据加载完成，数据结构:', csvDataStore);
+
+    } catch (error) {
+        console.error('加载CSV文件时发生错误:', error);
+    }
+}
+
+// 使用示例
+loadCSVData().then(() => {
+    // 数据加载完成后操作示例:
+    console.log('CSV列名:', csvDataStore.headers); // 新增：输出列名
+    console.log('CD4细胞数据:', csvDataStore.byCellType.CD4);
+    console.log('MIR503HG基因数据:', csvDataStore.byGene.MIR503HG);
+
+    // 获取所有细胞类型
+    const cellTypes = Object.keys(csvDataStore.byCellType);
+    console.log('存在的细胞类型:', cellTypes);
+
+    // █████ 新增手动触发逻辑 █████
+    // 等待DOM更新完成
+    setTimeout(() => {
+        // 强制触发一级菜单更新
+        $('#primarySelection .list-group-item.active')
+            .trigger('click');
+
+        // 确保二级菜单状态更新
+        $('#trendOptions .secondary-column.active .list-group-item.active')
+            .trigger('click');
+
+        // 显式调用更新
+        updateChart();
+    }, 100);
+});
+
+// 增加监听函数，监听一级、二级选项卡的变化，根据选项卡参数对第一幅图进行绘图，对第二幅图提供可选择的下拉列表
+// 一旦一级，或者二级选项卡变化，立即调用绘图函数绘图？
+// 获取选项卡元素
+const primaryOptions = document.getElementById('primarySelection');
+const secondaryOptions = document.getElementById('trendOptions');
+
+// 当前选中的参数
+let currentParams = {
+    celltype: 'cd4',
+    trend: 'up'
+};
+
+// 年龄映射（按Group1-Group11顺序）
+const groupAgeMap = [
+    4.4,    // Group1
+    12.875, // Group2
+    25.5,   // Group3
+    37.5,   // Group4
+    45.25,  // Group5
+    53.2,   // Group6
+    62,     // Group7
+    67.2,   // Group8
+    72.17,  // Group9
+    76.67,  // Group10
+    83      // Group11
+];
+
+// 根据选项绘制第一幅图————同细胞类型同趋势表达折线图
+// 完整的绘图函数实现
+function updateChart() {
+    if (!isDataLoaded) {
+        console.log('数据尚未加载，跳过绘图');
+        return;
+    }
+
+    // 获取当前选中的参数
+    const activePrimary = $('#primarySelection .list-group-item.active');
+    const celltype = activePrimary.data('type').toUpperCase();
+    const activeSecondary = $('#trendOptions .secondary-column.active .list-group-item.active');
+    const trendText = activeSecondary.text().trim().toLowerCase();
+
+    // 解析趋势参数
+    let trend;
+    if (trendText.startsWith('up')) trend = 'up';
+    else if (trendText.startsWith('down')) trend = 'down';
+    else {
+        console.error('未知趋势:', trendText);
+        return;
+    }
+    console.log('!!!!!!!选中的趋势', trend)
+
+    // 获取对应数据
+    const cellData = csvDataStore.byCellType[celltype] || [];
+    const filteredData = cellData.filter(item =>
+        item.trend.toLowerCase() === trend
+    );
+
+    // 增加调试信息：打印过滤后的基因和趋势
+    console.log('=== 过滤后的基因和趋势信息 ===');
+    filteredData.forEach(item => {
+        console.log(`基因: ${item.gene}, 趋势: ${item.trend}`);
+    });
+    console.log('============================');
+
+
+    // 准备ECharts数据
+    const series = filteredData.map(geneItem => {
+        return {
+            name: geneItem.gene,
+            type: 'line',
+            data: groupAgeMap.map((age, idx) => [
+                age,
+                // 直接使用原始值（保留0值）
+                geneItem[`group${idx + 1}`]
+            ]),
+            smooth: true,
+            lineStyle: { width: 1 }
+        };
+    });
+
+    // █████ 新增：计算所有表达值的最大值 █████
+    const allValues = series.flatMap(s => s.data.map(d => d[1]));
+    const maxExpression = allValues.length > 0 ? Math.max(...allValues) : 0;
+
+    // 配置图表选项
+    const option = {
+        title: { text: `${celltype} ${trend}  trend of expression` },
+        tooltip: { trigger: 'axis',
+        // 新增tooltip数值格式化
+            formatter: function(params) {
+                let res = `Age: ${params[0].value[0]}<br/>`; // 显示年龄
+                params.forEach((item) => {
+                    // 格式化为三位小数
+                    res += `${item.marker} ${item.seriesName}: ${item.value[1].toFixed(3)}<br/>`;
+                });
+                return res;
+            }
+
+        },
+
+        grid: { // █████ 新增grid配置 █████
+            left: '3%',
+            right: '15%',  // 为图例留出空间
+            bottom: '15%', // 防止标签溢出
+            containLabel: true
+        },
+
+        xAxis: {
+            type: 'value',
+            name: 'Age',
+            min: 4,
+            max: 83
+        },
+          yAxis: {
+            type: 'value',  // 改回线性轴
+            name: 'Expression',
+            min: 0,  // 包含最小值0.000001
+            max: Number(maxExpression.toFixed(3)), // 转换为数值类型并保留3位小数   //max: maxExpression,  // 动态设置最大值
+          },
+        legend: {
+            data: filteredData.map(d => d.gene),
+            orient: 'vertical',
+            right: 10,
+            top: 20
+        },
+        series: series
+    };
+
+    // 渲染图表
+    const chart = echarts.init(document.getElementById('firstChart'));
+
+    chart.clear(); // 新增：清除旧图表内容
+    chart.setOption(option, { notMerge: true }); // 新增：禁用配置合并
+
+}
+
+// 根据选项绘制第二幅图————根据选项，提供一个下拉框，这个下拉框包含同细胞类型同趋势的全部非编码RNA名称，可以根据用户选择，绘制单个非编码RNA折现表达图+分段模型拟合图
+// 默认选择第一个绘制
+
+// 全局变量管理第二个图表的实例
+// 全局变量管理第二个图表的实例
+let lowerChartInstance = null;
+
+// 确保在调用 updateLowChart 前已正确获取数据
+let currentData = []; // 初始化为空数组
+
+let celltype = null;
+let trend = null;
+
+// 1.当选项发生变化时初始化函数
+function initLowChart(){
+    console.log('【1】=== 开始执行 initLowChart ===');
+
+    // 2.清理旧图表实例
+    if (lowerChartInstance) {
+        console.log('【2】清理旧图表实例');
+        lowerChartInstance.dispose();
+    }
+
+    // 3.获取当前选中的参数
+    const activePrimary = $('#primarySelection .list-group-item.active');
+    celltype = activePrimary.data('type').toUpperCase();
+    console.log('【3】选中的 celltype:', celltype);
+
+    const activeSecondary = $('#trendOptions .secondary-column.active .list-group-item.active');
+    const trendText = activeSecondary.text().trim().toLowerCase();
+    console.log('【3】选中的 trendText:', trendText);
+
+    // 解析趋势参数
+    if (trendText.startsWith('up')) trend = 'up';
+    else if (trendText.startsWith('down')) trend = 'down';
+    else {
+        console.error('未知趋势:', trendText);
+        return;
+    }
+    console.log('【4】解析后的 trend:', trend);
+
+    // █████ 4.获取基因列表 █████
+    currentData = csvDataStore.byCellType[celltype]
+        ?.filter(item => item.trend?.toLowerCase() === trend) || [];
+    console.log('currentData 长度:', currentData.length);
+    if (currentData.length === 0) {
+        console.warn('未找到匹配的数据');
+    }
+
+    // █████ 5.填充下拉框 █████
+    const selector = $('#geneSelector');
+    console.log('【5】清空 geneSelector');
+    selector.empty();
+
+    // 6.生成选项（保留第一个基因用于默认展示）
+    const genes = currentData.map(d => d.gene);
+    console.log('【6】genes 列表:', genes);
+    genes.forEach(gene => {
+        selector.append(new Option(gene, gene));
+    });
+
+    // 6.设置默认选中（当有新数据时）
+    if (genes.length > 0) {
+        selector.val(genes[0]);
+        console.log('【7】设置默认选中基因:', genes[0]);
+    } else {
+        console.warn('genes 为空，无法设置默认选中');
+    }
+
+    //  7.调用第一个基因进行函数绘图
+    updateLowChart(genes[0]);
+
+    console.log('=== 【8】完成执行 initLowChart ===');
+}
+
+function updateLowChart(gene){
+
+    console.log('=== 【9】开始执行 updateLowChart ===');
+
+    // █████ 8.获取当前传入的基因数据 █████
+    const selectedGene = gene;
+    console.log('【10】当前选中的基因:', selectedGene);
+    const geneData = currentData.find(d => d.gene === selectedGene);  // 需要定义为全局使用
+    if (!geneData) {
+        console.error('未找到选中的基因数据');
+        return;
+    }
+    console.log('【11】geneData:', geneData);
+
+    // █████ 9.准备图表数据 █████
+    // 实际观测数据（示例中的 group1-group11）
+    console.log('【12】groupAgeMap:', groupAgeMap);
+    const actualData = Array.from({length: 11}, (_, i) => ({
+        age: groupAgeMap[i], // 假设 groupAgeMap 是预定义的年龄映射数组
+        value: geneData[`group${i+1}`]  //直接调用一开始读取的数据！！！
+    }));
+    console.log('【13】actualData:', actualData);
+
+    // 10.计算分段线性模型数据（使用 psi_est 作为转折点）
+    const psiAge = geneData.psi_est;    // 转折点横坐标（年龄）
+    const psiValue = geneData.expression_at_psi;    // 转折点纵坐标（表达值）
+    console.log('【14】转折点坐标:', { age: psiAge, value: psiValue });
+
+    // 计算前段和后段的截距 b
+    const b_before = psiValue - geneData.slope_before * psiAge;
+    const b_after = psiValue - geneData.slope_after * psiAge;
+    console.log('前段截距 b_before:', b_before);
+    console.log('后段截距 b_after:', b_after);
+
+    //我需要你修改传入逻辑和计算函数。psiAge_value时转折点的值。所以计算分段线性模型只需要：1根据转折点横纵坐标与斜率，计算在age_min，age_max时的表达值，进而得到横纵坐标，由此绘制拟合模型图
+    // 生成模型数据（包含两个线段）
+    const modelData = [
+        // 前段：从最小年龄到转折点（使用转折点前的斜率）
+        {
+            age: geneData.age_min,
+            // 计算表达式：value = 前段斜率 × (年龄差) + 转折点值
+            // 年龄差 = (当前年龄 - 转折点年龄)
+            value: calculateModelValue(geneData, geneData.age_min, 'before', psiAge, psiValue)
+        },
+        // 转折点坐标（确保前后线段在此交汇）
+        {
+            age: psiAge,
+            value: psiValue  // 直接使用已知转折点值
+        },
+        // 后段：从转折点到最大年龄（使用转折点后的斜率）
+        {
+            age: geneData.age_max,
+            // 计算表达式：value = 后段斜率 × (年龄差) + 转折点值
+            // 年龄差 = (当前年龄 - 转折点年龄)
+            value: calculateModelValue(geneData, geneData.age_max, 'after', psiAge, psiValue)
+        }
+    ];
+
+    console.log('模型数据:', modelData);
+
+    // █████ 11.配置图表选项 █████
+    const option = {
+        title: {
+            text: `${geneData.gene} trend of expression`,
+            //subtext: `细胞类型: ${celltype} | 趋势: ${trend}`,
+            left: 'center'
+        },
+        tooltip: {
+            trigger: 'axis',
+            formatter: params => {
+                const xValue = params[0].axisValue; // 获取鼠标悬停的 x 值（年龄）
+                if (params[0].seriesName === 'Actual expressed value') {
+                    return `Age: ${params[0].data[0]}<br/>Expression: ${params[0].data[1].toFixed(2)}`;
+                } else if (params[0].seriesName === 'Piecewise linear model') {
+                    // 根据 x 值判断所属分段并生成公式
+                    let formula;
+                    if (xValue < psiAge) {
+                        formula = `y = ${geneData.slope_before.toFixed(2)}x + ${b_before.toFixed(2)}`;
+                    } else {
+                        formula = `y = ${geneData.slope_after.toFixed(2)}x + ${b_after.toFixed(2)}`;
+                    }
+                    return `Model prediction value: ${params[0].data[1].toFixed(2)}<br/>Fitting formula: ${formula}`;
+                }
+                return '';
+            }
+        },
+        legend: {
+            data: ['Actual expressed value', 'Piecewise linear model'],
+            top: 30
+        },
+        xAxis: {
+            name: 'Age',
+            type: 'value',
+            min: geneData.age_min - 5,
+            max: geneData.age_max + 5
+        },
+        yAxis: {
+            name: 'Expression',
+            type: 'value',
+            scale: true
+        },
+        series: [
+            {
+                name: 'Actual expressed value',
+                type: 'scatter',
+                data: actualData.map(d => [d.age, d.value]),
+                symbolSize: 8,
+                itemStyle: { color: '#5470C6' }
+            },
+            {
+                name: 'Piecewise linear model',
+                type: 'line',
+                data: modelData.map(d => [d.age, d.value]),
+                smooth: 0,
+                lineStyle: {
+                    color: '#EE6666',
+                    width: 2,
+                    type: 'dashed'
+                },
+                markLine: {
+                    data: [{ xAxis: psiAge }], // 标记转折点
+                    symbol: 'none',
+                    lineStyle: {
+                        color: '#666',
+                        type: 'solid',
+                        width: 1
+                    },
+                    label: {
+                        position: 'middle',
+                        formatter: `Turning point: ${psiAge.toFixed(1)}years old`
+                    }
+                }
+            }
+        ]
+    };
+    console.log('图表配置 option:', option);
+
+    // █████ 12.渲染图表 █████
+    const chartContainer = document.getElementById('lowerChart');
+    if (!chartContainer) {
+        console.error('未找到图表容器 #lowerChart');
+        return;
+    }
+    lowerChartInstance = echarts.init(chartContainer);
+    lowerChartInstance.setOption(option, { notMerge: true });
+    console.log('图表已渲染');
+
+    // █████ 步骤7：添加响应式处理 █████
+    const resizeHandler = debounce(() => lowerChartInstance.resize(), 100);
+    window.addEventListener('resize', resizeHandler);
+
+    // 清理旧监听器
+    if (lowerChartInstance._resizeHandler) {
+        window.removeEventListener('resize', lowerChartInstance._resizeHandler);
+    }
+    lowerChartInstance._resizeHandler = resizeHandler;
+    console.log('=== updateLowChart 执行结束 ===');
+}
+
+// 辅助函数：计算模型预测值
+function calculateModelValue(geneData, age, segment, psiAge, psiValue) {
+    // 参数校验
+    if (!['before', 'after'].includes(segment)) {
+        throw new Error('分段类型参数错误，必须是 before 或 after');
+    }
+
+    // 计算逻辑
+    let value;
+    if (segment === 'before') {
+        // 前段计算：基于转折点坐标和斜率
+        // 公式：y = slope_before × (x - psiAge) + psiValue
+        value = geneData.slope_before * (age - psiAge) + psiValue;
+    } else {
+        // 后段计算：基于转折点坐标和斜率
+        // 公式：y = slope_after × (x - psiAge) + psiValue
+        value = geneData.slope_after * (age - psiAge) + psiValue;
+    }
+
+    console.log(`计算值 | 年龄:${age} | 分段:${segment} | 结果:${value}`);
+    return value;
+}
+
+// 防抖函数（复用已有实现）
+function debounce(func, wait) {
+    let timeout;
+    return (...args) => {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => func(...args), wait);
+    };
+}
+
+// █████ 监听按钮变化，更新绘图信息 █████
+$('#geneSelector').on('change', () => {
+    console.log('文档就绪，绑定事件');
+    // 当下拉框变化时更新图表————将下拉框选项传入函数updateLowChart（选中选项）
+    const selectedGene = $('#geneSelector').val(); // 获取选中的基因名
+    console.log('选择新基因',selectedGene);
+    updateLowChart(selectedGene); // 调用函数并传入基因名
+});
+
+
+</script>
+
+</body>
+</html>

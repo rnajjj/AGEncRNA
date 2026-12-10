@@ -1,0 +1,33 @@
+{% extends "aging_base.html" %}
+{% block title %}Source projects{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <p class="section-label">PBMC atlas</p>
+    <h1>Source projects</h1>
+    <p>Browse {{ atlas.study_count }} source projects and {{ atlas.donor_count }} donors represented in the current atlas. Open a donor to explore their cells.</p>
+</header>
+<div class="row summary-row">
+    <div class="col-md-4"><div class="summary-card"><strong>{{ atlas.cell_count }}</strong><span>Cells</span></div></div>
+    <div class="col-md-4"><div class="summary-card"><strong>{{ atlas.donor_count }}</strong><span>Donors</span></div></div>
+    <div class="col-md-4"><div class="summary-card"><strong>{{ atlas.age_range }}</strong><span>Age range (years)</span></div></div>
+</div>
+{% for project in projects %}
+<section class="content-card" aria-labelledby="project-{{ forloop.counter }}">
+    <div class="table-heading">
+        <h2 id="project-{{ forloop.counter }}">{{ project.source }}</h2>
+        {% if project.source_url %}<a class="btn btn-sm btn-outline-teal" href="{{ project.source_url }}" target="_blank" rel="noopener noreferrer">NCBI BioProject</a>{% endif %}
+    </div>
+    <p class="text-muted">{{ project.cell_count }} cells &middot; {{ project.donor_count }} donors</p>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th scope="col">Donor</th><th scope="col">Sample ID</th><th scope="col">Age (years)</th><th scope="col">Sex</th><th scope="col">Cells</th><th scope="col">Explore</th></tr></thead>
+            <tbody>{% for donor in project.donors %}
+                <tr><td>{{ donor.person_id }}</td><td style="overflow-wrap:anywhere">{{ donor.sample_ids }}</td><td>{{ donor.age }}</td><td>{{ donor.gender }}</td><td class="numeric">{{ donor.cell_count }}</td><td><a class="gene-link" href="{% url 'person-detail' donor.person_id %}">View donor</a></td></tr>
+            {% endfor %}</tbody>
+        </table>
+    </div>
+</section>
+{% empty %}
+<div class="content-card empty-state">No source projects are available.</div>
+{% endfor %}
+{% endblock %}

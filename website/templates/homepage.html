@@ -1,0 +1,518 @@
+{% load static %}
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <!-- 强制IE使用最新渲染引擎 -->
+    <meta http-equiv="x-ua-compatible" content="ie=edge" />
+
+    <!-- 网页标签页的标题 -->
+    <title>AGEncRNA</title>
+
+    <!-- 页面描述，SEO优化用 -->
+    <meta name="description" content="" />
+    <!-- 响应式视口设置 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- 网页标签页的图标 -->
+    <link rel="shortcut icon" type="image/x-icon" href="{% static '/image/logo.png' %}" />
+
+    <!-- ========================= CSS here ========================= -->
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/5.2.0/dist/css/bootstrap.min.css' %}" />  <!-- Bootstrap框架核心样式 -->
+
+    <link rel="stylesheet" href="{% static 'vendor/lineicons/1.0.2/lineicons.css' %}" />  <!-- LineIcons图标库 -->
+    <link rel="stylesheet" href="{% static '/css/animate.css' %}" />  <!-- CSS动画库 -->
+    <link rel="stylesheet" href="{% static '/css/main.css' %}" />  <!-- 网站主样式表 -->
+
+
+
+
+
+     <!-- 加载 static 模板标签库 -->
+
+
+    <!-- Bootstrap CSS -->
+    
+
+    <link rel="stylesheet" href="{% static 'vendor/font-awesome/4.7.0/css/font-awesome.min.css' %}">
+
+    <!-- jQuery (仅加载一次) -->
+    <script src="{% static 'vendor/jquery/3.6.0/dist/jquery.min.js' %}"></script>
+
+    <!-- Bootstrap JS (确保在 jQuery 之后加载，且只加载一次) -->
+    <script src="{% static 'vendor/bootstrap/5.2.0/dist/js/bootstrap.bundle.min.js' %}"></script>
+    
+    
+
+    <!-- 引入 ECharts 和其他相关库 -->
+
+    <!-- 引入 Chroma.js -->
+
+    <!-- Plotly -->
+
+    <!-- DataTables CSS 和 JS (确保版本一致且加载一次) -->
+
+
+    <!-- 引入 Bootstrap Autocomplete -->
+
+
+    <style>
+        .statistic-card .fa-spin { animation: none; font-style: normal; }
+        .navbar-brand { white-space: normal; min-width: 0; max-width: calc(100% - 65px); }
+        .navbar-brand img { flex-shrink: 0; }
+        @media (max-width: 767px) {
+            .navbar { height: auto !important; min-height: 80px; padding: 8px 12px; }
+            .navbar-brand { display: flex; align-items: center; }
+            .navbar-brand span { font-size: 15px !important; }
+            .navbar-brand img { max-height: 60px !important; }
+            .hero-area { padding-top: 35px; }
+            .navbar-nav { margin-bottom: 0 !important; }
+        }
+        .nav-item a {
+            font-size: calc(1em + 0.5vw);
+        }
+
+        /* 植物名称标题样式 */
+        h5{
+            font-size:14px;
+            font-weight: 600;
+        }
+        /* 相关数据库链接图片样式 */
+        #database-links img{
+            height: 60px;
+            /* width: 100%; */
+            padding: 10px;
+            margin: 5px;
+            object-fit: contain;
+        }
+
+        /* 自定义分割线标题 */
+        .divider-title {
+            position: relative;
+            padding-bottom: 1rem;
+        }
+
+        .divider-title::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 2px;
+            background: #0d6efd; /* 使用Bootstrap主色 */
+        }
+
+        /* 统计卡片动效 */
+        .statistic-card {
+            transition: all 0.3s ease;
+        }
+
+        .statistic-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.15) !important;
+        }
+
+
+        /* 引用部分——————新增的自定义样式 */
+        .citation-card::before {
+            content: '';
+            position: absolute;
+            left: -4px;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to bottom, #5cb85c, #3498db);
+        }
+
+        @media (max-width: 768px) {
+            .citation-card {
+                padding: 1.5rem;
+                margin-left: 1rem;
+            }
+            .quote-icon {
+                left: -8px !important;
+            }
+        }
+
+
+        .table-info {
+            --bs-table-bg: #00A8A8 !important; /* 直接修改变量 */
+        }
+
+        /* 同时覆盖子元素背景色 */
+        .table-info th {
+            background-color: var(--bs-table-bg) !important;
+        }
+
+    </style>
+
+    <!-- 表格样式 -->
+    <style>
+        table {
+            width: 80%;
+            margin: auto;
+            border-collapse: collapse;
+            font-family: Arial, sans-serif;
+        }
+        th, td {
+            padding: 8px;
+            text-align: center;
+            border: 1px solid #E0E0E0;
+        }
+        th {
+            background-color: #26A69A;
+            color: white;
+            font-weight: bold;
+        }
+        td {
+            background-color: white;
+            color: black;
+        }
+    </style>
+
+</head>
+
+<body>
+<!-- 页面加载动画 -->
+<div class="preloader">
+    <div class="preloader-inner">
+        <div class="preloader-icon">
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+</div>
+
+<!-- 外部容器，使用 Bootstrap 的容器类 导航栏的框架！！！ -->
+<div class="container-fluid p-0">
+
+    <!-- 导航栏，使用 Bootstrap 的导航栏组件，支持响应式布局 -->
+    <nav class="navbar navbar-expand-md bg-light navbar-light"
+         style="background-color: #00A8A8 !important;  /* 浅粉色背景替代图片 */
+            height: 100px;              /* 设置导航栏高度 */
+            width: 100%;               /* 默认全宽度（可根据需要调整） */">
+        <!-- 设置导航栏背景图片，且背景不重复，固定并调整背景大小 -->
+
+        <!-- 网站品牌标识，通常为 Logo 或品牌名称 -->
+        <a class="navbar-brand" href="{% url 'homepage' %}">
+            <img src="{% static '/image/logo.png' %}" style="max-height: 90px;">
+            <!-- 显示网站的 Logo 图片，设置最大高度为 90px -->
+            <!-- 添加标题，位于Logo右边 -->
+            <span style="margin-left: 10px; font-size: 24px; font-weight: bold;">AGEncRNA:The Aging-ncRNA Database in PBMC</span>
+        </a>
+
+        <!-- 响应式菜单的切换按钮，当屏幕较小时显示 -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#collapsibleNavbar" aria-label="Toggle navigation" aria-controls="collapsibleNavbar" aria-expanded="false">
+            <span class="navbar-toggler-icon"></span>
+            <!-- 菜单图标按钮，Bootstrap 自动提供图标样式 -->
+        </button>
+
+        <!-- 折叠菜单，使用 Bootstrap 的 collapse 类，当点击按钮时会展开/折叠 -->
+        <div class="collapse navbar-collapse" id="collapsibleNavbar">
+            <!-- 右侧菜单项，使用 ms-auto 类实现自动左边距，使菜单靠右对齐 -->
+            <ul class="navbar-nav ms-auto" style="margin-bottom: -20px;">
+                <!-- 使用 Bootstrap 的导航列表类，菜单项的底部内边距调整为 -20px -->
+
+                <!-- 菜单项：Home -->
+                <li class="nav-item">
+                    <a class="nav-link text-light" href="{% url 'homepage' %}">Home</a>
+                    <!-- 导航链接，指向 Home 页，文本颜色为亮色 (text-light) -->
+                </li>
+
+                <!-- 菜单项：Result -->
+                <li class="nav-item">
+                    <a class="nav-link text-light" href="{% url 'allcells' %}">Result</a>
+                    <!-- 导航链接，指向 atlas.html，文本颜色为亮色 -->
+                </li>
+
+                <!-- 菜单项：Project  以下按钮待修改 -->
+                <li class="nav-item">
+                    <a class="nav-link text-light" href="{% url 'catalog' %}">Project</a>
+                    <!-- 导航链接，指向 project.html，文本颜色为亮色 -->
+                </li>
+
+                <!-- 菜单项：Statistics -->
+                <!--<li class="nav-item">
+                    <a class="nav-link text-light" >Statistics</a>
+                </li>  -->
+
+                <!-- 菜单项：Enrichment -->
+                <li class="nav-item">
+                    <a class="nav-link text-light" href="{% url 'aging_candidates' %}">Trend</a>
+                    <!-- 导航链接，指向 conservation/compare.html，文本颜色为亮色 -->
+                </li>
+
+                <!-- 菜单项：About -->
+                <li class="nav-item">
+                    <a class="nav-link text-light" href="{% url 'about' %}">About</a>
+                    <!-- 导航链接，指向 document.html，文本颜色为亮色 -->
+                </li>
+            </ul>
+            <!-- 导航菜单结束 -->
+        </div>
+        <!-- 折叠导航菜单结束 -->
+    </nav>
+    <!-- 导航栏结束 -->
+</div>
+<!-- 容器结束 -->
+
+
+
+
+<!-- 首页主展示区域 -->
+<section id="home" class="hero-area" style="margin-top: 20px;">
+    <div class="container">
+        <div class="row align-items-center">
+
+            <!-- 文字介绍区块 -->
+            <div class="col-12 col-lg-4">
+                <div class="hero-content "  >
+                    <h1 class="wow fadeInLeft " data-wow-delay=".4s">Overview</h1>
+                    <p class="wow fadeInLeft mt-2" data-wow-delay=".6s">
+
+                        <!-- 数据库简介内容 -->
+                        AGEncRNA (Aging-Associated Healthy Human Peripheral Blood Mononuclear Cell Non-Coding RNA Database)
+                        supports exploration of age-associated non-coding RNA expression in human PBMCs.
+                        The current atlas contains {{ atlas.cell_count }} cells from {{ atlas.donor_count }} donors
+                        across {{ atlas.study_count }} source projects, with ages {{ atlas.age_range }} years
+                        and {{ atlas.cell_group_count }} annotated cell groups.
+                        The candidate module contains {{ atlas.candidate_count }} gene-by-analysis-unit associations
+                        representing {{ atlas.candidate_gene_count }} ncRNAs at source FDR &lt; 0.05.
+                        Explore age trends, correlated mRNA partners, and functional enrichment results.</p>
+                    <!-- 连接“更多”到网站 -->
+                    <a href="{% url 'about' %}" class="mt-3">Learn More...</a>
+                </div>
+            </div>
+
+            <!-- 主展示图片区块 -->
+            <div class="col-12 col-lg-8">
+                <div class="wow fadeInUp rounded p-4 shadow bg-white" data-wow-delay=".2s" style="" >
+                    <h2 class="h4 mb-4">From PBMC data to age-associated ncRNAs</h2>
+                    <div class="row g-3">
+                        <div class="col-md-4"><h3 class="h5">1. Curated cohort</h3><p>{{ atlas.study_count }} source projects<br>{{ atlas.donor_count }} donors, ages {{ atlas.age_range }}<br>{{ atlas.cell_count }} retained cells</p></div>
+                        <div class="col-md-4"><h3 class="h5">2. Final annotation</h3><p>{{ atlas.cell_group_count }} cell groups<br>CellTypist-assisted annotation<br>Global UMAP and cell quality</p></div>
+                        <div class="col-md-4"><h3 class="h5">3. ncRNA results</h3><p>{{ atlas.candidate_count }} candidate associations<br>{{ atlas.candidate_gene_count }} distinct ncRNAs<br>Age trends, partners and enrichment</p></div>
+                    </div>
+                </div>
+            </div>
+            
+
+            <!-- 流程图图片区块 -->
+            <div class="col-12" style="margin-top: 20px">
+                <div class="wow fadeInUp rounded p-4 shadow bg-white" data-wow-delay=".2s" style="" >
+                    <img src="{% static 'image/atlas_2026-09-24.png' %}" alt="Final global UMAP of all 607079 retained cells, colored by L1 cell type and donor age" class="img-fluid" width="2250" height="870">
+                    <p class="small text-muted mt-2 mb-0">All retained cells on the final global UMAP. Colors show broad L1 annotations and donor age; the interactive atlas resolves {{ atlas.cell_group_count }} cell groups.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- End Hero Area -->
+
+
+<!-- 统计部分 -->
+<div class="container">
+    <div class="container-fluid mt-4 mb-5">
+        <div class="row justify-content-center">
+            <div class="col-12">
+                <!-- 标题部分 -->
+                <div class="d-flex align-items-center mb-4 divider-title">
+                    <i class="lni lni-stats-up me-3 fs-3 text-primary"></i>
+                    <h3 class="mb-0">Data Statistics</h3>
+                </div>
+
+                <!-- 统计卡片 -->
+                <div class="row row-cols-2 row-cols-md-3 row-cols-lg-6 g-4 text-center">
+                    <!-- Dataset -->
+                    <div class="col">
+                        <a class="text-decoration-none">
+                            <div class="card border-0 shadow-sm h-100 statistic-card">
+                                <div class="card-body">
+                                    <div class="text-primary mb-2">
+                                        <i class="fas fa-spin fa-2x">{{ atlas.study_count }}</i>
+                                    </div>
+                                    <h5 class="text-muted mb-0">Source projects</h5>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Candidate associations -->
+                    <div class="col">
+                        <a class="text-decoration-none">
+                            <div class="card border-0 shadow-sm h-100 statistic-card">
+                                <div class="card-body">
+                                    <div class="text-primary mb-2">
+                                        <i class="fas fa-spin fa-2x">{{ atlas.candidate_count }}</i>
+                                    </div>
+                                    <h5 class="text-muted mb-0">Candidate associations</h5>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Samples/Cells -->
+                    <div class="col">
+                        <a class="text-decoration-none">
+                            <div class="card border-0 shadow-sm h-100 statistic-card">
+                                <div class="card-body">
+                                    <div class="text-primary mb-2">
+                                        <i class="fas fa-spin fa-2x">{{ atlas.cell_count }}</i>
+                                    </div>
+                                    <h5 class="text-muted mb-0">Cells</h5>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Species -->
+                    <div class="col">
+                        <div class="card border-0 shadow-sm h-100 statistic-card">
+                            <div class="card-body">
+                                <div class="text-primary mb-2">
+                                    <i class="fas fa-spin fa-2x">{{ atlas.age_range }}</i>
+                                </div>
+                                <h5 class="text-muted mb-0">Age</h5>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Organs -->
+                    <div class="col">
+                        <div class="card border-0 shadow-sm h-100 statistic-card">
+                            <div class="card-body">
+                                <div class="text-primary mb-2">
+                                    <i class="fas fa-spin fa-2x">{{ atlas.donor_count }}</i>
+                                </div>
+                                <h5 class="text-muted mb-0">Donors</h5>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cell Types -->
+                    <div class="col">
+                        <a class="text-decoration-none">
+                            <div class="card border-0 shadow-sm h-100 statistic-card">
+                                <div class="card-body">
+                                    <div class="text-primary mb-2">
+                                        <i class="fas fa-spin fa-2x">{{ atlas.cell_group_count }}</i>
+                                    </div>
+                                    <h5 class="text-muted mb-0">Cell groups</h5>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- 统计表格 -->
+<div class="container">
+    <!-- 标题部分 -->
+    <div class="d-flex align-items-center mb-4 divider-title">
+        <i class="lni lni-stats-up me-3 fs-3 text-primary"></i>
+        <h3 class="mb-0">Statistics of Aging-ncRNAs</h3>
+    </div>
+
+    <div class="container">
+        <div class="table-responsive">
+            <p>Counts of candidate associations at source FDR &lt; 0.05. Whole_PBMC is an analysis unit covering all PBMCs.</p>
+            <table>
+                <thead><tr><th scope="col">Analysis unit</th><th scope="col">Direction with age</th><th scope="col">ncRNA biotype</th><th scope="col">Candidates</th></tr></thead>
+                <tbody>
+                {% for row in candidate_stats %}
+                <tr><td><a href="{% url 'aging_candidates' %}?unit={{ row.analysis_unit|urlencode }}">{{ row.analysis_unit }}</a></td><td>{{ row.direction|capfirst }}</td><td>{{ row.ncrna_biotype }}</td><td>{{ row.count }}</td></tr>
+                {% empty %}
+                <tr><td colspan="4">No candidate associations are available.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 引用部分 -->
+<!-- 引用部分 -->
+<section id="blog" class="blog-section section" style="background-color: #f8f9fa;margin-top: 20px;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-lg-10">
+                <div class="section-title">
+                    <h3 class="wow zoomIn mb-4" data-wow-delay=".2s" style="color: #2c3e50; border-bottom: 2px solid #5cb85c; display: inline-block; padding-bottom: 8px;">Citation</h3>
+                    <div class="citation-card wow fadeInUp" data-wow-delay=".6s" style="
+                        background: white;
+                        border-left: 4px solid #5cb85c;
+                        padding: 2rem;
+                        margin: 1.5rem 0;
+                        border-radius: 4px;
+                        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+                        position: relative;
+                        color: #4a5568;
+                        line-height: 1.7;
+                        font-size: 0.95rem;
+                    ">
+                        <div class="quote-icon" style="
+                            position: absolute;
+                            top: -10px;
+                            left: -15px;
+                            font-size: 2.5rem;
+                            color: #5cb85c;
+                            opacity: 0.2;
+                        ">“</div>
+                        <p style="margin-bottom: 0; font-style: normal;">
+                            Fang K, Lu Y, Feng C, Zhang S, Li S, Hu Y, Chen M.
+                            AGEncRNA: a database of age-associated non-coding RNAs.
+                            <em style="color: #3498db;">Database</em>. Under review.
+                        </p >
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- End citation Section Area -->
+
+
+
+
+
+
+<!-- Footer Bottom -->
+<footer class="footer-bottom" >
+    <!-- Container Start -->
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 text-center">
+                <!-- Copyright -->
+                <div class="copyright">
+                    <p>Copyright &copy; 2025. <a href="https://bis.zju.edu.cn/binfo/" style="color: #FFB6C1;">Mclab.</a> Zhejiang University</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- ========================= scroll-top ========================= -->
+<a href="#" class="scroll-top">
+    <i class="lni lni-chevron-up"></i>
+</a>
+
+<!-- ========================= JS here ========================= -->
+
+
+
+<script src="{% static 'js/homepage.js' %}"></script>
+
+
+
+
+
+</body>
+
+</html>

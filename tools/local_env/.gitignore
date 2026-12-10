@@ -1,0 +1,6 @@
+.venv/
+downloads/
+runtime/
+logs/
+__pycache__/
+*.pyc

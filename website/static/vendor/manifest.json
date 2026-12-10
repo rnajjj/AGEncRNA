@@ -1,0 +1,1138 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-09-23T16:21:57.053448-05:00",
+  "stage": "prepared_only_no_template_switch",
+  "packages": [
+    {
+      "name": "jquery",
+      "version": "3.6.0",
+      "metadata_url": "https://registry.npmjs.org/jquery/3.6.0",
+      "tarball": "https://registry.npmjs.org/jquery/-/jquery-3.6.0.tgz",
+      "integrity": "sha512-JVzAR/AjBvVt2BmYhxRCSYysDsPcssdmTFnzyLEts9qNwmjmu4JTAMYubEfwVOSwpQ1I1sKKFcxhZCI2buerfw==",
+      "registry_sha1": "c72a09f15c1bdce142f49dbf1170bdf8adac2470",
+      "archive_sha256": "81aba42cff61ab4f21ddf493eb1873dd9702a685eca9a8a182c9d4002846f0f8",
+      "license_declared": "MIT",
+      "repository": {
+        "url": "git+https://github.com/jquery/jquery.git",
+        "type": "git"
+      },
+      "directory": "jquery/3.6.0",
+      "files": [
+        "jquery/3.6.0/LICENSE.txt",
+        "jquery/3.6.0/dist/jquery.min.js",
+        "jquery/3.6.0/dist/jquery.min.map",
+        "jquery/3.6.0/external/sizzle/LICENSE.txt",
+        "jquery/3.6.0/package.json"
+      ]
+    },
+    {
+      "name": "bootstrap",
+      "version": "4.3.1",
+      "metadata_url": "https://registry.npmjs.org/bootstrap/4.3.1",
+      "tarball": "https://registry.npmjs.org/bootstrap/-/bootstrap-4.3.1.tgz",
+      "integrity": "sha512-rXqOmH1VilAt2DyPzluTi2blhk17bO7ef+zLLPlWvG494pDxcM234pJ8wTc/6R40UWizAIIMgxjvxZg5kmsbag==",
+      "registry_sha1": "280ca8f610504d99d7b6b4bfc4b68cec601704ac",
+      "archive_sha256": "b109c069bbb7cee57c3ddffb65d8481db5fe7e428b6d9b1ca502119a0429bd16",
+      "license_declared": "MIT",
+      "repository": {
+        "url": "git+https://github.com/twbs/bootstrap.git",
+        "type": "git"
+      },
+      "directory": "bootstrap/4.3.1",
+      "files": [
+        "bootstrap/4.3.1/LICENSE",
+        "bootstrap/4.3.1/dist/css/bootstrap.min.css",
+        "bootstrap/4.3.1/dist/css/bootstrap.min.css.map",
+        "bootstrap/4.3.1/dist/js/bootstrap.bundle.min.js",
+        "bootstrap/4.3.1/dist/js/bootstrap.bundle.min.js.map",
+        "bootstrap/4.3.1/dist/js/bootstrap.min.js",
+        "bootstrap/4.3.1/dist/js/bootstrap.min.js.map",
+        "bootstrap/4.3.1/package.json"
+      ]
+    },
+    {
+      "name": "bootstrap",
+      "version": "5.2.0",
+      "metadata_url": "https://registry.npmjs.org/bootstrap/5.2.0",
+      "tarball": "https://registry.npmjs.org/bootstrap/-/bootstrap-5.2.0.tgz",
+      "integrity": "sha512-qlnS9GL6YZE6Wnef46GxGv1UpGGzAwO0aPL1yOjzDIJpeApeMvqV24iL+pjr2kU4dduoBA9fINKWKgMToobx9A==",
+      "registry_sha1": "838727fb60f1630db370fe57c63cbcf2962bb3d3",
+      "archive_sha256": "94aa625663037ed5be11d14c02f5f80396cb28c760e3af361cd8d4ffdae16289",
+      "license_declared": "MIT",
+      "repository": {
+        "url": "git+https://github.com/twbs/bootstrap.git",
+        "type": "git"
+      },
+      "directory": "bootstrap/5.2.0",
+      "files": [
+        "bootstrap/5.2.0/LICENSE",
+        "bootstrap/5.2.0/dist/css/bootstrap.min.css",
+        "bootstrap/5.2.0/dist/css/bootstrap.min.css.map",
+        "bootstrap/5.2.0/dist/js/bootstrap.bundle.min.js",
+        "bootstrap/5.2.0/dist/js/bootstrap.bundle.min.js.map",
+        "bootstrap/5.2.0/dist/js/bootstrap.min.js",
+        "bootstrap/5.2.0/dist/js/bootstrap.min.js.map",
+        "bootstrap/5.2.0/package.json"
+      ]
+    },
+    {
+      "name": "popper.js",
+      "version": "1.15.0",
+      "metadata_url": "https://registry.npmjs.org/popper.js/1.15.0",
+      "tarball": "https://registry.npmjs.org/popper.js/-/popper.js-1.15.0.tgz",
+      "integrity": "sha512-w010cY1oCUmI+9KwwlWki+r5jxKfTFDVoadl7MSrIujHU5MJ5OR6HTDj6Xo8aoR/QsA56x8jKjA59qGH4ELtrA==",
+      "registry_sha1": "5560b99bbad7647e9faa475c6b8056621f5a4ff2",
+      "archive_sha256": "97e7a8f4340a499204f0905f0b290c29b9e6cc5d82237673fd2528c165bcf5a5",
+      "license_declared": "MIT",
+      "repository": {
+        "url": "git+https://github.com/FezVrasta/popper.js.git",
+        "type": "git"
+      },
+      "directory": "popper.js/1.15.0",
+      "files": [
+        "popper.js/1.15.0/dist/umd/popper.min.js",
+        "popper.js/1.15.0/dist/umd/popper.min.js.map",
+        "popper.js/1.15.0/package.json",
+        "popper.js/1.15.0/LICENSE.md"
+      ]
+    },
+    {
+      "name": "@popperjs/core",
+      "version": "2.11.5",
+      "metadata_url": "https://registry.npmjs.org/%40popperjs%2Fcore/2.11.5",
+      "tarball": "https://registry.npmjs.org/@popperjs/core/-/core-2.11.5.tgz",
+      "integrity": "sha512-9X2obfABZuDVLCgPK9aX0a/x4jaOEweTTWE2+9sr0Qqqevj2Uv5XorvusThmc9XGYpS9yI+fhh8RTafBtGposw==",
+      "registry_sha1": "db5a11bf66bdab39569719555b0f76e138d7bd64",
+      "archive_sha256": "e3ab2ede72e03497b00080e1698e700f590c6d0b9fc4315d7cddf0710d5c4c93",
+      "license_declared": "MIT",
+      "repository": {
+        "url": "https://github.com/popperjs/popper-core.git",
+        "type": "git"
+      },
+      "directory": "popper-core/2.11.5",
+      "files": [
+        "popper-core/2.11.5/LICENSE.md",
+        "popper-core/2.11.5/dist/umd/popper.min.js",
+        "popper-core/2.11.5/dist/umd/popper.min.js.map",
+        "popper-core/2.11.5/package.json"
+      ]
+    },
+    {
+      "name": "datatables.net",
+      "version": "1.11.5",
+      "metadata_url": "https://registry.npmjs.org/datatables.net/1.11.5",
+      "tarball": "https://registry.npmjs.org/datatables.net/-/datatables.net-1.11.5.tgz",
+      "integrity": "sha512-nlFst2xfwSWaQgaOg5sXVG3cxYC0tH8E8d65289w9ROgF2TmLULOOpcdMpyxxUim/qEwVSEem42RjkTWEpr3eA==",
+      "registry_sha1": "858a69953a01e1d5b18786769802117b04b8e3c9",
+      "archive_sha256": "e7642a1b3c5ccb65831241ae6d2ce0422457984e461ff83a84e6f7db1a7dc8bd",
+      "license_declared": "MIT",
+      "repository": {
+        "url": "git+https://github.com/DataTables/Dist-DataTables.git",
+        "type": "git"
+      },
+      "directory": "datatables.net/1.11.5",
+      "files": [
+        "datatables.net/1.11.5/License.txt",
+        "datatables.net/1.11.5/js/jquery.dataTables.min.js",
+        "datatables.net/1.11.5/package.json"
+      ]
+    },
+    {
+      "name": "datatables.net-dt",
+      "version": "1.11.5",
+      "metadata_url": "https://registry.npmjs.org/datatables.net-dt/1.11.5",
+      "tarball": "https://registry.npmjs.org/datatables.net-dt/-/datatables.net-dt-1.11.5.tgz",
+      "integrity": "sha512-QZ6AZv6bFyGPuJLILQ50T9IHT0foKw5XOl+pA1W8BFHTQ/CkUuU54GtgvAnq+ag0wdis4+Qq/YuN2yTogoLXdA==",
+      "registry_sha1": "18bb59d1fb8f1336835a8e37f3de316a182254ac",
+      "archive_sha256": "375423b9e88436046cd80c9e34ab0b7eeca6ccacc356a6753773f6d5ca5af42e",
+      "license_declared": "MIT",
+      "repository": {
+        "url": "git+https://github.com/DataTables/Dist-DataTables-DataTables.git",
+        "type": "git"
+      },
+      "directory": "datatables.net-dt/1.11.5",
+      "files": [
+        "datatables.net-dt/1.11.5/License.txt",
+        "datatables.net-dt/1.11.5/css/jquery.dataTables.min.css",
+        "datatables.net-dt/1.11.5/images/favicon.ico",
+        "datatables.net-dt/1.11.5/images/sort_asc.png",
+        "datatables.net-dt/1.11.5/images/sort_asc_disabled.png",
+        "datatables.net-dt/1.11.5/images/sort_both.png",
+        "datatables.net-dt/1.11.5/images/sort_desc.png",
+        "datatables.net-dt/1.11.5/images/sort_desc_disabled.png",
+        "datatables.net-dt/1.11.5/package.json"
+      ]
+    },
+    {
+      "name": "chroma-js",
+      "version": "2.4.2",
+      "metadata_url": "https://registry.npmjs.org/chroma-js/2.4.2",
+      "tarball": "https://registry.npmjs.org/chroma-js/-/chroma-js-2.4.2.tgz",
+      "integrity": "sha512-U9eDw6+wt7V8z5NncY2jJfZa+hUH8XEj8FQHgFJTrUFnJfXYf4Ml4adI2vXZOjqRDpFWtYVWypDfZwnJ+HIR4A==",
+      "registry_sha1": "dffc214ed0c11fa8eefca2c36651d8e57cbfb2b0",
+      "archive_sha256": "0b504fa47b398d32fe1389e38b317955f9e8ff16d506063896c68f9c61657286",
+      "license_declared": "(BSD-3-Clause AND Apache-2.0)",
+      "repository": {
+        "url": "git://github.com/gka/chroma.js.git",
+        "type": "git"
+      },
+      "directory": "chroma-js/2.4.2",
+      "files": [
+        "chroma-js/2.4.2/LICENSE",
+        "chroma-js/2.4.2/chroma.min.js",
+        "chroma-js/2.4.2/package.json"
+      ]
+    },
+    {
+      "name": "papaparse",
+      "version": "5.3.0",
+      "metadata_url": "https://registry.npmjs.org/papaparse/5.3.0",
+      "tarball": "https://registry.npmjs.org/papaparse/-/papaparse-5.3.0.tgz",
+      "integrity": "sha512-Lb7jN/4bTpiuGPrYy4tkKoUS8sTki8zacB5ke1p5zolhcSE4TlWgrlsxjrDTbG/dFVh07ck7X36hUf/b5V68pg==",
+      "registry_sha1": "ab1702feb96e79ab4309652f36db9536563ad05a",
+      "archive_sha256": "478549cb470edd1c8ba4fc3f4af41a3d824c88cd74c8df92e741a9d3ab892ef1",
+      "license_declared": "MIT",
+      "repository": {
+        "url": "git+https://github.com/mholt/PapaParse.git",
+        "type": "git"
+      },
+      "directory": "papaparse/5.3.0",
+      "files": [
+        "papaparse/5.3.0/LICENSE",
+        "papaparse/5.3.0/package.json",
+        "papaparse/5.3.0/papaparse.min.js"
+      ]
+    },
+    {
+      "name": "font-awesome",
+      "version": "4.7.0",
+      "metadata_url": "https://registry.npmjs.org/font-awesome/4.7.0",
+      "tarball": "https://registry.npmjs.org/font-awesome/-/font-awesome-4.7.0.tgz",
+      "integrity": "sha512-U6kGnykA/6bFmg1M/oT9EkFeIYv7JlX3bozwQJWiiLz6L0w3F5vBVPxHlwyX/vtNq1ckcpRKOB9f2Qal/VtFpg==",
+      "registry_sha1": "8fa8cf0411a1a31afd07b06d2902bb9fc815a133",
+      "archive_sha256": "92042b715919e17499ded134884b0318fd88041efac9b0f3204069df52222a61",
+      "license_declared": "(OFL-1.1 AND MIT)",
+      "repository": {
+        "url": "git+https://github.com/FortAwesome/Font-Awesome.git",
+        "type": "git"
+      },
+      "directory": "font-awesome/4.7.0",
+      "files": [
+        "font-awesome/4.7.0/README.md",
+        "font-awesome/4.7.0/css/font-awesome.min.css",
+        "font-awesome/4.7.0/fonts/FontAwesome.otf",
+        "font-awesome/4.7.0/fonts/fontawesome-webfont.eot",
+        "font-awesome/4.7.0/fonts/fontawesome-webfont.svg",
+        "font-awesome/4.7.0/fonts/fontawesome-webfont.ttf",
+        "font-awesome/4.7.0/fonts/fontawesome-webfont.woff",
+        "font-awesome/4.7.0/fonts/fontawesome-webfont.woff2",
+        "font-awesome/4.7.0/package.json",
+        "font-awesome/4.7.0/licenses/upstream-license-page.html",
+        "font-awesome/4.7.0/licenses/OFL-1.1.txt",
+        "font-awesome/4.7.0/licenses/MIT.txt",
+        "font-awesome/4.7.0/LICENSE-NOTICE.txt"
+      ]
+    },
+    {
+      "name": "plotly.js-dist-min",
+      "version": "1.58.5",
+      "metadata_url": "https://registry.npmjs.org/plotly.js-dist-min/1.58.5",
+      "tarball": "https://registry.npmjs.org/plotly.js-dist-min/-/plotly.js-dist-min-1.58.5.tgz",
+      "integrity": "sha512-GeH6TQ9icfZTzgeQm80YiENHZ5JtXO27FBgG58ejVBe9XLkOdPElHoFv8VLfv6DncPan0wRxtRA2GFrVk/begg==",
+      "registry_sha1": "bd511199c876240fbc4b0d2e5810d247d0b33894",
+      "archive_sha256": "7cc4a9be9153fe0788d142a8d9eb9ea7435266b12128a618904eb6f7ed2cb8b1",
+      "license_declared": "MIT",
+      "repository": {
+        "url": "git+https://github.com/plotly/plotly.js.git",
+        "type": "git"
+      },
+      "directory": "plotly.js-dist-min/1.58.5",
+      "files": [
+        "plotly.js-dist-min/1.58.5/LICENSE",
+        "plotly.js-dist-min/1.58.5/package.json",
+        "plotly.js-dist-min/1.58.5/plotly.min.js"
+      ]
+    },
+    {
+      "name": "echarts",
+      "version": "5.5.0",
+      "metadata_url": "https://registry.npmjs.org/echarts/5.5.0",
+      "tarball": "https://registry.npmjs.org/echarts/-/echarts-5.5.0.tgz",
+      "integrity": "sha512-rNYnNCzqDAPCr4m/fqyUFv7fD9qIsd50S6GDFgO1DxZhncCsNsG7IfUlAlvZe5oSEQxtsjnHiUuppzccry93Xw==",
+      "registry_sha1": "c13945a7f3acdd67c134d8a9ac67e917830113ac",
+      "archive_sha256": "9e5771738a966d74ca027b0987499cddafe24f5271767b23cee6badb010bf058",
+      "license_declared": "Apache-2.0",
+      "repository": {
+        "url": "git+https://github.com/apache/echarts.git",
+        "type": "git"
+      },
+      "directory": "echarts/5.5.0",
+      "files": [
+        "echarts/5.5.0/LICENSE",
+        "echarts/5.5.0/NOTICE",
+        "echarts/5.5.0/dist/echarts.min.js",
+        "echarts/5.5.0/dist/extension/dataTool.min.js",
+        "echarts/5.5.0/licenses/LICENSE-d3",
+        "echarts/5.5.0/package.json"
+      ]
+    },
+    {
+      "name": "bootstrap-autocomplete",
+      "version": "2.3.7",
+      "metadata_url": "https://registry.npmjs.org/bootstrap-autocomplete/2.3.7",
+      "tarball": "https://registry.npmjs.org/bootstrap-autocomplete/-/bootstrap-autocomplete-2.3.7.tgz",
+      "integrity": "sha512-YD2bev4bDTLsAzkr6lSTuMZOcE7k2+c2BYbtIT+j/XpPnM5ADLlbhR4NnpSsfg6Vde5xQckG/IbdRKrLlAtXOw==",
+      "registry_sha1": "d3d0ebfe124f8b0299a99b1ecdf885816bbf29d8",
+      "archive_sha256": "7d3d84ea7467ad366b839ae358c59008cbd20e1d59e7366a7efce132a634c251",
+      "license_declared": "MIT",
+      "repository": {
+        "url": "git+https://github.com/xcash/bootstrap-autocomplete.git",
+        "type": "git"
+      },
+      "directory": "bootstrap-autocomplete/2.3.7",
+      "files": [
+        "bootstrap-autocomplete/2.3.7/LICENSE",
+        "bootstrap-autocomplete/2.3.7/dist/latest/bootstrap-autocomplete.js",
+        "bootstrap-autocomplete/2.3.7/dist/latest/bootstrap-autocomplete.min.js",
+        "bootstrap-autocomplete/2.3.7/dist/latest/index.html",
+        "bootstrap-autocomplete/2.3.7/dist/latest/indexV3.html",
+        "bootstrap-autocomplete/2.3.7/dist/latest/testdata/test-dict.json",
+        "bootstrap-autocomplete/2.3.7/dist/latest/testdata/test-empty.json",
+        "bootstrap-autocomplete/2.3.7/dist/latest/testdata/test-issue-10.html",
+        "bootstrap-autocomplete/2.3.7/dist/latest/testdata/test-issue-20.html",
+        "bootstrap-autocomplete/2.3.7/dist/latest/testdata/test-issue-35.html",
+        "bootstrap-autocomplete/2.3.7/dist/latest/testdata/test-issue-59.html",
+        "bootstrap-autocomplete/2.3.7/dist/latest/testdata/test-issue-80.html",
+        "bootstrap-autocomplete/2.3.7/dist/latest/testdata/test-issue-83.html",
+        "bootstrap-autocomplete/2.3.7/dist/latest/testdata/test-list.json",
+        "bootstrap-autocomplete/2.3.7/dist/latest/testdata/test-select-simple.json",
+        "bootstrap-autocomplete/2.3.7/package.json"
+      ]
+    },
+    {
+      "name": "lineicons",
+      "version": "1.0.2",
+      "metadata_url": "https://registry.npmjs.org/lineicons/1.0.2",
+      "tarball": "https://registry.npmjs.org/lineicons/-/lineicons-1.0.2.tgz",
+      "integrity": "sha512-cdWb+hjCfTlkg6sDW914dkvCLW7L8cx0Y6MeQBwoDbTLDF+eJ1GuNLjWaCsTW7MLffw7v4i15sztFbgncWgX7Q==",
+      "registry_sha1": "1d14448f3d9473cf6349ad9a0696b677fb4ab60c",
+      "archive_sha256": "e78f33196567e035b5d914fdcebb66ca97169bd8905e45f7a79fa3980adf4693",
+      "license_declared": "MIT",
+      "repository": {
+        "url": "git+https://github.com/LineiconsHQ/Lineicons.git",
+        "type": "git"
+      },
+      "directory": "lineicons/1.0.2",
+      "files": [
+        "lineicons/1.0.2/LICENSE.md",
+        "lineicons/1.0.2/package.json",
+        "lineicons/1.0.2/css/icons.css",
+        "lineicons/1.0.2/demo.html",
+        "lineicons/1.0.2/demo/css/style.css",
+        "lineicons/1.0.2/fonts/lineicons.eot",
+        "lineicons/1.0.2/fonts/lineicons.svg",
+        "lineicons/1.0.2/fonts/lineicons.ttf",
+        "lineicons/1.0.2/fonts/lineicons.woff",
+        "lineicons/1.0.2/fonts/lineicons.woff2",
+        "lineicons/1.0.2/less/icons.less",
+        "lineicons/1.0.2/lineicons.css",
+        "lineicons/1.0.2/scss/icons.scss",
+        "lineicons/1.0.2/unicodesMap.json"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "jquery/3.6.0/LICENSE.txt",
+      "bytes": 1097,
+      "sha256": "d4db9ebe6f29f5168eac45ad713f055623ac5d0dcd5ba92da23d650ae012020d",
+      "package": "jquery",
+      "version": "3.6.0",
+      "archive_member": "package/LICENSE.txt"
+    },
+    {
+      "path": "jquery/3.6.0/dist/jquery.min.js",
+      "bytes": 89501,
+      "sha256": "ff1523fb7389539c84c65aba19260648793bb4f5e29329d2ee8804bc37a3fe6e",
+      "package": "jquery",
+      "version": "3.6.0",
+      "archive_member": "package/dist/jquery.min.js"
+    },
+    {
+      "path": "jquery/3.6.0/dist/jquery.min.map",
+      "bytes": 137960,
+      "sha256": "877907056bec379928651090863e7c48b3230ed31857f043c98d377e88bcbb03",
+      "package": "jquery",
+      "version": "3.6.0",
+      "archive_member": "package/dist/jquery.min.map"
+    },
+    {
+      "path": "jquery/3.6.0/external/sizzle/LICENSE.txt",
+      "bytes": 1605,
+      "sha256": "a078a8f80016416042c2e5f04dbb7f499f0f6deebb086511f3a3b72633a2d761",
+      "package": "jquery",
+      "version": "3.6.0",
+      "archive_member": "package/external/sizzle/LICENSE.txt"
+    },
+    {
+      "path": "jquery/3.6.0/package.json",
+      "bytes": 3258,
+      "sha256": "22ec22d898bdd58af0323ea77a7876bc6b72fd94ec299527152a20876e8a71ea",
+      "package": "jquery",
+      "version": "3.6.0",
+      "archive_member": "package/package.json"
+    },
+    {
+      "path": "bootstrap/4.3.1/LICENSE",
+      "bytes": 1153,
+      "sha256": "074d99b8c25d13649dac52080900ee8c8d2373d07ea3f4fb67bd2bf79aa8cc72",
+      "package": "bootstrap",
+      "version": "4.3.1",
+      "archive_member": "package/LICENSE"
+    },
+    {
+      "path": "bootstrap/4.3.1/dist/css/bootstrap.min.css",
+      "bytes": 155758,
+      "sha256": "60b19e5da6a9234ff9220668a5ec1125c157a268513256188ee80f2d2c8d8d36",
+      "package": "bootstrap",
+      "version": "4.3.1",
+      "archive_member": "package/dist/css/bootstrap.min.css"
+    },
+    {
+      "path": "bootstrap/4.3.1/dist/css/bootstrap.min.css.map",
+      "bytes": 625953,
+      "sha256": "c4c67449a48161948756315d653013fc88d1131448c52ae259c24b700f67923d",
+      "package": "bootstrap",
+      "version": "4.3.1",
+      "archive_member": "package/dist/css/bootstrap.min.css.map"
+    },
+    {
+      "path": "bootstrap/4.3.1/dist/js/bootstrap.bundle.min.js",
+      "bytes": 78635,
+      "sha256": "7f3145c87d3570154f633975e8a4f8d30aa38603edaba145501e9c90ddbe186c",
+      "package": "bootstrap",
+      "version": "4.3.1",
+      "archive_member": "package/dist/js/bootstrap.bundle.min.js"
+    },
+    {
+      "path": "bootstrap/4.3.1/dist/js/bootstrap.bundle.min.js.map",
+      "bytes": 311949,
+      "sha256": "f22dc941d298410709ce66e4c21c18fb55cf7bb52d7f52dd0676190af3662967",
+      "package": "bootstrap",
+      "version": "4.3.1",
+      "archive_member": "package/dist/js/bootstrap.bundle.min.js.map"
+    },
+    {
+      "path": "bootstrap/4.3.1/dist/js/bootstrap.min.js",
+      "bytes": 58072,
+      "sha256": "0a34a87842c539c1f4feec56bba982fd596b73500046a6e6fe38a22260c6577b",
+      "package": "bootstrap",
+      "version": "4.3.1",
+      "archive_member": "package/dist/js/bootstrap.min.js"
+    },
+    {
+      "path": "bootstrap/4.3.1/dist/js/bootstrap.min.js.map",
+      "bytes": 190253,
+      "sha256": "bcc7c16c45e6a2333d01a1eb232292a3edb49f924ceca3322640427cbe2980be",
+      "package": "bootstrap",
+      "version": "4.3.1",
+      "archive_member": "package/dist/js/bootstrap.min.js.map"
+    },
+    {
+      "path": "bootstrap/4.3.1/package.json",
+      "bytes": 11109,
+      "sha256": "c6f14513bddf5099dedbb66a7c082335a60c404dc6d6218ebf7d95e9f51b630e",
+      "package": "bootstrap",
+      "version": "4.3.1",
+      "archive_member": "package/package.json"
+    },
+    {
+      "path": "bootstrap/5.2.0/LICENSE",
+      "bytes": 1131,
+      "sha256": "53d2513c8df48a817d70537cc906b8e9c7bf2513328ff66847894773e615b37e",
+      "package": "bootstrap",
+      "version": "5.2.0",
+      "archive_member": "package/LICENSE"
+    },
+    {
+      "path": "bootstrap/5.2.0/dist/css/bootstrap.min.css",
+      "bytes": 194699,
+      "sha256": "ed959b654022f7bae48ab9380dc129e065833e45a944c70d684c971ac3578cb8",
+      "package": "bootstrap",
+      "version": "5.2.0",
+      "archive_member": "package/dist/css/bootstrap.min.css"
+    },
+    {
+      "path": "bootstrap/5.2.0/dist/css/bootstrap.min.css.map",
+      "bytes": 521459,
+      "sha256": "1403649b6efd65c58d40205fcf0b7b02d13f26f4eb8fcc166fa504f98804a6fa",
+      "package": "bootstrap",
+      "version": "5.2.0",
+      "archive_member": "package/dist/css/bootstrap.min.css.map"
+    },
+    {
+      "path": "bootstrap/5.2.0/dist/js/bootstrap.bundle.min.js",
+      "bytes": 79790,
+      "sha256": "c0c09020adb6f602b16d48374166b9e38ca92383a81650b6a9097c43cc43f31f",
+      "package": "bootstrap",
+      "version": "5.2.0",
+      "archive_member": "package/dist/js/bootstrap.bundle.min.js"
+    },
+    {
+      "path": "bootstrap/5.2.0/dist/js/bootstrap.bundle.min.js.map",
+      "bytes": 330849,
+      "sha256": "c5c106f5b1dd2ff4b4fb60fb894fb47d31e92520b7411fdae301d6a2cd9d9ced",
+      "package": "bootstrap",
+      "version": "5.2.0",
+      "archive_member": "package/dist/js/bootstrap.bundle.min.js.map"
+    },
+    {
+      "path": "bootstrap/5.2.0/dist/js/bootstrap.min.js",
+      "bytes": 60104,
+      "sha256": "0ce9de398de7e7ec63e836b70090643c7c5a3f29ea4a519a67defdd206c13ac1",
+      "package": "bootstrap",
+      "version": "5.2.0",
+      "archive_member": "package/dist/js/bootstrap.min.js"
+    },
+    {
+      "path": "bootstrap/5.2.0/dist/js/bootstrap.min.js.map",
+      "bytes": 215897,
+      "sha256": "1b822664a9a70c23579d5291c2b84170e2e2fb82c597292feb43410c603c69de",
+      "package": "bootstrap",
+      "version": "5.2.0",
+      "archive_member": "package/dist/js/bootstrap.min.js.map"
+    },
+    {
+      "path": "bootstrap/5.2.0/package.json",
+      "bytes": 9277,
+      "sha256": "25cfde77c4f84756fb502de176bb3fe8599ac3f4ba027d8899d4069d6f360981",
+      "package": "bootstrap",
+      "version": "5.2.0",
+      "archive_member": "package/package.json"
+    },
+    {
+      "path": "popper.js/1.15.0/dist/umd/popper.min.js",
+      "bytes": 21162,
+      "sha256": "7d3b9482d4fb3b6aeaa089b08eb84381b5d3294c32c71ba320c4482bb4dbb8d5",
+      "package": "popper.js",
+      "version": "1.15.0",
+      "archive_member": "package/dist/umd/popper.min.js"
+    },
+    {
+      "path": "popper.js/1.15.0/dist/umd/popper.min.js.map",
+      "bytes": 123313,
+      "sha256": "bca27026e818c48983188870c824f17dabb5c6759a14c9341668695056cd81cd",
+      "package": "popper.js",
+      "version": "1.15.0",
+      "archive_member": "package/dist/umd/popper.min.js.map"
+    },
+    {
+      "path": "popper.js/1.15.0/package.json",
+      "bytes": 1538,
+      "sha256": "668c1915902dfcf8582bb38ee3323bc9858a4e2542d6b2af974f080922b1f0be",
+      "package": "popper.js",
+      "version": "1.15.0",
+      "archive_member": "package/package.json"
+    },
+    {
+      "path": "popper.js/1.15.0/LICENSE.md",
+      "bytes": 1128,
+      "sha256": "2961310ed05cd9373a08b8191c071425a7fede0ca5d807ca38fa5f5f61c5b834",
+      "package": "popper.js",
+      "version": "1.15.0",
+      "source_url": "https://raw.githubusercontent.com/FezVrasta/popper.js/v1.15.0/LICENSE.md"
+    },
+    {
+      "path": "popper-core/2.11.5/LICENSE.md",
+      "bytes": 1082,
+      "sha256": "bf67e2c9b7974543bb18ced3a0b37f53729aaff953b442dd89a3adaf90fd93e8",
+      "package": "@popperjs/core",
+      "version": "2.11.5",
+      "archive_member": "package/LICENSE.md"
+    },
+    {
+      "path": "popper-core/2.11.5/dist/umd/popper.min.js",
+      "bytes": 19766,
+      "sha256": "da7796caf9359015af4ecdf8c6ccbd53706ea4613932a9b6f81e442e49d5f626",
+      "package": "@popperjs/core",
+      "version": "2.11.5",
+      "archive_member": "package/dist/umd/popper.min.js"
+    },
+    {
+      "path": "popper-core/2.11.5/dist/umd/popper.min.js.map",
+      "bytes": 113318,
+      "sha256": "a4a11011ca909849c8a8d863495738a18fee73a57d13d4c173cf34c40f33bed3",
+      "package": "@popperjs/core",
+      "version": "2.11.5",
+      "archive_member": "package/dist/umd/popper.min.js.map"
+    },
+    {
+      "path": "popper-core/2.11.5/package.json",
+      "bytes": 4230,
+      "sha256": "e76979b9bf9d221126daa6129b44ba18afd2518abb70bb8d7617dcaf8fd0d16d",
+      "package": "@popperjs/core",
+      "version": "2.11.5",
+      "archive_member": "package/package.json"
+    },
+    {
+      "path": "datatables.net/1.11.5/License.txt",
+      "bytes": 1120,
+      "sha256": "62b5fdd54371b4f6bd07a60dbc78b38814f49a8028213f540dc2733cad605382",
+      "package": "datatables.net",
+      "version": "1.11.5",
+      "archive_member": "package/License.txt"
+    },
+    {
+      "path": "datatables.net/1.11.5/js/jquery.dataTables.min.js",
+      "bytes": 88048,
+      "sha256": "96941bc824ab3eaaefec865b764d6ee3327716dfc350021f64495cd198b6e4ac",
+      "package": "datatables.net",
+      "version": "1.11.5",
+      "archive_member": "package/js/jquery.dataTables.min.js"
+    },
+    {
+      "path": "datatables.net/1.11.5/package.json",
+      "bytes": 906,
+      "sha256": "6612308f1b5e91275081aca1d202036ea059ad1cb5c59a1a36d9c50f9661d459",
+      "package": "datatables.net",
+      "version": "1.11.5",
+      "archive_member": "package/package.json"
+    },
+    {
+      "path": "datatables.net-dt/1.11.5/License.txt",
+      "bytes": 1120,
+      "sha256": "62b5fdd54371b4f6bd07a60dbc78b38814f49a8028213f540dc2733cad605382",
+      "package": "datatables.net-dt",
+      "version": "1.11.5",
+      "archive_member": "package/License.txt"
+    },
+    {
+      "path": "datatables.net-dt/1.11.5/css/jquery.dataTables.min.css",
+      "bytes": 14661,
+      "sha256": "5e6bef776ab20701215f155eb67b9177a3fcdb84bc330a9663df1ea9244bcc26",
+      "package": "datatables.net-dt",
+      "version": "1.11.5",
+      "archive_member": "package/css/jquery.dataTables.min.css"
+    },
+    {
+      "path": "datatables.net-dt/1.11.5/images/favicon.ico",
+      "bytes": 894,
+      "sha256": "6e1bbb9a62636471771c683fc0589a487f74296503c9e4b6d2d92e7fda3faff6",
+      "package": "datatables.net-dt",
+      "version": "1.11.5",
+      "archive_member": "package/images/favicon.ico"
+    },
+    {
+      "path": "datatables.net-dt/1.11.5/images/sort_asc.png",
+      "bytes": 160,
+      "sha256": "595704c3f3cf4cb65c7d9c8508a99e7480e150095473faed31a07c21b13389b8",
+      "package": "datatables.net-dt",
+      "version": "1.11.5",
+      "archive_member": "package/images/sort_asc.png"
+    },
+    {
+      "path": "datatables.net-dt/1.11.5/images/sort_asc_disabled.png",
+      "bytes": 146,
+      "sha256": "6c0f0c1b21ef6807057afc8ddc1a925d1dbd21cb11e9270ec84ff4ac40d9a3fa",
+      "package": "datatables.net-dt",
+      "version": "1.11.5",
+      "archive_member": "package/images/sort_asc_disabled.png"
+    },
+    {
+      "path": "datatables.net-dt/1.11.5/images/sort_both.png",
+      "bytes": 201,
+      "sha256": "3e016c23ae51417382b640ae2d19eb48047532c37ad53894bd185586559ccffb",
+      "package": "datatables.net-dt",
+      "version": "1.11.5",
+      "archive_member": "package/images/sort_both.png"
+    },
+    {
+      "path": "datatables.net-dt/1.11.5/images/sort_desc.png",
+      "bytes": 158,
+      "sha256": "d08ed0e21f187dd309030d465224da8085119a15a17d616ba0e477bb50c6f10d",
+      "package": "datatables.net-dt",
+      "version": "1.11.5",
+      "archive_member": "package/images/sort_desc.png"
+    },
+    {
+      "path": "datatables.net-dt/1.11.5/images/sort_desc_disabled.png",
+      "bytes": 148,
+      "sha256": "a65b8f4f84d6427a81c360282fc5394d51bf99dada5f159e6aa0fce3c396825c",
+      "package": "datatables.net-dt",
+      "version": "1.11.5",
+      "archive_member": "package/images/sort_desc_disabled.png"
+    },
+    {
+      "path": "datatables.net-dt/1.11.5/package.json",
+      "bytes": 1123,
+      "sha256": "fba71a7f4cb6fe9eb3430b468d871c58fe42df047e57aeb81575297a95b0071f",
+      "package": "datatables.net-dt",
+      "version": "1.11.5",
+      "archive_member": "package/package.json"
+    },
+    {
+      "path": "chroma-js/2.4.2/LICENSE",
+      "bytes": 2418,
+      "sha256": "c266032eef15ef0c01e7b0cca314b2944399d357f18d591e6ca72699d667cd23",
+      "package": "chroma-js",
+      "version": "2.4.2",
+      "archive_member": "package/LICENSE"
+    },
+    {
+      "path": "chroma-js/2.4.2/chroma.min.js",
+      "bytes": 46174,
+      "sha256": "a19aa0df3b7974028724b2666d8311a226acedc65a90947c7bc56eecb9a367ad",
+      "package": "chroma-js",
+      "version": "2.4.2",
+      "archive_member": "package/chroma.min.js"
+    },
+    {
+      "path": "chroma-js/2.4.2/package.json",
+      "bytes": 1872,
+      "sha256": "855b057154e3cec56789286aae42ebb87a0216600db44763057f05c72912ea83",
+      "package": "chroma-js",
+      "version": "2.4.2",
+      "archive_member": "package/package.json"
+    },
+    {
+      "path": "papaparse/5.3.0/LICENSE",
+      "bytes": 1079,
+      "sha256": "99aa68e4b42758b09828a46515f70369e5463458ab7a990189f641af2b8d9b4e",
+      "package": "papaparse",
+      "version": "5.3.0",
+      "archive_member": "package/LICENSE"
+    },
+    {
+      "path": "papaparse/5.3.0/package.json",
+      "bytes": 1381,
+      "sha256": "0a1e16de110005f7098e16a1720a7caeaf3080bde0d1cde0959c813b95593395",
+      "package": "papaparse",
+      "version": "5.3.0",
+      "archive_member": "package/package.json"
+    },
+    {
+      "path": "papaparse/5.3.0/papaparse.min.js",
+      "bytes": 19239,
+      "sha256": "5e3abd1ccf67dd7cd3e3b9ff3664846895303e2ee199efbe0fc9b11df4abfb44",
+      "package": "papaparse",
+      "version": "5.3.0",
+      "archive_member": "package/papaparse.min.js"
+    },
+    {
+      "path": "font-awesome/4.7.0/README.md",
+      "bytes": 5316,
+      "sha256": "610427fe917f2b51ef69b5bfa9a7bfe3fcba59b1ccaf86a500a47e5fa1da322b",
+      "package": "font-awesome",
+      "version": "4.7.0",
+      "archive_member": "package/README.md"
+    },
+    {
+      "path": "font-awesome/4.7.0/css/font-awesome.min.css",
+      "bytes": 31000,
+      "sha256": "799aeb25cc0373fdee0e1b1db7ad6c2f6a0e058dfadaa3379689f583213190bd",
+      "package": "font-awesome",
+      "version": "4.7.0",
+      "archive_member": "package/css/font-awesome.min.css"
+    },
+    {
+      "path": "font-awesome/4.7.0/fonts/FontAwesome.otf",
+      "bytes": 134808,
+      "sha256": "444dd4366615ffc4a16d012b2fa90137065d3ccb410fa6fd5e4ddd7b5e4ffcd5",
+      "package": "font-awesome",
+      "version": "4.7.0",
+      "archive_member": "package/fonts/FontAwesome.otf"
+    },
+    {
+      "path": "font-awesome/4.7.0/fonts/fontawesome-webfont.eot",
+      "bytes": 165742,
+      "sha256": "7bfcab6db99d5cfbf1705ca0536ddc78585432cc5fa41bbd7ad0f009033b2979",
+      "package": "font-awesome",
+      "version": "4.7.0",
+      "archive_member": "package/fonts/fontawesome-webfont.eot"
+    },
+    {
+      "path": "font-awesome/4.7.0/fonts/fontawesome-webfont.svg",
+      "bytes": 444379,
+      "sha256": "ad6157926c1622ba4e1d03d478f1541368524bfc46f51e42fe0d945f7ef323e4",
+      "package": "font-awesome",
+      "version": "4.7.0",
+      "archive_member": "package/fonts/fontawesome-webfont.svg"
+    },
+    {
+      "path": "font-awesome/4.7.0/fonts/fontawesome-webfont.ttf",
+      "bytes": 165548,
+      "sha256": "aa58f33f239a0fb02f5c7a6c45c043d7a9ac9a093335806694ecd6d4edc0d6a8",
+      "package": "font-awesome",
+      "version": "4.7.0",
+      "archive_member": "package/fonts/fontawesome-webfont.ttf"
+    },
+    {
+      "path": "font-awesome/4.7.0/fonts/fontawesome-webfont.woff",
+      "bytes": 98024,
+      "sha256": "ba0c59deb5450f5cb41b3f93609ee2d0d995415877ddfa223e8a8a7533474f07",
+      "package": "font-awesome",
+      "version": "4.7.0",
+      "archive_member": "package/fonts/fontawesome-webfont.woff"
+    },
+    {
+      "path": "font-awesome/4.7.0/fonts/fontawesome-webfont.woff2",
+      "bytes": 77160,
+      "sha256": "2adefcbc041e7d18fcf2d417879dc5a09997aa64d675b7a3c4b6ce33da13f3fe",
+      "package": "font-awesome",
+      "version": "4.7.0",
+      "archive_member": "package/fonts/fontawesome-webfont.woff2"
+    },
+    {
+      "path": "font-awesome/4.7.0/package.json",
+      "bytes": 1048,
+      "sha256": "f84631c8d0429309d83438af2f4ad73ef39fd6b1ee3022244425c1e79dbd5afc",
+      "package": "font-awesome",
+      "version": "4.7.0",
+      "archive_member": "package/package.json"
+    },
+    {
+      "path": "font-awesome/4.7.0/licenses/upstream-license-page.html",
+      "bytes": 18273,
+      "sha256": "4ca5bfb165fa18660f9f844e05388fbe9f4004d29652ec2625d2736768401730",
+      "package": "font-awesome",
+      "version": "4.7.0",
+      "source_url": "https://fontawesome.com/v4/license/"
+    },
+    {
+      "path": "font-awesome/4.7.0/licenses/OFL-1.1.txt",
+      "bytes": 4016,
+      "sha256": "8eea8287e5876b539670cadb82e99f9a7afddec6f6730811be1daf25d2e9bcfd",
+      "package": "font-awesome",
+      "version": "4.7.0",
+      "source_url": "https://raw.githubusercontent.com/spdx/license-list-data/main/text/OFL-1.1.txt"
+    },
+    {
+      "path": "font-awesome/4.7.0/licenses/MIT.txt",
+      "bytes": 1078,
+      "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5",
+      "package": "font-awesome",
+      "version": "4.7.0",
+      "source_url": "https://raw.githubusercontent.com/spdx/license-list-data/main/text/MIT.txt"
+    },
+    {
+      "path": "font-awesome/4.7.0/LICENSE-NOTICE.txt",
+      "bytes": 645,
+      "sha256": "6e7123ecf00e500bbb3b61764ea70f61e8d1df17da713b3a37d935d75cc3c23d",
+      "package": "font-awesome",
+      "version": "4.7.0",
+      "source_note": "Attribution and license-scope notice assembled from upstream CSS/SVG/README and publisher license page; not an upstream source file."
+    },
+    {
+      "path": "plotly.js-dist-min/1.58.5/LICENSE",
+      "bytes": 1078,
+      "sha256": "d2fc53bed9f2d5f1f9acc5facc090a61791cc476ff3d7e97ca3286907e9bdedc",
+      "package": "plotly.js-dist-min",
+      "version": "1.58.5",
+      "archive_member": "package/LICENSE"
+    },
+    {
+      "path": "plotly.js-dist-min/1.58.5/package.json",
+      "bytes": 542,
+      "sha256": "032473af8fee615a63ef7f4e2ccb59fdef02b7b4194ff231e1ed7ec44f4df48e",
+      "package": "plotly.js-dist-min",
+      "version": "1.58.5",
+      "archive_member": "package/package.json"
+    },
+    {
+      "path": "plotly.js-dist-min/1.58.5/plotly.min.js",
+      "bytes": 3478174,
+      "sha256": "7085d5a3331da1f63d752ddbfbcae92f46134b3296d46aa6364c5f13b87ff27c",
+      "package": "plotly.js-dist-min",
+      "version": "1.58.5",
+      "archive_member": "package/plotly.min.js"
+    },
+    {
+      "path": "echarts/5.5.0/LICENSE",
+      "bytes": 11990,
+      "sha256": "634293835b43a6dd2094fa39182a3d9a6b9ca43b7fdb9ac354e8037af2a3093a",
+      "package": "echarts",
+      "version": "5.5.0",
+      "archive_member": "package/LICENSE"
+    },
+    {
+      "path": "echarts/5.5.0/NOTICE",
+      "bytes": 168,
+      "sha256": "fa99ac3af859d0e13166906dc53a73ad34a08898da7e8ae83407275496e9e30c",
+      "package": "echarts",
+      "version": "5.5.0",
+      "archive_member": "package/NOTICE"
+    },
+    {
+      "path": "echarts/5.5.0/dist/echarts.min.js",
+      "bytes": 1029203,
+      "sha256": "42f8329d989b6f6539dd2b15bbdf0d82025762ac112fbb60dc57b27d7bcf3946",
+      "package": "echarts",
+      "version": "5.5.0",
+      "archive_member": "package/dist/echarts.min.js"
+    },
+    {
+      "path": "echarts/5.5.0/dist/extension/dataTool.min.js",
+      "bytes": 3920,
+      "sha256": "690d9a4bd4e21f0bfb9d2bd1d1a0c4d842e8b80a0705238d50ce5ff9f7f9ca06",
+      "package": "echarts",
+      "version": "5.5.0",
+      "archive_member": "package/dist/extension/dataTool.min.js"
+    },
+    {
+      "path": "echarts/5.5.0/licenses/LICENSE-d3",
+      "bytes": 1475,
+      "sha256": "e1211892da0b0e0585b7aebe8f98c1274fba15bafe47fa1f4ee8a7a502c06304",
+      "package": "echarts",
+      "version": "5.5.0",
+      "archive_member": "package/licenses/LICENSE-d3"
+    },
+    {
+      "path": "echarts/5.5.0/package.json",
+      "bytes": 9455,
+      "sha256": "416b607bc169949645e84ff897aef1850f376a696d6d745003f59731dbcebe86",
+      "package": "echarts",
+      "version": "5.5.0",
+      "archive_member": "package/package.json"
+    },
+    {
+      "path": "bootstrap-autocomplete/2.3.7/LICENSE",
+      "bytes": 1086,
+      "sha256": "16cda089e751d4025fae1bd9fd39d0eeccb6f483f75a794ca3acd868c5f1d229",
+      "package": "bootstrap-autocomplete",
+      "version": "2.3.7",
+      "archive_member": "package/LICENSE"
+    },
+    {
+      "path": "bootstrap-autocomplete/2.3.7/dist/latest/bootstrap-autocomplete.js",
+      "bytes": 15292,
+      "sha256": "facb8d18e2c9415e156f584b986f10c51b9409fb524d64c91251d1b2c3d91b23",
+      "package": "bootstrap-autocomplete",
+      "version": "2.3.7",
+      "archive_member": "package/dist/latest/bootstrap-autocomplete.js"
+    },
+    {
+      "path": "bootstrap-autocomplete/2.3.7/dist/latest/bootstrap-autocomplete.min.js",
+      "bytes": 14965,
+      "sha256": "c98a33f4ec06254b95dbddbb4ab047820fdb76a385ea8034bfbf35bc0d3fd055",
+      "package": "bootstrap-autocomplete",
+      "version": "2.3.7",
+      "archive_member": "package/dist/latest/bootstrap-autocomplete.min.js"
+    },
+    {
+      "path": "bootstrap-autocomplete/2.3.7/dist/latest/index.html",
+      "bytes": 12550,
+      "sha256": "a8415dc43f12697d6a1281dfa994922b0609e6acf0d0a31bdaa22caf552c86b8",
+      "package": "bootstrap-autocomplete",
+      "version": "2.3.7",
+      "archive_member": "package/dist/latest/index.html"
+    },
+    {
+      "path": "bootstrap-autocomplete/2.3.7/dist/latest/indexV3.html",
+      "bytes": 8989,
+      "sha256": "c73f2a87c950a51f74cd6a882dc367a3cd02aa9af2f369bfbad4b138fdffb2a8",
+      "package": "bootstrap-autocomplete",
+      "version": "2.3.7",
+      "archive_member": "package/dist/latest/indexV3.html"
+    },
+    {
+      "path": "bootstrap-autocomplete/2.3.7/dist/latest/testdata/test-dict.json",
+      "bytes": 412,
+      "sha256": "aed190017e1d9e866221e8f090f43115e56c3123cc4be3fe228b7375864d471c",
+      "package": "bootstrap-autocomplete",
+      "version": "2.3.7",
+      "archive_member": "package/dist/latest/testdata/test-dict.json"
+    },
+    {
+      "path": "bootstrap-autocomplete/2.3.7/dist/latest/testdata/test-empty.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "package": "bootstrap-autocomplete",
+      "version": "2.3.7",
+      "archive_member": "package/dist/latest/testdata/test-empty.json"
+    },
+    {
+      "path": "bootstrap-autocomplete/2.3.7/dist/latest/testdata/test-issue-10.html",
+      "bytes": 2674,
+      "sha256": "8c27229bb96170365ed7c97e8a35745c570a89c84ed864298eeb22474f4c264b",
+      "package": "bootstrap-autocomplete",
+      "version": "2.3.7",
+      "archive_member": "package/dist/latest/testdata/test-issue-10.html"
+    },
+    {
+      "path": "bootstrap-autocomplete/2.3.7/dist/latest/testdata/test-issue-20.html",
+      "bytes": 11133,
+      "sha256": "f71a2de6a5bdaf67b1585d5eec4b825204722e9a54744121c7bd0a2f983a3a01",
+      "package": "bootstrap-autocomplete",
+      "version": "2.3.7",
+      "archive_member": "package/dist/latest/testdata/test-issue-20.html"
+    },
+    {
+      "path": "bootstrap-autocomplete/2.3.7/dist/latest/testdata/test-issue-35.html",
+      "bytes": 2214,
+      "sha256": "10a71592755395ade3c1f69fa0334c37ddde303c94e31bcd545d3f795215b967",
+      "package": "bootstrap-autocomplete",
+      "version": "2.3.7",
+      "archive_member": "package/dist/latest/testdata/test-issue-35.html"
+    },
+    {
+      "path": "bootstrap-autocomplete/2.3.7/dist/latest/testdata/test-issue-59.html",
+      "bytes": 2131,
+      "sha256": "c4a240e758c92c9ff97ee2ea31d703e49344a7c8b7fe3bce1f20937be8e39c68",
+      "package": "bootstrap-autocomplete",
+      "version": "2.3.7",
+      "archive_member": "package/dist/latest/testdata/test-issue-59.html"
+    },
+    {
+      "path": "bootstrap-autocomplete/2.3.7/dist/latest/testdata/test-issue-80.html",
+      "bytes": 2538,
+      "sha256": "9a2ebdcee0ccb8d61502c42e484e4f7936c0eb95cc21888bf73e67a1c3aff75b",
+      "package": "bootstrap-autocomplete",
+      "version": "2.3.7",
+      "archive_member": "package/dist/latest/testdata/test-issue-80.html"
+    },
+    {
+      "path": "bootstrap-autocomplete/2.3.7/dist/latest/testdata/test-issue-83.html",
+      "bytes": 2425,
+      "sha256": "0d48b1023d404a8cde0b6354c78f15feecd36e6f4a97e91bb0c384d4d8fa60eb",
+      "package": "bootstrap-autocomplete",
+      "version": "2.3.7",
+      "archive_member": "package/dist/latest/testdata/test-issue-83.html"
+    },
+    {
+      "path": "bootstrap-autocomplete/2.3.7/dist/latest/testdata/test-list.json",
+      "bytes": 72,
+      "sha256": "f43e6bd89773433d639322f568d917a6010f311ffb0ba426c9b1727701694bf6",
+      "package": "bootstrap-autocomplete",
+      "version": "2.3.7",
+      "archive_member": "package/dist/latest/testdata/test-list.json"
+    },
+    {
+      "path": "bootstrap-autocomplete/2.3.7/dist/latest/testdata/test-select-simple.json",
+      "bytes": 168,
+      "sha256": "5e39b44ca64e33266daebe97621c01ac2690c05d79485778ca42052200f590c3",
+      "package": "bootstrap-autocomplete",
+      "version": "2.3.7",
+      "archive_member": "package/dist/latest/testdata/test-select-simple.json"
+    },
+    {
+      "path": "bootstrap-autocomplete/2.3.7/package.json",
+      "bytes": 1035,
+      "sha256": "e41083f17720fc03d937da3980bec4e816e04458a30fb40890601ea51c726c5c",
+      "package": "bootstrap-autocomplete",
+      "version": "2.3.7",
+      "archive_member": "package/package.json"
+    },
+    {
+      "path": "lineicons/1.0.2/LICENSE.md",
+      "bytes": 1066,
+      "sha256": "02a2ab1059aaa01a1ac23c43e5c06c1943b92fd523ffb4bddf021dadddcafda8",
+      "package": "lineicons",
+      "version": "1.0.2",
+      "archive_member": "package/LICENSE.md"
+    },
+    {
+      "path": "lineicons/1.0.2/package.json",
+      "bytes": 995,
+      "sha256": "af297f9d498cd332705f98ef627979749cc2fd665ec222c4feebc821923bd117",
+      "package": "lineicons",
+      "version": "1.0.2",
+      "archive_member": "package/package.json"
+    },
+    {
+      "path": "lineicons/1.0.2/css/icons.css",
+      "bytes": 29716,
+      "sha256": "60d990b4b767dc64f7d96052a0641d7c9ddd654acc7156642948d6a091339290",
+      "package": "lineicons",
+      "version": "1.0.2",
+      "archive_member": "package/web-font-files/css/icons.css"
+    },
+    {
+      "path": "lineicons/1.0.2/demo.html",
+      "bytes": 124470,
+      "sha256": "a04f08e3840faedbcecf52e81f92dfa1f7e19533fafd3c4b461f8e661b16d12b",
+      "package": "lineicons",
+      "version": "1.0.2",
+      "archive_member": "package/web-font-files/demo.html"
+    },
+    {
+      "path": "lineicons/1.0.2/demo/css/style.css",
+      "bytes": 31666,
+      "sha256": "460283dd74da2808148e3d1b231315f32412937472a7a1312db92da8d3e9ac0c",
+      "package": "lineicons",
+      "version": "1.0.2",
+      "archive_member": "package/web-font-files/demo/css/style.css"
+    },
+    {
+      "path": "lineicons/1.0.2/fonts/lineicons.eot",
+      "bytes": 162168,
+      "sha256": "90d36272614c9f6203ecc1dd7995cdec070143fb396e5e096b696c7ba77c9279",
+      "package": "lineicons",
+      "version": "1.0.2",
+      "archive_member": "package/web-font-files/fonts/lineicons.eot"
+    },
+    {
+      "path": "lineicons/1.0.2/fonts/lineicons.svg",
+      "bytes": 778401,
+      "sha256": "125f09c9e5dda4a899b9cd5ad54d524611b34d8f1f42f3ddac3183417f1c7442",
+      "package": "lineicons",
+      "version": "1.0.2",
+      "archive_member": "package/web-font-files/fonts/lineicons.svg"
+    },
+    {
+      "path": "lineicons/1.0.2/fonts/lineicons.ttf",
+      "bytes": 161996,
+      "sha256": "b01174e084e9c0228408bbd51f3131607d93b80e1dac5b122591a00849fa5499",
+      "package": "lineicons",
+      "version": "1.0.2",
+      "archive_member": "package/web-font-files/fonts/lineicons.ttf"
+    },
+    {
+      "path": "lineicons/1.0.2/fonts/lineicons.woff",
+      "bytes": 88488,
+      "sha256": "a79aac8a81874b8de4b23ac4dbe7a2a2a200ebd46f017f7b526721f8365eb1eb",
+      "package": "lineicons",
+      "version": "1.0.2",
+      "archive_member": "package/web-font-files/fonts/lineicons.woff"
+    },
+    {
+      "path": "lineicons/1.0.2/fonts/lineicons.woff2",
+      "bytes": 72248,
+      "sha256": "6c480e1b8e5248b3b58ff0e623f8c747970cede1ceae1ca0f76391a3b7d60a9e",
+      "package": "lineicons",
+      "version": "1.0.2",
+      "archive_member": "package/web-font-files/fonts/lineicons.woff2"
+    },
+    {
+      "path": "lineicons/1.0.2/less/icons.less",
+      "bytes": 48234,
+      "sha256": "a93a798b8fc9b6e84f6200dd1ec6b0762797921e83fab1be3589139d08d0af78",
+      "package": "lineicons",
+      "version": "1.0.2",
+      "archive_member": "package/web-font-files/less/icons.less"
+    },
+    {
+      "path": "lineicons/1.0.2/lineicons.css",
+      "bytes": 29698,
+      "sha256": "d06f88734867824d979a5ee4c11cf8f47ca36bc477f9f2fda621d733558df107",
+      "package": "lineicons",
+      "version": "1.0.2",
+      "archive_member": "package/web-font-files/lineicons.css"
+    },
+    {
+      "path": "lineicons/1.0.2/scss/icons.scss",
+      "bytes": 15053,
+      "sha256": "662d833701f427bb133ef56eb509cb0c7103a3d80c88aa9481f4244ee69864f3",
+      "package": "lineicons",
+      "version": "1.0.2",
+      "archive_member": "package/web-font-files/scss/icons.scss"
+    },
+    {
+      "path": "lineicons/1.0.2/unicodesMap.json",
+      "bytes": 13999,
+      "sha256": "cd6a6323b7c20854f5906a03789f6df191c2715fd2e1fcb0f07d70e55a075116",
+      "package": "lineicons",
+      "version": "1.0.2",
+      "archive_member": "package/web-font-files/unicodesMap.json"
+    }
+  ]
+}

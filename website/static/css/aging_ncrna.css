@@ -1,0 +1,24 @@
+.aging-page{background:#f5f5f5;color:#25383f;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+.aging-navbar{background:#00a8a8;min-height:100px;padding:8px 24px}
+.aging-navbar .navbar-brand{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:700;color:#16343a;white-space:normal}
+.aging-navbar .navbar-brand img{object-fit:contain;flex-shrink:0}
+.brand-description{display:block;font-size:14px;font-weight:400}
+.aging-navbar .nav-link{color:#fff!important;font-size:18px;padding:10px 14px!important}
+.aging-navbar .active .nav-link{font-weight:700;text-decoration:underline;text-underline-offset:5px}
+.aging-content{max-width:1480px;padding:28px 28px 40px}
+.page-heading{margin-bottom:24px}.page-heading h1{font-size:32px;font-weight:600;margin:0 0 10px;overflow-wrap:anywhere}
+.section-label{color:#087e7e;font-size:14px;font-weight:600;margin:0 0 7px}
+.content-card,.summary-card{background:white;border:1px solid #e2e8e8;border-radius:8px;box-shadow:0 2px 7px rgba(20,60,60,.045)}
+.content-card{padding:24px;margin-bottom:24px}.content-card h2{font-size:21px;font-weight:600;margin-bottom:16px}
+.summary-row{margin-bottom:24px}.summary-card{padding:18px 22px;height:100%}.summary-card strong{display:block;color:#087e7e;font-size:27px;font-weight:600}.summary-card span{color:#596b70;font-size:14px}
+.table-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}.table-heading h2{margin:0}
+.table{margin-bottom:8px}.table thead th{border-top:0;border-bottom:2px solid #dbe7e7;background:#f1f8f8;font-size:14px;white-space:nowrap}.table td{vertical-align:middle;font-size:14px;border-color:#edf1f1}
+.candidate-table{min-width:860px}.candidate-table td:nth-child(2){max-width:260px}.gene-link{font-weight:600;color:#087e7e}
+.numeric{font-variant-numeric:tabular-nums;white-space:nowrap}.direction{display:inline-block;border-radius:4px;padding:5px 8px;font-size:13px;white-space:nowrap}.direction-up{background:#e4f3eb;color:#22643e}.direction-down{background:#e8eff9;color:#2b5487}
+.btn-teal{background:#087e7e;color:white;border-color:#087e7e}.btn-teal:hover,.btn-teal:focus{background:#056666;color:white;border-color:#056666}.btn-outline-teal{color:#087e7e;border-color:#087e7e}.btn-outline-teal:hover{background:#087e7e;color:white}
+.filter-actions{display:flex;gap:8px}.form-control{font-size:14px}.form-group label{font-size:14px;font-weight:600}.text-muted{color:#607178!important}
+.back-link{display:inline-block;margin-bottom:18px;color:#087e7e}.detail-heading{display:flex;justify-content:space-between;align-items:center;gap:16px}.candidate-plot{display:block;width:100%;height:auto}.image-link{display:inline-block;margin-top:12px;color:#087e7e;font-size:14px}
+.plot-row>.col-lg-6{display:flex}.plot-row .content-card{width:100%}.table-filter{margin-bottom:18px}.table-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;color:#607178;margin-top:14px}.table-pagination .btn{margin-left:6px}
+.term-table{min-width:900px}.term-table td:nth-child(2){min-width:220px;max-width:420px}.term-id{white-space:nowrap}.term-extra{min-width:190px;max-width:280px;margin-top:10px;overflow-wrap:anywhere}.term-extra p{margin-bottom:10px}.term-extra dl{font-size:13px}.term-extra dt{font-weight:500}.term-extra dd{margin-bottom:7px}summary{cursor:pointer;color:#087e7e;white-space:nowrap}
+.empty-state{text-align:center;padding:32px!important;color:#607178}.aging-footer{text-align:center;color:#607178;border-top:1px solid #e2e8e8;padding:22px;font-size:13px}
+@media(max-width:767px){.aging-navbar{padding:8px 14px}.aging-navbar .navbar-brand{font-size:20px;max-width:calc(100% - 60px);gap:8px}.aging-navbar .navbar-brand img{width:48px;height:48px}.brand-description{font-size:11px}.aging-content{padding:20px 15px}.page-heading h1{font-size:27px}.content-card{padding:16px}.summary-row{margin-bottom:12px}.summary-row>div{margin-bottom:12px}.summary-card{padding:14px 18px}.summary-card strong{font-size:24px}.detail-heading{align-items:flex-start;flex-direction:column}.table-filter.form-inline{display:flex;gap:8px;align-items:stretch}.table-filter.form-inline label{width:100%}.table-filter.form-inline .form-control{flex:1;min-width:0}.table-heading .btn{white-space:normal}.table-pagination{align-items:flex-start}.table-pagination .btn{margin:0 4px 6px 0}}

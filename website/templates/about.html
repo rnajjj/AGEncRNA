@@ -1,0 +1,30 @@
+{% extends "aging_base.html" %}
+{% block title %}About the database{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <p class="section-label">AGEncRNA</p>
+    <h1>About the database</h1>
+    <p>Explore age-associated non-coding RNAs in healthy human peripheral blood mononuclear cells.</p>
+</header>
+<section class="content-card">
+    <h2>The current atlas</h2>
+    <p>The curated cohort contains {{ atlas.cell_count }} cells from {{ atlas.donor_count }} donors across {{ atlas.study_count }} source projects. Donor ages range from {{ atlas.age_range }} years. The final annotation provides {{ atlas.cell_group_count }} displayed cell groups, supported by CellTypist-assisted hierarchical annotation and lineage review.</p>
+    <p>Global UMAP coordinates describe the retained cohort. Cell group labels are the final subtype labels, falling back to the broad L1 annotation when a subtype is unavailable. The cluster number in Cell Meta refers to the retained global clustering, not the displayed cell group.</p>
+    <a class="btn btn-outline-teal" href="{% url 'catalog' %}">Browse source projects and donors</a>
+</section>
+<section class="content-card">
+    <h2>Using the cell atlas</h2>
+    <p>The Result page shows a 5% random sample in its interactive UMAP, quality-control plots and Cell Meta table. Overview totals and cell composition use all retained cells. A donor page shows all cells from that donor.</p>
+    <p>Group or split the UMAP by the available metadata. Marker Dots summarizes RNA expression across all cells in each final cell group: dot size reflects mean expression on the linear scale, and the tooltip also gives the fraction of cells expressing the gene.</p>
+    <p>Marker List compares each final cell group with the other retained PBMCs using positive Wilcoxon markers (minimum detection fraction 0.25, log2 fold change at least 0.25, raw p-value below 0.01). Marker adjusted p-values use Bonferroni correction over {{ atlas.gene_count }} features.</p>
+    <p>Per-cell gene expression search is unavailable in this release. Marker summaries and candidate age-trend plots are available.</p>
+    <a class="btn btn-outline-teal" href="{% url 'allcells' %}">Open the cell atlas</a>
+</section>
+<section class="content-card">
+    <h2>Age-associated ncRNA candidates</h2>
+    <p>The Trend page contains {{ atlas.candidate_count }} gene-by-analysis-unit associations representing {{ atlas.candidate_gene_count }} distinct ncRNAs across {{ atlas.analysis_unit_count }} analysis units. Candidate selection uses the source ncRNA-subset FDR below 0.05. A gene can appear in more than one analysis unit.</p>
+    <p>Filter by gene, analysis unit or age-association direction. Open a candidate to view its original age-trend and correlation-distribution plots, the top 200 correlated mRNA partners, and GO biological process or KEGG enrichment results.</p>
+    <p>The enrichment table initially shows terms with adjusted p-value below 0.25. Select “All tested terms” to inspect the full result table. Searches and filters also apply to CSV downloads. The candidate FDR and enrichment adjusted p-value are separate quantities.</p>
+    <a class="btn btn-outline-teal" href="{% url 'aging_candidates' %}">Browse ncRNA candidates</a>
+</section>
+{% endblock %}

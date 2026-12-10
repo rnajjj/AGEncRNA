@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="keywords" content="bacterial proteins human proteins interaction">
+  
+  {% load static%}
+  <!-- css file -->
+  <link rel="stylesheet" href="{% static '/css/bootstrap.min1.css' %}">
+  <link rel="stylesheet" href="{% static '/css/jquery-ui.min.css' %}">
+  <link rel="stylesheet" href="{% static '/css/ace-responsive-menu.css' %}">
+  <link rel="stylesheet" href="{% static '/css/menu.css' %}">
+  <link rel="stylesheet" href="{% static '/css/fontawesome.css' %}">
+  <link rel="stylesheet" href="{% static '/css/flaticon.css' %}">
+  <link rel="stylesheet" href="{% static '/css/bootstrap-select.min.css' %}">
+  <link rel="stylesheet" href="{% static '/css/animate1.css' %}">
+  <link rel="stylesheet" href="{% static '/css/slider.css' %}">
+  <link rel="stylesheet" href="{% static '/css/style.css' %}">
+  <link rel="stylesheet" href="{% static '/css/ud-custom-spacing.css' %}">
+  <!-- Responsive stylesheet -->
+  <link rel="stylesheet" href="{% static '/css/responsive.css' %}">
+  <!-- Title -->
+  <title>LYC - A platform for the ncRNA from PBMC</title>
+  <!-- Favicon -->
+  <link href="{% static '/image/favicon.png' %}" rel="shortcut icon">
+  
+  <!-- Apple Touch Icon -->
+  
+    
+</head>
+
+<body>
+  <div class="wrapper ovh">
+      
+    <!-- 主导航栏 -->
+    <header class="header-nav nav-homepage-style stricky main-menu">
+      <!-- 导航栏的外部容器，包含导航相关的样式类 -->
+      
+      <!-- 响应式菜单导航 -->
+      <nav class="posr">
+        <!-- 导航容器 -->
+        <div class="container-fluid posr menu_bdrt1 px30">
+          <!-- 使用 Bootstrap 的流式容器，确保导航在各个设备上自适应布局 -->
+          <div class="row align-items-center justify-content-between">
+            <!-- 使用 Flexbox 布局，垂直居中，对齐左右两端 -->
+            
+            <!-- 左侧部分：Logo 区域 -->
+            <div class="col-auto px-0">
+              <!-- 自动根据内容调整宽度的列，无水平内边距 -->
+              <div class="d-flex align-items-center justify-content-between">
+                <!-- 使用 Flexbox 布局，垂直居中，左右对齐 -->
+                <div class="logos br-white-light pr30 pr5-xl">
+                  <!-- Logo 容器，包含自定义样式类 -->
+                  <a class="btn-mega fw500" href="{% url 'index' %}">
+                    <!-- 链接到首页，使用 Django 的 URL 模板标签 -->
+                    <img src="{% static '/image/bomb.png' %}" alt="" style="height: 20px;">
+                    <!-- 网站的 Logo 图片，使用 Django 的静态文件模板标签 -->
+                    <span class="title text-black">LYF</span>
+                    <!-- 网站标题，带有文本颜色样式 -->
+                  </a>
+                </div>
+              </div>
+            </div>
+            <!-- 左侧 Logo 区域结束 -->
+            
+            <!-- 右侧部分：导航菜单 -->
+            <div class="col-auto px-0">
+              <!-- 自动根据内容调整宽度的列，无水平内边距 -->
+              <div class="d-flex align-items-center">
+                <!-- 使用 Flexbox 布局，垂直居中 -->
+                
+                <!-- 响应式菜单结构 -->
+                <ul id="respMenu" class="ace-responsive-menu" data-menu-style="horizontal">
+                  <!-- 菜单列表，使用自定义的响应式菜单类 -->
+                  
+                  <!-- 菜单项：Home -->
+                  <li class="visible_list">
+                    <a class="list-item text-black" href="{% url 'index' %}">
+                      <!-- 链接到首页 -->
+                      <span class="title">Home</span>
+                    </a>
+                  </li>
+                  
+                  <!-- 菜单项：Browse -->
+                  <li class="visible_list">
+                    <a class="list-item text-black" href="/project/">
+                      <!-- 链接到浏览页面 -->
+                      <span class="title">Project</span>
+                    </a>
+                  </li>
+                  
+                  <!-- 菜单项：Statistics -->
+                  <li class="visible_list">
+                    <a class="list-item text-black" href="/sample/">
+                      <!-- 链接到统计页面 -->
+                      <span class="title">Sample</span>
+                    </a>
+                  </li>
+                  
+                  <!-- 菜单项：Contact -->
+                  <li class="visible_list">
+                    <a class="list-item text-black" href="page-contact.html">
+                      <!-- 链接到联系页面 -->
+                      Contact
+                    </a>
+                  </li>
+                </ul>
+                <!-- 响应式菜单结束 -->
+              </div>
+            </div>
+            <!-- 右侧导航菜单结束 -->
+            
+          </div>
+          <!-- 行结束 -->
+        </div>
+        <!-- 容器结束 -->
+      </nav>
+      <!-- 导航栏结束 -->
+    </header>
+    <!-- 主导航栏结束 -->
+
+
+
+ 
+    <div class="body_content">
+      <!-- Home Banner Style V1 -->
+      <section class="home-one p-0 space-maintain-1 bg-overlay">
+        <div class="container-fluid px-0" >
+          <div class="row">
+            <div class="col-lg-12">
+              <div class="main-banner-wrapper home1_style" >
+                <div class="banner-style-one dots_none nav_none owl-theme owl-carousel" >
+                  <div class="slide slide-one" style="background-image: url({% static '/image/home.jpg' %});"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="home1-banner-content" >
+          <div class="container">
+            <div class="row justify-content-center">
+              <div class="col-xl-10 col-xxl-10">
+                <div class="position-relative">
+                  <h3 class="banner-title" style="color: black;text-align: center;">A platform for the interaction between bacterial secreted proteins and human proteins</h3>
+                  <p class="banner-text text-black ff-heading mb25" style="color: black;text-align: center;">Easily explore proteins here.</p>
+                    <div class="advance-search-tab bgc-white bgct-sm p10 p0-md bdrs4 banner-btn position-relative zi9">
+                        <div class="row">
+                            <div class="col-md-9 col-lg-10 col-xl-10">
+                                <div class="advance-search-field mb10-sm bdrr1 bdrn-sm">
+                                    <form class="form-search position-relative" action="/browse/">
+                                        <div class="box-search">
+                                            <span class="icon far fa-magnifying-glass"></span>
+                                            <input class="form-control" type="text" name="q" placeholder="Proteins">
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3 col-lg-2 col-xl-2 ps-md-0">
+                                <div class="text-center text-xl-end">
+                                    <button class="ud-btn btn-thm w-100 px-4" type="submit"
+                                            style="background-color: cornflowerblue;border-color: cornflowerblue;">
+                                        Search
+                                    </button>
+                                </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                  <div class="d-none d-md-flex mt30 banner-text">
+                    <p class="hero-text fz15 me-2  mb-0 text-white" >Examples:</p>
+                    <a class="text-white" href="/browse/?q=aprA" style="color: black;"> aprA, </a>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      {% csrf_token %}
+      <!-- Explore protein interactions by bacterial secreted protein category  -->
+      <section class="pb40-md pb90">
+        <div class="container">
+          <div class="row align-items-center wow fadeInUp" data-wow-delay="300ms">
+            <div class="col-lg-10">
+              <div class="main-title2">
+                <h2 class="title">Explore protein interactions by bacterial secreted protein category </h2>
+                <p class="paragraph">Find in existed 10 categories.</p>
+              </div>
+            </div>
+            <div class="col-lg-2">
+              <div class="text-start text-lg-end mb-4 mb-lg-2">
+                <a class="ud-btn2" href="/browse/">Browse<i class="fal fa-arrow-right-long"></i></a>
+              </div>
+            </div>
+          </div>
+          <div class="card-group d-none d-lg-flex wow fadeInUp">
+            <div class="card border-0">
+              <div class="iconbox-style1">
+                <div class="details mt20">
+                  <p class="text mb5"></p>
+                  <h4 class="title">T1SE</h4>
+                  <p class="mb-0">Software Engineer, Master of Web and Mobile Development, and More</p>
+                </div>
+              </div>
+            </div>
+            <div class="card border-0">
+              <div class="iconbox-style1">
+                <div class="details mt20">
+                  <p class="text mb5"></p>
+                  <h4 class="title">T2SE</h4>
+                  <p class="mb-0">Software Engineer, Master of Web and Mobile Development, and More</p>
+                </div>
+              </div>
+            </div>
+            <div class="card border-0">
+              <div class="iconbox-style1">
+                <div class="details mt20">
+                  <p class="text mb5"></p>
+                  <h4 class="title">T3SE</h4>
+                  <p class="mb-0">Software Engineer, Master of Web and Mobile Development, and More</p>
+                </div>
+              </div>
+            </div>
+            <div class="card border-0">
+              <div class="iconbox-style1">
+                <div class="details mt20">
+                  <p class="text mb5"></p>
+                  <h4 class="title">T4SE</h4>
+                  <p class="mb-0">Software Engineer, Master of Web and Mobile Development, and More</p>
+                </div>
+              </div>
+            </div>
+            <div class="card border-0">
+              <div class="iconbox-style1">
+                <div class="details mt20">
+                  <p class="text mb5"></p>
+                  <h4 class="title">T5SE</h4>
+                  <p class="mb-0">Software Engineer, Master of Web and Mobile Development, and More</p>
+                </div>
+              </div>
+            </div>
+            <div class="card-group align-items-center wow fadeInUp" data-wow-delay="300ms">
+              <div class="card border-0">
+                <div class="iconbox-style1">
+                  <div class="details mt20">
+                    <p class="text mb5"></p>
+                    <h4 class="title">T6SE</h4>
+                    <p class="mb-0">Software Engineer, Master of Web and Mobile Development, and More</p>
+                  </div>
+                </div>
+              </div>
+              <div class="card border-0">
+                <div class="iconbox-style1">
+                  <div class="details mt20">
+                    <p class="text mb5"></p>
+                    <h4 class="title">T7SE</h4>
+                    <p class="mb-0">Software Engineer, Master of Web and Mobile Development, and More</p>
+                  </div>
+                </div>
+              </div>
+              <div class="card border-0">
+                <div class="iconbox-style1">
+                  <div class="details mt20">
+                    <p class="text mb5"></p>
+                    <h4 class="title">T8SE</h4>
+                    <p class="mb-0">Software Engineer, Master of Web and Mobile Development, and More</p>
+                  </div>
+                </div>
+              </div>
+              <div class="card border-0">
+                <div class="iconbox-style1">
+                  <div class="details mt20">
+                    <p class="text mb5"></p>
+                    <h4 class="title">T9SE</h4>
+                    <p class="mb-0">Software Engineer, Master of Web and Mobile Development, and More</p>
+                  </div>
+                </div>
+              </div>
+              <div class="card border-0">
+                <div class="iconbox-style1">
+                  <div class="details mt20">
+                    <p class="text mb5"></p>
+                    <h4 class="title">T10SE</h4>
+                    <p class="mb-0">Software Engineer, Master of Web and Mobile Development, and More</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            </div>
+            
+          
+        </div>
+      </section>
+
+
+      <!-- Our Footer -->
+      <section class="footer-style1 pt25 pb-0" style="display: flex;justify-content: center;align-items: center;height: 50px;">
+        
+          <p class="copyright-text text-white-light ff-heading">Copyright &copy; 2024. Mclab.</p>
+        
+      </section>
+    
+      <a class="scrollToHome" href="#"><i class="fas fa-angle-up"></i></a>
+    </div>
+  
+  </div>
+  <!-- Wrapper End -->
+  <script src="{% static '/js/jquery-3.6.4.min.js' %}"></script>
+  <script src="{% static '/js/jquery-migrate-3.0.0.min.js' %}"></script>
+  <script src="{% static '/js/popper.min.js' %}"></script>
+  <script src="{% static '/js/bootstrap.min1.js' %}"></script>
+  <script src="{% static '/js/bootstrap-select.min.js' %}"></script>
+  
+  <script src="{% static '/js/ace-responsive-menu.js' %}"></script>
+  <script src="{% static '/js/jquery-scrolltofixed-min.js' %}"></script>
+  <script src="{% static '/js/wow.min1.js' %}"></script>
+  <script src="{% static '/js/owl.js' %}"></script>
+  <script src="{% static '/js/parallax.js' %}"></script>
+
+  <script src="{% static '/js/script.js' %}"></script>
+  <script src="{% static '/js/index.js' %}"></script>
+</body>
+
+</html>

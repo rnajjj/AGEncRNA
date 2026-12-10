@@ -1,0 +1,16 @@
+name: agencrna_diag
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base=4.4
+  - r-seurat
+  - r-harmony
+  - r-dplyr
+  - r-ggplot2
+  - r-matrix
+  - r-patchwork
+  - r-stringr
+  - r-tidyr
+  - r-readr
+  - r-data.table

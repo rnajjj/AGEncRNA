@@ -1,0 +1,7 @@
+# Build tooling adds SHA256 hashes for the exact bundled wheels before sealing.
+Django==5.1.7
+asgiref==3.8.1
+sqlparse==0.5.3
+tzdata==2025.1
+waitress==3.0.2
+whitenoise==6.12.0

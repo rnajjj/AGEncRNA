@@ -1,0 +1,30 @@
+/* Keep wide atlas data inside its own scroll area, while allowing the page to reflow. */
+.container-fluid > .row > [class*="col-"], .card, .card-body, .tab-content {
+    min-width: 0;
+}
+.dataTables_wrapper { width: 100%; min-width: 0; }
+.dataTables_scroll { max-width: 100%; }
+.dataTables_scrollBody { overscroll-behavior-x: contain; }
+.dataTables_scrollHead select { max-width: 240px; }
+.card-body > .row { margin-left: 0; margin-right: 0; }
+#projectInfo { overflow-wrap: anywhere; }
+.navbar-brand { min-width: 0; white-space: normal; display: flex; align-items: center; }
+.navbar-brand span { overflow-wrap: anywhere; }
+@media (max-width: 1199.98px) {
+    .navbar { height: auto !important; min-height: 100px; flex-wrap: wrap; }
+    .navbar-brand { max-width: calc(100% - 65px); margin-right: 0; }
+    .navbar-brand span { font-size: 19px !important; line-height: 1.25; }
+    .navbar-brand img { max-height: 65px !important; }
+    .navbar-collapse { flex-basis: 100%; }
+}
+@media (max-width: 767.98px) {
+    .navbar-brand span { font-size: 16px !important; }
+    .navbar-brand img { max-height: 55px !important; }
+    .navbar-nav { margin-bottom: 0 !important; }
+    .navbar .nav-item a { font-size: 18px; }
+    .card-body .form-control { max-width: 100%; margin-bottom: 6px; }
+    .dataTables_filter input { max-width: 150px; }
+    .dataTables_wrapper .dataTables_paginate .paginate_button { padding: .35em .5em; }
+    #gene-analysis-tabs .nav-link { padding: .5rem; }
+    #overview { padding-left: 0; padding-right: 0; }
+}

@@ -1,0 +1,36 @@
+{% extends 'aging_base.html' %}
+{% load ncrna_display %}
+{% block content %}
+<div class="page-heading">
+    <p class="section-label">Trend</p>
+    <h1>Aging ncRNA candidates</h1>
+    <p class="text-muted">Explore age associations, coexpressed mRNA partners and functional enrichment.</p>
+</div>
+<div class="row summary-row" aria-label="Dataset summary">
+    <div class="col-md-4"><div class="summary-card"><strong>{{ summary.associations }}</strong><span>Candidate associations</span></div></div>
+    <div class="col-md-4"><div class="summary-card"><strong>{{ summary.genes }}</strong><span>Distinct ncRNA genes</span></div></div>
+    <div class="col-md-4"><div class="summary-card"><strong>{{ summary.units }}</strong><span>Analysis units</span></div></div>
+</div>
+<section class="content-card" aria-label="Candidate search">
+    <form method="get" class="row align-items-end">
+        <div class="col-lg-3 col-sm-6 form-group"><label for="candidate-search">Gene</label><input id="candidate-search" name="q" value="{{ q }}" class="form-control" placeholder="e.g. XIST or ENSG…" maxlength="200"></div>
+        <div class="col-lg-3 col-sm-6 form-group"><label for="candidate-unit">Analysis unit</label><select id="candidate-unit" name="unit" class="form-control"><option value="">All analysis units</option>{% for item in units %}<option value="{{ item }}" {% if item == unit %}selected{% endif %}>{{ item|unit_label }}</option>{% endfor %}</select></div>
+        <div class="col-lg-2 col-sm-6 form-group"><label for="candidate-direction">Age association</label><select id="candidate-direction" name="direction" class="form-control"><option value="">Both directions</option><option value="up" {% if direction == 'up' %}selected{% endif %}>Up with age</option><option value="down" {% if direction == 'down' %}selected{% endif %}>Down with age</option></select></div>
+        <div class="col-lg-2 col-sm-6 form-group"><label for="candidate-sort">Order by</label><select id="candidate-sort" name="sort" class="form-control"><option value="fdr" {% if sort == 'fdr' %}selected{% endif %}>FDR (low to high)</option><option value="gene" {% if sort == 'gene' %}selected{% endif %}>Gene</option><option value="unit" {% if sort == 'unit' %}selected{% endif %}>Analysis unit</option><option value="effect" {% if sort == 'effect' %}selected{% endif %}>Age coefficient (high to low)</option></select></div>
+        <div class="col-lg-2 form-group filter-actions"><button class="btn btn-teal" type="submit">Apply filters</button><a href="{% url 'aging_candidates' %}" class="btn btn-outline-secondary">Reset</a></div>
+    </form>
+</section>
+<section class="content-card">
+    <div class="table-heading"><h2>Candidate list</h2><span class="text-muted">{{ candidates|length }} of {{ summary.associations }} associations · ncRNA-subset FDR &lt; 0.05</span></div>
+    <div class="table-responsive">
+        <table class="table table-hover candidate-table">
+            <caption class="sr-only">Age-associated ncRNA candidates; select a gene to view its analysis-unit-specific results.</caption>
+            <thead><tr><th scope="col">Gene</th><th scope="col">Analysis unit</th><th scope="col">Biotype</th><th scope="col">Age association</th><th scope="col">logFC / year</th><th scope="col">ncRNA FDR</th><th scope="col">mRNA partners</th></tr></thead>
+            <tbody>{% for item in candidates %}<tr data-candidate-key="{{ item.candidate_key }}">
+                <td><a class="gene-link" href="{% url 'aging_candidate_detail' item.candidate_key %}">{{ item.gene }}</a></td><td>{{ item.analysis_unit|unit_label }}</td><td>{{ item.ncrna_biotype }}</td>
+                <td><span class="direction direction-{{ item.direction }}">{{ item.get_direction_display }}</span></td><td class="numeric">{{ item.logfc_per_year|signed_number }}</td><td class="numeric">{{ item.fdr_ncrna_subset|scientific }}</td><td class="numeric">{{ item.partner_count }}</td>
+            </tr>{% empty %}<tr><td colspan="7" class="empty-state">No candidates match these filters.</td></tr>{% endfor %}</tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
