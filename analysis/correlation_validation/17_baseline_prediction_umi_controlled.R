@@ -1,20 +1,20 @@
-# 第17步：15号脚本的负对照(随机mRNA)本身R²中位数0.048，16号脚本查明主因是总UMI数/
-# 检出基因数这类测序深度/复杂度的技术性因素(PC1平均R²=0.16-0.19，年龄/批次/性别
-# 基本为0)。本脚本把这两个协变量从输入(50个通路打分)和输出(目标基因表达)里都
-# 回归掉，再重新跑一遍15号脚本同样的岭回归+嵌套CV+真实目标vs负对照对比，检验
-# 控制后"真实目标显著跑赢负对照"这个核心结论是变得更干净，还是真实目标本身也
-# 明显下降(如果是后者，说明之前测到的部分"真实信号"混了技术性成分，要如实报告，
-# 不能因为不符合预期就选择性忽略)。
+# Step 17: the negative control of script 15 (random mRNAs) itself has a median R² of 0.048, and script 16 found the main cause to be total UMI count/
+# number of detected genes, technical factors of sequencing depth/complexity (mean R² of PC1=0.16-0.19, with age/batch/sex
+# essentially 0). This script regresses these two covariates out of both the input (50 pathway scores) and the output (target gene expression),
+# then reruns the same ridge regression + nested CV + real targets vs negative control comparison as script 15, to test whether
+# after control the core conclusion that "real targets significantly outperform the negative control" becomes cleaner, or whether the real targets themselves also
+# drop markedly (if the latter, part of the "real signal" measured earlier was mixed with technical components, which must be reported honestly,
+# and cannot be selectively ignored just because it does not match expectations).
 #
-# 控制方法：跟09/12号脚本一致的线性回归残差法——对每个通路打分(50个,跨donor)、
-# 以及每个目标/负对照基因的表达残差，各自单独对(log_umi, n_genes_detected)做
-# 线性回归取residuals，再对残差化后的通路打分矩阵做PCA(而不是先PCA再控制，这样
-# 保证PC本身就是"控制技术因素之后"的主轴，不会又被技术因素主导)，其余流程(选
-# 目标基因、负对照构造、岭回归、嵌套CV、置换检验、Wilcoxon对比)跟15号脚本完全一致。
+# Control method: the linear regression residual method, consistent with scripts 09/12 -- for each pathway score (50, across donors),
+# and the expression residuals of each target/negative-control gene, each separately run against (log_umi, n_genes_detected)
+# by linear regression to take residuals, then run PCA on the residualized pathway score matrix (rather than PCA first and then controlling, so that
+# the PCs themselves are the main axes "after controlling for technical factors" and are not again dominated by technical factors); the rest of the workflow (selecting
+# target genes, negative-control construction, ridge regression, nested CV, permutation test, Wilcoxon comparison) is exactly the same as script 15.
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 suppressPackageStartupMessages({
   library(msigdbr)
@@ -36,7 +36,7 @@ write_progress <- function(msg) {
       file = PROGRESS_FILE, append = TRUE)
 }
 cat("", file = PROGRESS_FILE)
-write_progress("脚本启动")
+write_progress("Script started")
 
 ridge_beta <- function(Xs, ys, lambda) {
   p <- ncol(Xs)
@@ -142,7 +142,7 @@ for (u_i in seq_along(units)) {
   negctrl_here <- sample(mrna_genes_full, min(N_NEGCTRL_PER_UNIT, length(mrna_genes_full)))
   if (length(targets_here) == 0 && length(negctrl_here) == 0) next
 
-  # 协变量：跟09/12/16号脚本一致的构造
+  # Covariates: same construction as scripts 09/12/16
   pb_raw <- raw$pseudobulk[[u]][, dm2$personid, drop = FALSE]
   total_umi <- colSums(pb_raw); n_genes_detected_v <- colSums(pb_raw > 0)
   covar_df_full <- data.frame(log_umi = log2(total_umi), n_genes_detected = n_genes_detected_v,
@@ -153,7 +153,7 @@ for (u_i in seq_along(units)) {
   donors <- colnames(score_mat)
   covar_df <- covar_df_full[donors, , drop = FALSE]
 
-  # 先把每个通路打分对(log_umi, n_genes_detected)回归掉，再做PCA
+  # First regress each pathway score on (log_umi, n_genes_detected), then run PCA
   score_mat_adj <- t(apply(score_mat, 1, resid_out_covar, covar_df = covar_df))
   colnames(score_mat_adj) <- donors
   X_pc <- pca_reduce(score_mat_adj, MAX_PC)
@@ -170,7 +170,7 @@ for (u_i in seq_along(units)) {
     y_adj <- resid_out_covar(y_raw, covar_df_pc)
     all_results[[length(all_results) + 1]] <- run_one(X_pc, y_adj, "negctrl_random_mRNA", g, u)
   }
-  write_progress(sprintf("完成单元 %d/%d: %s (真实目标%d个, 负对照%d个, K=%d个主成分, 已控制UMI+检出基因数)",
+  write_progress(sprintf("Finished unit %d/%d: %s (real targets %d, negative controls %d, K=%d principal components, UMI+detected genes controlled)",
                           u_i, length(units), u, length(targets_here), length(negctrl_here), ncol(X_pc)))
 }
 
@@ -182,32 +182,32 @@ real_r2 <- result_tbl$real_r2[result_tbl$group == "real_lncRNA_target"]
 neg_r2 <- result_tbl$real_r2[result_tbl$group == "negctrl_random_mRNA"]
 wilcox_p <- tryCatch(wilcox.test(real_r2, neg_r2)$p.value, error = function(e) NA)
 
-# 跟15号脚本(未控制UMI/复杂度)的结果对比
+# Comparison with the results of script 15 (UMI/complexity not controlled)
 prev <- read.csv(file.path(out_dir, "baseline_prediction_fixed_results.csv"))
 prev_real <- prev$real_r2[prev$group == "real_lncRNA_target"]
 prev_neg <- prev$real_r2[prev$group == "negctrl_random_mRNA"]
 
-write_progress("全部完成")
+write_progress("All done")
 
 summary_txt <- file.path(out_dir, "baseline_prediction_umi_controlled_summary.txt")
 sink(summary_txt, split = TRUE)
-cat("=== Baseline预测实验(控制总UMI数+检出基因数之后) vs 控制前(15号脚本) ===\n\n")
-cat(sprintf("真实目标: %d个组合 | 负对照: %d个组合\n\n", length(real_r2), length(neg_r2)))
-cat("--- 控制UMI/复杂度之后 ---\n")
-cat("真实目标 real_r2:\n"); print(summary(real_r2))
-cat("负对照 real_r2:\n"); print(summary(neg_r2))
-cat(sprintf("Wilcoxon(真实 vs 负对照): p=%.4e\n", wilcox_p))
-cat(sprintf("真实目标 R²>0.3比例: %.1f%%  负对照 R²>0.3比例: %.1f%%\n", 100*mean(real_r2>0.3), 100*mean(neg_r2>0.3)))
-cat(sprintf("真实目标 FDR<0.05比例: %.1f%%  负对照 FDR<0.05比例: %.1f%%\n\n",
+cat("=== Baseline prediction experiment (after controlling total UMI count + detected genes) vs before control (script 15) ===\n\n")
+cat(sprintf("Real targets: %d combinations | negative control: %d combinations\n\n", length(real_r2), length(neg_r2)))
+cat("--- After controlling UMI/complexity ---\n")
+cat("Real-target real_r2:\n"); print(summary(real_r2))
+cat("Negative-control real_r2:\n"); print(summary(neg_r2))
+cat(sprintf("Wilcoxon (real vs negative control): p=%.4e\n", wilcox_p))
+cat(sprintf("Real-target R²>0.3 fraction: %.1f%%  negative-control R²>0.3 fraction: %.1f%%\n", 100*mean(real_r2>0.3), 100*mean(neg_r2>0.3)))
+cat(sprintf("Real-target FDR<0.05 fraction: %.1f%%  negative-control FDR<0.05 fraction: %.1f%%\n\n",
             100*mean(result_tbl$FDR[result_tbl$group=="real_lncRNA_target"]<0.05),
             100*mean(result_tbl$FDR[result_tbl$group=="negctrl_random_mRNA"]<0.05)))
 
-cat("--- 对比控制前(15号脚本) ---\n")
-cat(sprintf("真实目标中位数R²: 控制前=%.3f -> 控制后=%.3f (变化%+.3f)\n",
+cat("--- Comparison with before control (script 15) ---\n")
+cat(sprintf("Real-target median R²:       before control=%.3f -> after control=%.3f (change %+.3f)\n",
             median(prev_real), median(real_r2), median(real_r2)-median(prev_real)))
-cat(sprintf("负对照中位数R²:   控制前=%.3f -> 控制后=%.3f (变化%+.3f)\n",
+cat(sprintf("Negative-control median R²:  before control=%.3f -> after control=%.3f (change %+.3f)\n",
             median(prev_neg), median(neg_r2), median(neg_r2)-median(prev_neg)))
-cat(sprintf("真实-负对照中位数差距: 控制前=%.3f -> 控制后=%.3f\n",
+cat(sprintf("Median gap real minus negative control: before control=%.3f -> after control=%.3f\n",
             median(prev_real)-median(prev_neg), median(real_r2)-median(neg_r2)))
-cat("\n完成。\n")
+cat("\nDone.\n")
 sink()

@@ -1,52 +1,52 @@
-# AGEncRNA 修订诊断报告 —— 审稿意见5相关分析
-（供外部专家评审用，2026-08-10）
+# AGEncRNA Revised Diagnostic Report -- Analysis Related to Reviewer Comment 5
+(for external expert review, 2026-08-10)
 
-## 1. 背景
+## 1. Background
 
-**稿件**：AGEncRNA: a database of age-associated non-coding RNAs（DATABASE期刊，稿号DATABASE-2025-0142），2026-07-03收到一位审稿人的意见，建议大修后录用。
+**Manuscript**: AGEncRNA: a database of age-associated non-coding RNAs (journal DATABASE, manuscript number DATABASE-2025-0142); comments from one reviewer were received on 2026-07-03, recommending acceptance after major revision.
 
-**触发本次诊断的审稿意见（意见5，原文）**：
+**Reviewer comment that triggered this diagnosis (comment 5, original text)**:
 
 > In Figure 4b, the cell type compositions vary substantially across the Ageing groups, it's unclear whether this is caused by over-correction from Harmony or incorrect cell type annotation, more evidence are needed to validate the cell type annotation accuracy as well as low-quality cells are correctly removed during data quality control. For example, the young group has unique clusters, and it's unclear whether these represent genuine biological populations or residual low-quality cells that should have been filtered.
 
-与之相关的意见2：现有细胞注释只有6大类，过粗，可能把年龄相关的表达差异跟亚群比例变化混淆。
+Related comment 2: the existing cell annotation has only 6 major classes, which is too coarse and may confound age-related expression differences with changes in subpopulation proportions.
 
-**本次诊断的目的**：在决定是否需要重新跑整条QC/Harmony/聚类流程之前，先在现有的中间结果（聚类前的Harmony整合对象）上做量化诊断，判断Fig4b中"young组独有簇"到底是：(a) 真实生物学、(b) Harmony过校正/欠校正、(c) 批次-年龄混杂、还是(d) QC未滤干净的低质量细胞。这几种情况需要的修订方案完全不同。
+**Purpose of this diagnosis**: before deciding whether the entire QC/Harmony/clustering pipeline needs to be rerun, first run quantitative diagnostics on the existing intermediate result (the Harmony-integrated object before clustering) to determine whether the "young-group-only clusters" in Fig4b are: (a) real biology, (b) Harmony over-correction/under-correction, (c) batch-age confounding, or (d) low-quality cells not filtered out by QC. These cases require entirely different revision plans.
 
-## 2. 数据与方法
+## 2. Data and Methods
 
-**起点数据**：`20250106harmony.rds`（QC过滤 + DoubletFinder去双细胞 + merge + NormalizeData/ScaleData/PCA + `RunHarmony(group.by.vars="batch")`（默认theta）之后、聚类之前）。
+**Starting data**: `20250106harmony.rds` (after QC filtering + DoubletFinder doublet removal + merge + NormalizeData/ScaleData/PCA + `RunHarmony(group.by.vars="batch")` (default theta), before clustering).
 
-- 630,979个细胞，来自121个样本，这些样本合并自19个不同的外部GEO/SRA公开研究（数据集横跨多个课题组、多个时间点上传）
-- 确认该对象同时保留了`pca`（Harmony校正前）和`harmony`（校正后）两个reduction，意味着后续做theta梯度测试不需要回到更早的QC/DoubletFinder步骤
+- 630,979 cells from 121 samples, merged from 19 different external public GEO/SRA studies (the datasets span multiple research groups and upload times)
+- Confirmed that the object retains both the `pca` (before Harmony correction) and `harmony` (after correction) reductions, meaning that later theta gradient tests do not need to go back to the earlier QC/DoubletFinder steps
 
-**聚类复现**：按论文实际使用的参数原样复现一次聚类，作为诊断基准：
+**Clustering reproduction**: reproduce the clustering once exactly with the parameters used in the paper, as the diagnostic baseline:
 ```
 FindNeighbors(reduction = "harmony", dims = 1:10, k.param = 50)
 FindClusters(resolution = 1)
 RunUMAP(reduction = "harmony", dims = 1:10)
 ```
-得到42个簇，簇编号范围与已发表版本使用的注释表一致。
+This yields 42 clusters; the cluster ID range is consistent with the annotation table used in the published version.
 
-**候选可疑簇的圈定标准**：对每个簇计算年龄分布（均值/中位数/标准差）、贡献样本数、贡献批次数、单一样本的细胞占比。凡满足"年龄标准差 < 5"或"单一样本占比 > 50%"的簇被标记为候选可疑簇。42个簇中有9个被标记。
+**Criteria for flagging candidate suspicious clusters**: for each cluster, compute the age distribution (mean/median/standard deviation), number of contributing samples, number of contributing batches, and the fraction of cells from a single sample. Any cluster meeting "age standard deviation < 5" or "single-sample fraction > 50%" is flagged as a candidate suspicious cluster. 9 of the 42 clusters were flagged.
 
-## 3. 结果总览
+## 3. Results Overview
 
-| 簇 | 细胞数 | 样本数 | 批次数 | 年龄均值 | 年龄标准差 | 主导样本占比 |
+| Cluster | Cells | Samples | Batches | Mean age | Age SD | Dominant sample fraction |
 |---|---|---|---|---|---|---|
-| 23 | 6,676 | 12 | 3 | 6.22 | 6.61 | ~97% (单样本) |
+| 23 | 6,676 | 12 | 3 | 6.22 | 6.61 | ~97% (single sample) |
 | 40 | 646 | 9 | 2 | 6.89 | 8.02 | — |
-| 15 | 16,595 | 5 | 2 | 11.0 | **0.21** | 主要2个样本 |
+| 15 | 16,595 | 5 | 2 | 11.0 | **0.21** | mainly 2 samples |
 | 35 | 2,291 | 15 | 7 | 11.8 | 6.02 | — |
 | 21 | 8,511 | 42 | 13 | 16.8 | 20.9 | — |
-| **39** | 929 | 3 | **1** | **50** | **0** | 100%（同3个样本） |
-| **31** | 3,120 | 3 | **1** | **50** | **0** | 100%（同3个样本） |
-| **22** | 7,388 | 3 | **1** | **50** | **0** | 100%（同3个样本） |
+| **39** | 929 | 3 | **1** | **50** | **0** | 100% (same 3 samples) |
+| **31** | 3,120 | 3 | **1** | **50** | **0** | 100% (same 3 samples) |
+| **22** | 7,388 | 3 | **1** | **50** | **0** | 100% (same 3 samples) |
 | 41 | 211 | 30 | 12 | 59.9 | 15.2 | — |
 
-QC指标对照（中位数）：
+QC metric comparison (median):
 
-| 分组 | n | nCount_RNA | nFeature_RNA | percent.mt |
+| Group | n | nCount_RNA | nFeature_RNA | percent.mt |
 |---|---|---|---|---|
 | 15 | 16,595 | 2,611 | 949 | 4.34% |
 | 21 | 8,511 | 3,817 | 1,632 | 6.55% |
@@ -57,74 +57,74 @@ QC指标对照（中位数）：
 | **39** | 929 | 725 | 266 | **0%** |
 | 40 | 646 | 838 | 558 | 0.165% |
 | 41 | 211 | 7,709 | 232 | 0.248% |
-| **其余全部细胞** | 584,612 | 2,058 | 970 | **6.02%** |
+| **All other cells** | 584,612 | 2,058 | 970 | **6.02%** |
 
-## 4. 分类解读
+## 4. Interpretation by Type
 
-### 4.1 类型A —— 22/31/39号簇：单一研究主导，存在明确技术异常
+### 4.1 Type A -- Clusters 22/31/39: dominated by a single study, with a clear technical anomaly
 
-三个簇的细胞**100%**来自同一批次（batch 109）的同3个SRA样本：`SRR21728214`、`SRR21728292`、`SRR21728294`。经查证，这3个样本来自一项ME/CFS（慢性疲劳综合征）患者PBMC scRNA-seq研究（30例患者+28例对照，运动前后两个时间点，10x Genomics平台，**已确认是标准scRNA-seq，非单核测序**）。
+The cells of all three clusters come **100%** from the same 3 SRA samples of the same batch (batch 109): `SRR21728214`, `SRR21728292`, `SRR21728294`. Verification shows these 3 samples come from a PBMC scRNA-seq study of ME/CFS (chronic fatigue syndrome) patients (30 patients + 28 controls, two time points before and after exercise, 10x Genomics platform, **confirmed to be standard scRNA-seq, not single-nucleus sequencing**).
 
-异常点：
-1. **年龄元数据全部精确等于50** —— 3个不同的人（3个不同SRR/personid）年龄完全一致，大概率不是真实年龄，而是当时未能获取具体年龄时使用的占位符，需要作者回原始记录核实。
-2. **percent.mt精确等于0** —— 数千个细胞的线粒体基因表达比例恰好为0（对照组是6.02%），生物学上在这个规模下极不可能，强烈提示是技术/注释层面的问题，而非真实生物学差异。
-3. **Marker基因高度重合**：三个原本不相关的簇，最强marker基因几乎是同一批高编号Ensembl ID（`ENSG00000293xxx`区间，多为近期新增/无正式基因symbol的预测基因），在这些簇里95-100%的细胞表达，在其余细胞中几乎不表达（~1-5%）。
+Anomalies:
+1. **Age metadata are all exactly 50** -- 3 different people (3 different SRR/personid) have exactly the same age, which most likely is not the real age but a placeholder used when the specific age could not be obtained at the time; the authors need to check the original records.
+2. **percent.mt is exactly 0** -- the fraction of mitochondrial gene expression in thousands of cells is exactly 0 (the control group is 6.02%), which is extremely unlikely biologically at this scale and strongly suggests a technical/annotation-level problem rather than real biological difference.
+3. **Highly overlapping marker genes**: the strongest marker genes of the three originally unrelated clusters are almost the same batch of high-numbered Ensembl IDs (the `ENSG00000293xxx` range, mostly recently added predicted genes without official gene symbols); they are expressed in 95-100% of cells in these clusters and almost not expressed (~1-5%) in the other cells.
 
-**已排除的假设**：单核测序(snRNA-seq)导致线粒体读数缺失——已通过SRA原始记录确认该研究是标准全细胞scRNA-seq，排除。
+**Hypothesis excluded**: loss of mitochondrial reads due to single-nucleus sequencing (snRNA-seq) -- the SRA original records confirm that the study is standard whole-cell scRNA-seq, so this is excluded.
 
-**已验证（决定性证据，2026-08-11新增）**：直接从NCBI SRA下载`SRR21728214`原始数据（prefetch获取完整.sra文件后，用fastq-dump抽取前300万条reads），用minimap2将cDNA read（R2，55bp）比对到人线粒体参考基因组chrM。结果：**153,861 / 3,000,000条reads（5.13%）成功比对到chrM**，处于PBMC scRNA-seq的正常范围（典型2%-15%）。
+**Verified (decisive evidence, added 2026-08-11)**: the raw data of `SRR21728214` was downloaded directly from NCBI SRA (the full .sra file was fetched with prefetch, then the first 3 million reads were extracted with fastq-dump), and the cDNA reads (R2, 55bp) were aligned to the human mitochondrial reference genome chrM with minimap2. Result: **153,861 / 3,000,000 reads (5.13%) aligned successfully to chrM**, within the normal range for PBMC scRNA-seq (typically 2%-15%).
 
-这直接证明：**原始测序数据里线粒体信号是正常存在的，percent.mt=0不是这3个样本原始数据的固有特征**。作者反馈这些样本是自己从原始FASTQ统一用同一份GTF重新处理的，因此问题出在团队自己的处理流程上——具体是CellRanger对这3个样本用了不同的参考/配置，还是后续代码合并这几个样本时出现了问题，目前尚未查明，需要作者回溯当时处理这3个样本的实际操作记录（运行日志、参考版本、处理时间等）。
+This directly proves that **the mitochondrial signal is present normally in the raw sequencing data, and percent.mt=0 is not an inherent feature of the raw data of these 3 samples**. The authors report that these samples were reprocessed uniformly from the raw FASTQ with the same GTF, so the problem lies in the team's own processing pipeline -- whether CellRanger used a different reference/configuration for these 3 samples, or something went wrong when later code merged these samples, has not yet been determined; the authors need to trace back the actual operation records of processing these 3 samples at the time (run logs, reference version, processing time, etc.).
 
-综合三条证据——(1) percent.mt=0但原始数据证实有线粒体信号、(2) age元数据全部=50疑似占位符、(3) marker基因高度重合于一批高编号Ensembl novel基因——可以确认batch 109这3个样本在处理流程上与其余118个样本存在系统性差异，且这个差异不局限于线粒体基因，很可能影响了这批细胞的整体基因定量准确性。
+Combining three lines of evidence -- (1) percent.mt=0 although the raw data confirm a mitochondrial signal, (2) age metadata all =50, suspected placeholder, (3) marker genes highly overlapping with a batch of high-numbered Ensembl novel genes -- it can be confirmed that these 3 samples of batch 109 differ systematically in processing pipeline from the other 118 samples, and this difference is not limited to mitochondrial genes and very likely affects the overall gene quantification accuracy of these cells.
 
-### 4.2 类型B —— 15号簇：年龄高度集中，但QC正常
+### 4.2 Type B -- Cluster 15: highly concentrated age, but normal QC
 
-16,595个细胞，主要来自2个样本`SRR24714866`/`SRR24714871`（batch 42，age=11），另有少量同批次样本`SRR24714867`/`SRR24714870`及不同批次样本`SRR30150126`（batch 78，age=8）。
+16,595 cells, mainly from 2 samples `SRR24714866`/`SRR24714871` (batch 42, age=11), plus a few from same-batch samples `SRR24714867`/`SRR24714870` and a different-batch sample `SRR30150126` (batch 78, age=8).
 
-- QC指标（nCount 2,611 / nFeature 949 / percent.mt 4.34%）与全体均值（2,058 / 970 / 6.02%）相近甚至更优，**不支持"低质量细胞"假设**
-- UMAP上是一个视觉上孤立的小岛，按年龄连续着色时几乎全部呈现"低龄"颜色，与审稿人描述的"young组独有簇"现象高度吻合
-- Marker基因以核糖体蛋白假基因为主（RPL41P2.1、RPS2P46、RPS15P4、EEF1A1P5、RPL41P1、RPS2、RPL22），混有少量编码基因（EEF1G、JUND、RGCC）
-- 性质尚未定论：可能是真实的年龄相关生物学信号，也可能是"批次-年龄混杂"（这个年龄段的样本本身就集中在极少数研究里），也可能与来源数据集的处理方式有关
+- QC metrics (nCount 2,611 / nFeature 949 / percent.mt 4.34%) are similar to or even better than the overall means (2,058 / 970 / 6.02%), **not supporting the "low-quality cells" hypothesis**
+- On the UMAP it is a visually isolated small island; when colored continuously by age it is almost entirely in "young" colors, closely matching the "young-group-only cluster" phenomenon described by the reviewer
+- Marker genes are mainly ribosomal protein pseudogenes (RPL41P2.1, RPS2P46, RPS15P4, EEF1A1P5, RPL41P1, RPS2, RPL22), mixed with a few coding genes (EEF1G, JUND, RGCC)
+- Nature not yet determined: it could be a real age-related biological signal, or "batch-age confounding" (samples of this age range are themselves concentrated in very few studies), or related to how the source dataset was processed
 
-### 4.3 类型C —— 23号簇：疑似低质量细胞
+### 4.3 Type C -- Cluster 23: suspected low-quality cells
 
-97%的细胞来自单一样本`SRR23696975`（batch 36，age=5）。
+97% of the cells come from a single sample `SRR23696975` (batch 36, age=5).
 
-- QC指标明显低于全体：nCount 706 vs 2,058，nFeature 474 vs 970（约为均值的1/3）
-- Marker基因中混有多个lncRNA/反义RNA/新转录本，符合低复杂度/低质量细胞的特征
-- 相比15号簇，这个更符合审稿人提出的"残留低质量细胞未被滤除"的假设
+- QC metrics are clearly lower than overall: nCount 706 vs 2,058, nFeature 474 vs 970 (about 1/3 of the mean)
+- Marker genes are mixed with multiple lncRNAs/antisense RNAs/novel transcripts, consistent with low-complexity/low-quality cells
+- Compared with cluster 15, this fits better with the reviewer's hypothesis of "residual low-quality cells not filtered out"
 
-## 4.5 全数据集样本级审计（2026-08-11新增，重大发现）
+## 4.5 Sample-Level Audit of the Whole Dataset (added 2026-08-11, major finding)
 
-不再依赖聚类结果间接反推，而是直接以109个样本（sample_names）为单位，逐一统计percent.mt/nCount_RNA/nFeature_RNA的分布。结果：**28个样本（约1/4）存在percent.mt异常偏低**，分两种模式：
+No longer relying on indirect inference from clustering results, the percent.mt/nCount_RNA/nFeature_RNA distributions were tabulated directly, one by one, for each of the 109 samples (sample_names). Result: **28 samples (about 1/4) have abnormally low percent.mt**, in two patterns:
 
-**模式A——精确等于0（25个样本，最严重）**：batch 109全部3个样本 + batch 110的22个样本（该批次共27个样本，绝大多数异常）。这些样本里**每一个细胞的percent.mt都精确为0**（median、mean、max全部为0），说明很可能是这些样本的表达矩阵里根本没有"MT-"开头的基因行，而不是"表达量低"。
+**Pattern A -- exactly 0 (25 samples, most severe)**: all 3 samples of batch 109 + 22 samples of batch 110 (27 samples in that batch, the vast majority abnormal). In these samples, **percent.mt of every cell is exactly 0** (median, mean, max all 0), suggesting that the expression matrices of these samples most likely contain no gene rows starting with "MT-" at all, rather than "low expression".
 
-**模式B——偏低但非0（3个样本，程度较轻）**：batch 36的1个样本（0.15%）、batch 105的2个样本（0.38%左右，同批次其余8个样本随年龄增长逐渐回升到0.5%-1%，是连续渐变而非突兀归零，性质可能与模式A不同）。
+**Pattern B -- low but non-zero (3 samples, milder)**: 1 sample of batch 36 (0.15%), 2 samples of batch 105 (around 0.38%; the other 8 samples of the same batch gradually recover to 0.5%-1% with increasing age, a continuous gradual change rather than an abrupt drop to zero, so the nature may differ from Pattern A).
 
-**关键定位证据**：batch 110里同一个体（personid `110_260`）对应两个不同SRR编号的样本：`SRR23698258`（percent.mt=0，异常）vs `SRR23698260`（percent.mt=3.69%，正常）。同一个人不可能在生物学上线粒体含量归零，这说明异常**精确定位在具体某些SRR run文件的处理环节**，与批次整体、与个体本身都无关（排除了"整个批次110用了错误参考基因组"这一假设）。据此推测，很可能是这28个样本（或其中一部分）当时是通过与其余样本不同的CellRanger命令/参考/时间点单独处理的。
+**Key localization evidence**: in batch 110 the same individual (personid `110_260`) corresponds to samples with two different SRR numbers: `SRR23698258` (percent.mt=0, abnormal) vs `SRR23698260` (percent.mt=3.69%, normal). The same person cannot biologically have mitochondrial content dropping to zero, which indicates that the anomaly is **precisely localized to the processing of specific SRR run files**, unrelated to the batch as a whole or to the individual (excluding the hypothesis that "the whole batch 110 used a wrong reference genome"). From this it is inferred that these 28 samples (or some of them) were most likely processed separately with a different CellRanger command/reference/time point from the other samples.
 
-## 4.6 矩阵层面直接核实（2026-08-11新增，决定性证据）
+## 4.6 Direct Verification at the Matrix Level (added 2026-08-11, decisive evidence)
 
-不再依赖`percent.mt`这个meta.data列（可能存在计算时效性问题），直接检查合并后表达矩阵的rownames和原始counts：
+No longer relying on the `percent.mt` meta.data column (which may have a computation timeliness issue), directly check the rownames and raw counts of the merged expression matrix:
 
-- 37个标准线粒体基因（13个蛋白编码基因MT-ND1/CO1/ATP6等 + 24个tRNA/rRNA基因）**在矩阵中全部正常存在，命名规范正确**，未发现以Ensembl ID形式存在的重复/影子行——排除了"基因行缺失"和"基因命名不一致导致pattern匹配失败"两种假设。
-- 直接核对原始counts矩阵（而非meta.data缓存值）：
+- All 37 standard mitochondrial genes (13 protein-coding genes MT-ND1/CO1/ATP6, etc. + 24 tRNA/rRNA genes) **are present normally in the matrix, with correct standard naming**; no duplicate/shadow rows in Ensembl ID form were found -- excluding the two hypotheses of "missing gene rows" and "inconsistent gene naming causing pattern matching to fail".
+- Directly verifying the raw counts matrix (rather than cached meta.data values):
 
-| 样本 | n_cells | 全基因组总UMI | 37个MT基因总UMI | 有MT计数的细胞数 |
+| Sample | n_cells | Total UMI (all genes) | Total UMI of 37 MT genes | Cells with MT counts |
 |---|---|---|---|---|
-| SRR21728214（异常） | 3,741 | 3,105,306 | 0 | 0 |
-| SRR21728292（异常） | 3,891 | 4,033,689 | 0 | 0 |
-| SRR21728294（异常） | 3,832 | 3,670,355 | 0 | 0 |
-| SRR23698258（异常，109_260） | 98 | 56,816 | 0 | 0 |
-| SRR23698260（正常，同一人109_260） | 6,334 | 15,370,337 | 601,417 | 6,318 |
+| SRR21728214 (abnormal) | 3,741 | 3,105,306 | 0 | 0 |
+| SRR21728292 (abnormal) | 3,891 | 4,033,689 | 0 | 0 |
+| SRR21728294 (abnormal) | 3,832 | 3,670,355 | 0 | 0 |
+| SRR23698258 (abnormal, 109_260) | 98 | 56,816 | 0 | 0 |
+| SRR23698260 (normal, same person 109_260) | 6,334 | 15,370,337 | 601,417 | 6,318 |
 
-全基因组总UMI是正常量级（百万级），37个MT基因的UMI总和精确为0，覆盖数千细胞——统计上不可能是巧合。
+Total UMI across all genes is of a normal order of magnitude (millions), while the total UMI of the 37 MT genes is exactly 0 across thousands of cells -- statistically impossible to be a coincidence.
 
-**结论**：结合4.4节的原始FASTQ比对结果（约5%的reads能比对到chrM，证明测序数据本身正常），现在可以确认：这些异常样本在CellRanger定量阶段所使用的参考注释本身存在问题（线粒体染色体的reads没有被正确计入基因层面的UMI计数），而不是矩阵合并、基因命名匹配、或原始测序数据的问题。由于`--transcriptome`参数路径在所有样本间是一致的（见下方命令示例），推测该路径下的参考文件在项目周期内可能被修改/重建过，异常样本对应的是修改前的版本。
+**Conclusion**: combined with the raw FASTQ alignment results in Section 4.4 (about 5% of reads align to chrM, showing the sequencing data themselves are normal), it can now be confirmed that the reference annotation used by these anomalous samples at the CellRanger quantification stage itself has a problem (reads from the mitochondrial chromosome were not correctly counted into gene-level UMI counts), and not a problem of matrix merging, gene name matching, or the raw sequencing data. Since the `--transcriptome` parameter path is the same across all samples (see the command example below), it is inferred that the reference files under that path may have been modified/rebuilt during the project period, and the anomalous samples correspond to the version before the modification.
 
-**用户提供的CellRanger命令示例**（体现了实际处理流程）：
+**CellRanger command example provided by the user** (reflecting the actual processing workflow):
 ```
 nohup cellranger count --id=SRR30150126 \
     --transcriptome=/root/database2/PBMCdatabase2/newref/GRCh38_p14 \
@@ -132,37 +132,37 @@ nohup cellranger count --id=SRR30150126 \
     --sample=SRR30150126 --create-bam=true \
     --localcores=12 --localmem=100 > cellranger_count.log 2>&1 &
 ```
-所有样本均使用同一自建参考路径`/root/database2/PBMCdatabase2/newref/GRCh38_p14`（非10x官方默认参考），且`--chemistry`/`--r1-length`等参数会针对不同样本手动调整，处理流程为人工逐样本操作，非全自动统一批处理。
+All samples use the same self-built reference path `/root/database2/PBMCdatabase2/newref/GRCh38_p14` (not the official 10x default reference), and parameters such as `--chemistry`/`--r1-length` are adjusted manually for different samples; the processing was a manual sample-by-sample operation, not a fully automatic uniform batch process.
 
-## 5. 已排除/待确认的假设小结
+## 5. Summary of Excluded/To-Be-Confirmed Hypotheses
 
-| 假设 | 状态 |
+| Hypothesis | Status |
 |---|---|
-| snRNA-seq vs scRNA-seq差异导致22/31/39号簇percent.mt=0 | 已排除（SRA记录确认为标准scRNA-seq） |
-| percent.mt=0是原始测序数据本身缺乏线粒体信号（真实生物学/建库特性） | **已排除**（原始FASTQ比对chrM得到5.13%比对率，属正常范围） |
-| 22/31/39号簇的处理流程与其余样本存在系统性差异 | **已证实**（原始数据有线粒体信号但最终矩阵没有，只能是处理流程问题） |
-| 基因行缺失或命名不一致（Ensembl ID vs symbol）导致percent.mt计算失败 | **已排除**（37个MT基因行均以正确symbol存在于矩阵中） |
-| 这些样本CellRanger定量阶段使用的参考注释本身有问题（线粒体未被正确计入基因） | **目前最主要的假设，有直接矩阵证据支持**；具体是否为参考文件被重建/替换、哪个版本、待用户核实服务器端`newref/GRCh38_p14`目录的文件修改记录及对应CellRanger运行日志确认 |
-| 15号簇为低质量细胞 | 不支持（QC指标正常） |
-| 23号簇为低质量细胞 | 支持（QC指标明显偏低） |
+| snRNA-seq vs scRNA-seq difference causing percent.mt=0 in clusters 22/31/39 | Excluded (SRA records confirm standard scRNA-seq) |
+| percent.mt=0 reflects an actual lack of mitochondrial signal in the raw sequencing data (real biology/library preparation characteristic) | **Excluded** (raw FASTQ alignment to chrM gives a 5.13% alignment rate, within the normal range) |
+| The processing pipeline of clusters 22/31/39 differs systematically from the other samples | **Confirmed** (the raw data have a mitochondrial signal but the final matrix does not, which can only be a processing pipeline problem) |
+| Missing gene rows or inconsistent naming (Ensembl ID vs symbol) causing percent.mt calculation to fail | **Excluded** (all 37 MT gene rows are present in the matrix with correct symbols) |
+| The reference annotation used at the CellRanger quantification stage for these samples itself has a problem (mitochondrial genes not correctly counted) | **Currently the leading hypothesis, supported by direct matrix evidence**; whether the reference files were rebuilt/replaced, and which version, is pending the user's check of file modification records of the server-side `newref/GRCh38_p14` directory and confirmation from the corresponding CellRanger run logs |
+| Cluster 15 is low-quality cells | Not supported (QC metrics normal) |
+| Cluster 23 is low-quality cells | Supported (QC metrics clearly low) |
 
-## 6. 尚未完成的检查
+## 6. Checks Not Yet Completed
 
-1. **全数据集系统性排查**：目前对batch 109的定位是通过"年龄标准差<5或单一样本占比>50%"这个间接筛选标准找到的（因为它形成了独立的簇）。如果其他批次也存在类似的处理流程差异，但细胞没有因此单独聚成一簇（被Harmony与其他细胞混在一起），现有方法会漏掉。建议对全部121个样本逐一检查percent.mt分布、以及是否存在类似的"某批高特异性novel基因marker"信号，而不是仅依赖聚类结果反推。
-2. **回溯batch 109的处理记录**：确认这3个样本(`SRR21728214`/`SRR21728292`/`SRR21728294`)当时具体用了什么CellRanger参考版本/命令/处理时间，与其余118个样本的处理记录做比对，找到具体是哪个环节导致线粒体基因计数丢失。
-3. **Theta梯度测试（03阶段，尚未开始）**：在保留的`pca`reduction基础上，用不同Harmony theta重新计算整合结果，观察15号等孤立簇是否随theta变化而消失/合并，作为"过校正/欠校正"的稳健性证据。
-4. **Resolution梯度测试**：检验这些候选簇是否是分辨率过高导致的过度分割产物。
-5. **对22/31/39号簇的年龄=50占位符做溯源**，确认是否为元数据缺失导致的默认值。
+1. **Systematic screening of the whole dataset**: the localization of batch 109 so far was found through the indirect screening criterion of "age standard deviation <5 or single-sample fraction >50%" (because it formed independent clusters). If other batches also have similar processing pipeline differences but their cells did not form separate clusters (mixed with other cells by Harmony), the current method would miss them. It is recommended to check the percent.mt distribution of all 121 samples one by one, and whether similar "high-specificity novel gene marker" signals exist in some batches, rather than relying only on inference from clustering results.
+2. **Trace back the processing records of batch 109**: confirm which CellRanger reference version/command/processing time these 3 samples (`SRR21728214`/`SRR21728292`/`SRR21728294`) used, compare with the processing records of the other 118 samples, and find which step caused the loss of mitochondrial gene counts.
+3. **Theta gradient test (stage 03, not yet started)**: on the basis of the retained `pca` reduction, recompute the integration results with different Harmony theta values, and observe whether isolated clusters such as cluster 15 disappear/merge as theta changes, as robustness evidence for "over-correction/under-correction".
+4. **Resolution gradient test**: test whether these candidate clusters are over-segmentation artifacts caused by too high a resolution.
+5. **Trace the age=50 placeholder of clusters 22/31/39 to its source**, confirming whether it is a default value caused by missing metadata.
 
-## 7. 需要专家评审的问题
+## 7. Questions for Expert Review
 
-1. 22/31/39号簇对应的3个样本已确认存在处理流程异常（原始数据有线粒体信号、最终矩阵没有）。在尚未查明具体是哪个环节出错、能否针对性修复之前，是应该(a)先系统排查全部121个样本是否存在同类问题、(b)排查清楚batch 109具体错在哪一步、能修则修，还是(c)直接剔除这3个样本（55人→52人）？
-2. 15号簇（年龄高度集中但QC完全正常）更倾向于解读为真实生物学信号还是批次-年龄混杂？是否有更进一步、更有说服力的检验方法？
-3. 23号簇的现有QC证据是否足够支持"低质量细胞未滤干净"的结论？是否需要补充doublet score等指标才能写进回复信？
-4. 从整体上看，目前这些发现是否足以针对性回应审稿意见5，还是需要更系统性地重新处理QC阈值统一、Harmony theta、聚类分辨率这一整条流程？
+1. The 3 samples corresponding to clusters 22/31/39 have been confirmed to have a processing pipeline anomaly (raw data have a mitochondrial signal, the final matrix does not). Before it is determined which step went wrong and whether it can be fixed in a targeted way, should we (a) first systematically screen all 121 samples for the same problem, (b) work out exactly which step went wrong for batch 109 and fix it if possible, or (c) directly exclude these 3 samples (55 people→52 people)?
+2. Is cluster 15 (highly concentrated age but entirely normal QC) better interpreted as a real biological signal or batch-age confounding? Is there a further, more convincing testing method?
+3. Is the existing QC evidence for cluster 23 sufficient to support the conclusion of "low-quality cells not filtered out"? Are additional metrics such as doublet score needed before writing it into the reply letter?
+4. Overall, are these findings sufficient to respond specifically to reviewer comment 5, or does the entire pipeline of unified QC thresholds, Harmony theta, and clustering resolution need to be reprocessed more systematically?
 
-## 附：技术执行细节（供复现参考）
+## Appendix: Technical Execution Details (for Reproduction Reference)
 
-- 分析环境：本地conda环境`agencrna_diag`，R 4.4，Seurat 5.3.0，harmony 2.0.5
-- 源数据：`20250106harmony.rds`（原文件为双重gzip压缩，已解压为普通.rds文件用于分析），630,979个细胞，121个样本，合并自19个外部GEO/SRA研究
-- 全部诊断脚本、日志、中间结果保存在项目目录`test/`下（`01_reproduce_original_clustering/`、`02_diagnose_young_cluster/`），完整操作记录见根目录`change.log`
+- Analysis environment: local conda environment `agencrna_diag`, R 4.4, Seurat 5.3.0, harmony 2.0.5
+- Source data: `20250106harmony.rds` (the original file is double-gzip-compressed, decompressed into a plain .rds file for analysis), 630,979 cells, 121 samples, merged from 19 external GEO/SRA studies
+- All diagnostic scripts, logs, and intermediate results are saved under the project directory `test/` (`01_reproduce_original_clustering/`, `02_diagnose_young_cluster/`); the complete operation record is in `change.log` in the root directory

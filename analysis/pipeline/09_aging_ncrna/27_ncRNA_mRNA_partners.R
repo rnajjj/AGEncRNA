@@ -1,46 +1,46 @@
-# 阶段8 ncRNA专项分析第3步(a)：候选ncRNA的共表达mRNA伙伴基因提取。
-# 候选ncRNA = 26号脚本(ncRNA子集内部重新算FDR)里FDR<0.25的ncRNA，按FDR分两档标记：
-#   高置信候选(high_confidence): FDR<0.05
-#   探索性候选(exploratory): 0.05<=FDR<0.25
-# 背景mRNA基因 = 25号脚本biotype注释里gene_biotype=="protein_coding"的基因，
-#   且必须是该分析单元edgeR filterByExpr后实际保留、参与过批次固定效应模型拟合的基因。
-# 批次校正：该数据集批次(exp_names)与年龄R²=0.956，是全局性混杂因素；
-#   直接用原始logCPM算ncRNA-mRNA相关性有重新引入"批次驱动伪相关"的风险(与本阶段
-#   开头baseline模型踩过的坑同源)。这里用limma::removeBatchEffect()对logCPM按
-#   exp_names去除批次效应后，再在残差上算Spearman相关(与19号脚本的批次固定效应
-#   模型使用同一个design的批次变量，方法保持一致)。
-# **同时回归掉Sex**(2026-09-01第1次修复)：19号脚本的年龄关联检验模型含Sex协变量，
-#   若这里只去批次不去性别，会导致XIST这类性别标志ncRNA的"伙伴基因"被大量
-#   Y染色体基因(与性别的相关系数接近-1)污染，而非反映真实的年龄相关共表达。
-#   用removeBatchEffect(batch=exp_names, batch2=Sex)保持协变量集合与19号脚本一致。
-# **排除性染色体基因**(2026-09-01第2次修复——第1次修复不够)：验证发现仅靠
-#   removeBatchEffect(batch2=Sex)回归掉性别均值，并不能消除XIST与Y染色体基因之间
-#   的强相关(残差相关性仍有-0.87~-0.96)——因为XIST/Y染色体基因的表达几乎是性别的
-#   确定性(近二值)函数，组内(同性别内)的微弱残余变异仍然共享同一批技术/测量噪声结构，
-#   线性去均值不足以打断这种近乎确定性的关系。改为直接把XIST和chrY基因从mRNA背景池
-#   里剔除(用EnsDb.Hsapiens.v86的seqnames信息判定，见results/ncRNA_annotation/
-#   sex_chromosome_genes.csv)，避免任何候选ncRNA的"伙伴基因"里出现这类性别标志基因，
-#   而不是依赖残差化去"淡化"它们。chrX其余基因(约2399个，多数无显著性别差异表达)不剔除，
-#   避免过度剔除真实生物学信号。
-# **修复design参数缺失**(2026-09-01第3次修复，外部专家审核发现)：removeBatchEffect()
-#   未传design参数时默认design=matrix(1,ncol(x),1)(只有截距)，等价于假设batch/batch2与
-#   全部其他变量正交。本数据集age~batch的R²=0.956，此假设被严重违反——不传design会导致
-#   批次效应估计把跟批次共线的年龄变异一并吸收掉。用30号脚本的PCA诊断证实：不传design时，
-#   残差矩阵前5个PC的age_c累计R²降到0.003~0.046(比原始logCPM的0.26~0.72还低)，年龄信号
-#   基本被清空；传入design=model.matrix(~age_c)保护年龄信号后，累计R²恢复到0.90~1.00。
-#   现改为removeBatchEffect(batch=exp_names, batch2=Sex, design=model.matrix(~age_c))。
-#   注：这只修正"残差化时误删年龄信号"这一代码bug，不能、也不试图解决age~batch本身的
-#   设计层面混杂(该限制是数据固有的，与19号脚本用批次固定效应模型时面对的限制相同)。
-# 相关性：Spearman(rank-based，不假设线性/正态关系)，在同一分析单元(细胞类型)内部
-#   计算，不跨细胞类型混用。
-# 伙伴基因：每个候选ncRNA固定取|r|最大的Top 200个mRNA基因(用户确认的参数)。
-# 置换检验(2026-09-01新增，外部专家建议)：对每个候选ncRNA，打乱其样本(捐献者)标签
-#   N_PERM次，每次重算Top200的|r|截断值，得到零分布；经验p = 零分布里截断值>=观测截断值
-#   的比例，用于判断该候选ncRNA的Top200伙伴基因是否与纯噪声有区别。
+# Stage 8 ncRNA-focused analysis, step 3(a): extract co-expressed mRNA partner genes for candidate ncRNAs.
+# Candidate ncRNAs = ncRNAs with FDR<0.25 in script 26 (FDR recomputed within the ncRNA subset), labeled in two tiers by FDR:
+#   High-confidence candidates (high_confidence): FDR<0.05
+#   Exploratory candidates (exploratory): 0.05<=FDR<0.25
+# Background mRNA genes = genes with gene_biotype=="protein_coding" in the biotype annotation of script 25,
+#   and they must be genes actually retained by edgeR filterByExpr in that analysis unit and used in the batch fixed-effect model fit.
+# Batch correction: in this dataset batch (exp_names) vs age has R²=0.956, a global confounder;
+#   computing ncRNA-mRNA correlations directly on raw logCPM risks reintroducing "batch-driven spurious correlation" (the same pitfall as in the
+#   baseline model at the start of this stage). Here limma::removeBatchEffect() removes the batch effect from logCPM by
+#   exp_names, and Spearman correlation is then computed on the residuals (same batch variable in the design as the batch fixed-effect
+#   model of script 19, keeping the method consistent).
+# **Sex is also regressed out** (1st fix on 2026-09-01): the age-association model of script 19 includes Sex as a covariate,
+#   if only batch is removed and sex is not, the "partner genes" of sex-marker ncRNAs such as XIST would be heavily polluted by
+#   Y-chromosome genes (correlation with sex close to -1) instead of reflecting true age-related co-expression.
+#   Use removeBatchEffect(batch=exp_names, batch2=Sex) to keep the covariate set consistent with script 19.
+# **Exclude sex-chromosome genes** (2nd fix on 2026-09-01; the 1st fix was not enough): validation found that
+#   removeBatchEffect(batch2=Sex) alone, which regresses out the sex mean, cannot remove the strong correlation between XIST and Y-chromosome genes
+#   (the residual correlation is still -0.87~-0.96), because the expression of XIST/Y-chromosome genes is almost a
+#   deterministic (nearly binary) function of sex; the weak residual variation within groups (within the same sex) still shares the same technical/measurement noise structure,
+#   and linear mean removal is not enough to break this near-deterministic relationship. Instead, XIST and chrY genes are now removed directly from the mRNA background pool
+#   (determined using the seqnames information of EnsDb.Hsapiens.v86, see results/ncRNA_annotation/
+#   sex_chromosome_genes.csv), so that no candidate ncRNA's "partner genes" include such sex-marker genes,
+#   rather than relying on residualization to "dilute" them. The remaining chrX genes (about 2399, most without significant sex-differential expression) are not removed,
+#   to avoid over-removing real biological signal.
+# **Fix missing design argument** (3rd fix on 2026-09-01, found in external expert review): removeBatchEffect()
+#   when the design argument is not passed it defaults to design=matrix(1,ncol(x),1) (intercept only), equivalent to assuming batch/batch2 are orthogonal to
+#   all other variables. In this dataset R²=0.956 for age~batch, so this assumption is severely violated; omitting design causes
+#   the batch-effect estimate to also absorb the age variation collinear with batch. The PCA diagnostic in script 30 confirmed: without design,
+#   the cumulative age_c R² of the first 5 PCs of the residual matrix drops to 0.003~0.046 (lower than the 0.26~0.72 of raw logCPM), and the age signal
+#   is essentially wiped out; after passing design=model.matrix(~age_c) to protect the age signal, the cumulative R² recovers to 0.90~1.00.
+#   Now changed to removeBatchEffect(batch=exp_names, batch2=Sex, design=model.matrix(~age_c)).
+#   Note: this only fixes the code bug of "age signal wrongly removed during residualization"; it cannot, and does not try to, resolve the
+#   design-level confounding of age~batch itself (this limitation is inherent to the data and is the same as that faced by script 19 with the batch fixed-effect model).
+# Correlation: Spearman (rank-based, no linearity/normality assumed), computed within the same analysis unit (cell type),
+#   not pooled across cell types.
+# Partner genes: for each candidate ncRNA, always take the Top 200 mRNA genes with the largest |r| (user-confirmed parameter).
+# Permutation test (added 2026-09-01, suggested by an external expert): for each candidate ncRNA, shuffle its sample (donor) labels
+#   N_PERM times, recompute the Top200 |r| cutoff each time to get a null distribution; empirical p = proportion of null cutoffs >= observed cutoff
+#   to judge whether the Top200 partner genes of the candidate ncRNA differ from pure noise.
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 suppressPackageStartupMessages({
   library(edgeR)
@@ -63,8 +63,8 @@ chrY_genes <- unique(sexchr$gene_name[sexchr$seqnames == "Y"])
 SEX_MARKER_EXCLUDE <- unique(c("XIST", chrY_genes))
 n_before_exclude <- length(protein_coding_genes)
 protein_coding_genes <- setdiff(protein_coding_genes, SEX_MARKER_EXCLUDE)
-cat("mRNA背景池剔除性别标志基因(XIST+chrY):", n_before_exclude - length(protein_coding_genes), "个\n")
-cat("protein_coding基因数(mRNA背景池，剔除后):", length(protein_coding_genes), "\n\n")
+cat("mRNA background pool: sex-marker genes removed (XIST+chrY):", n_before_exclude - length(protein_coding_genes), "genes\n")
+cat("protein_coding gene count (mRNA background pool, after removal):", length(protein_coding_genes), "\n\n")
 
 raw <- readRDS(file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/pseudobulk/pseudobulk_all.rds"))
 pseudobulk_list <- raw$pseudobulk
@@ -110,7 +110,7 @@ for (u in units) {
   cand_in_data <- cand[cand$gene %in% rownames(logcpm_resid), ]
 
   if (nrow(cand_in_data) == 0 || length(mrna_bg) == 0) {
-    cat(sprintf("[跳过] %s: 候选ncRNA或mRNA背景池在过滤后表达矩阵里为空\n", u))
+    cat(sprintf("[skipped] %s: candidate ncRNA or mRNA background pool is empty in the filtered expression matrix\n", u))
     next
   }
 
@@ -147,7 +147,7 @@ for (u in units) {
   unit_partner_tbl <- do.call(rbind, unit_partner_rows)
   write.csv(unit_partner_tbl, file.path(out_dir, paste0(unit_tag, "_partners_top", TOP_N_PARTNERS, ".csv")), row.names = FALSE)
 
-  cat(sprintf("[完成] %s: 候选ncRNA=%d个(高置信%d/探索性%d), mRNA背景池=%d个, 每个候选提取Top%d伙伴基因\n",
+  cat(sprintf("[done] %s: candidate ncRNAs=%d (high-confidence %d/exploratory %d), mRNA background pool=%d, Top%d partner genes extracted per candidate\n",
               u, nrow(cand_in_data), sum(cand_in_data$tier == "high_confidence"),
               sum(cand_in_data$tier == "exploratory"), length(mrna_bg), TOP_N_PARTNERS))
 
@@ -162,7 +162,7 @@ for (u in units) {
 master_tbl <- do.call(rbind, master_rows)
 write.csv(master_tbl, file.path(out_dir, "candidate_ncRNA_master_summary.csv"), row.names = FALSE)
 
-# 每个候选ncRNA的置换检验结果单独汇总一张表(去重，一行一个候选)
+# Summarize the permutation test results of each candidate ncRNA in a separate table (deduplicated, one row per candidate)
 all_partner_files <- list.files(out_dir, pattern = paste0("_partners_top", TOP_N_PARTNERS, "\\.csv$"), full.names = TRUE)
 perm_summary <- do.call(rbind, lapply(all_partner_files, function(f) {
   d <- read.csv(f)
@@ -172,9 +172,9 @@ perm_summary <- do.call(rbind, lapply(all_partner_files, function(f) {
 perm_summary <- perm_summary[order(perm_summary$perm_p), ]
 write.csv(perm_summary, file.path(out_dir, "candidate_ncRNA_permutation_summary.csv"), row.names = FALSE)
 
-cat("\n=== 候选ncRNA及伙伴基因提取汇总 ===\n")
+cat("\n=== Summary of candidate ncRNAs and partner gene extraction ===\n")
 print(master_tbl, row.names = FALSE)
-cat("\n=== 置换检验结果(前20，按perm_p排序，越小说明Top200越不像纯噪声) ===\n")
+cat("\n=== Permutation test results (top 20, sorted by perm_p; smaller means Top200 is less like pure noise) ===\n")
 print(head(perm_summary, 20), row.names = FALSE)
-cat("\nperm_p<0.05的候选ncRNA数:", sum(perm_summary$perm_p < 0.05), "/", nrow(perm_summary), "\n")
-cat("完成。\n")
+cat("\nperm_p<0.05 candidate ncRNA count:", sum(perm_summary$perm_p < 0.05), "/", nrow(perm_summary), "\n")
+cat("Done.\n")

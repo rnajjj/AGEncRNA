@@ -1,12 +1,12 @@
 $(document).ready(function(){
     
-    // 遍历每个.iconbox-style1元素
+    // Iterate over each .iconbox-style1 element
     $('.iconbox-style1').each(function() {
-        // 保存当前元素的引用
+        // Save a reference to the current element
         var $currentIconBox = $(this);
-        // 获取h4标签的内容
+        // Get the content of the h4 tag
         var title = $currentIconBox.find('h4').text();
-        // 计算互动数
+        // Compute the interaction count
         $.ajax({
             url: '/calculate_interactions/',
             type: 'POST',
@@ -19,7 +19,7 @@ $(document).ready(function(){
               },
             success: function(data) {
                 
-                // 更新p标签的内容
+                // Update the content of the p tag
                 $currentIconBox.find('p.text').text(data.count + ' Interactions');;
             }
 
@@ -27,7 +27,7 @@ $(document).ready(function(){
 
 
         $currentIconBox.click(function() {
-            window.location.href = '/browse/?type=' + encodeURIComponent(title); // 实现页面跳转
+            window.location.href = '/browse/?type=' + encodeURIComponent(title); // Navigate to the page
         });
         
     });

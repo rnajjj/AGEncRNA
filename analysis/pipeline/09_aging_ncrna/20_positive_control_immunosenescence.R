@@ -1,12 +1,12 @@
-# 校准诊断第2步：阳性对照检验。
-# 查已知随年龄变化的免疫衰老标志基因，在批次固定效应主模型的Age系数里方向是否正确。
-# 已知方向(文献常见报道，未经内部核实原文)：
-#   LEF1/TCF7/CCR7/CD28/CD27 随年龄下降(naive->effector/senescent转化，负值)
-#   GZMK 随年龄升高(效应记忆T细胞扩增，正值)
+# Calibration diagnostic step 2: positive control test.
+# Check whether known age-varying immunosenescence marker genes have the correct direction in the Age coefficient of the batch fixed-effect main model.
+# Known directions (commonly reported in the literature; original sources not internally verified):
+#   LEF1/TCF7/CCR7/CD28/CD27 decrease with age (naive->effector/senescent transition, negative values)
+#   GZMK increases with age (expansion of effector memory T cells, positive values)
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 MARKER_DIRECTION <- data.frame(
   gene = c("LEF1", "TCF7", "CCR7", "CD28", "CD27", "GZMK", "KLRG1", "GZMB", "PRF1"),
@@ -36,10 +36,10 @@ out <- out[order(out$analysis_unit, out$gene), ]
 out_dir <- file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/calibration_check")
 write.csv(out, file.path(out_dir, "positive_control_immunosenescence.csv"), row.names = FALSE)
 
-cat("=== 免疫衰老标志基因在批次固定效应主模型里的Age效应 ===\n")
+cat("=== Age effects of immunosenescence marker genes in the batch fixed-effect main model ===\n")
 print(out[, c("analysis_unit","gene","expected_direction","observed_direction","direction_match","logFC","PValue","FDR")],
       row.names = FALSE)
 
-cat(sprintf("\n方向一致: %d / %d (%.1f%%)\n", sum(out$direction_match), nrow(out), 100*mean(out$direction_match)))
-cat(sprintf("方向一致且PValue<0.05: %d\n", sum(out$direction_match & out$PValue < 0.05)))
-cat(sprintf("方向一致且FDR<0.05: %d\n", sum(out$direction_match & out$FDR < 0.05)))
+cat(sprintf("\nDirection consistent: %d / %d (%.1f%%)\n", sum(out$direction_match), nrow(out), 100*mean(out$direction_match)))
+cat(sprintf("Direction consistent and PValue<0.05: %d\n", sum(out$direction_match & out$PValue < 0.05)))
+cat(sprintf("Direction consistent and FDR<0.05: %d\n", sum(out$direction_match & out$FDR < 0.05)))

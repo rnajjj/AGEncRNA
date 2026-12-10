@@ -1,14 +1,14 @@
-# 目的：18个簇(res=0.05, theta=0 baseline)里有6个簇(5/9/10/12/13/16，共52,379细胞)
-# 对经典谱系marker(CD3D/E, CD19/MS4A1, NCAM1/NKG7, CD14/FCGR3A, FCER1A, PPBP, HBB)均无明显信号，
-# 无法用这套marker判断谱系。此脚本对这6个簇分别跑FindMarkers(vs其余全部细胞)，
-# 全转录组找差异表达基因，看能否找到其他marker基因辅助定性。
+# Purpose: of the 18 clusters (res=0.05, theta=0 baseline), 6 clusters (5/9/10/12/13/16, 52,379 cells in total)
+# show no clear signal for any classic lineage marker (CD3D/E, CD19/MS4A1, NCAM1/NKG7, CD14/FCGR3A, FCER1A, PPBP, HBB),
+# so the lineage cannot be determined with this marker set. This script runs FindMarkers for each of these 6 clusters (vs all remaining cells),
+# searching the whole transcriptome for differentially expressed genes to see whether other marker genes can help characterize them.
 #
-# 说明：presto包未安装，用Seurat默认wilcox检验(631k细胞规模，逐簇跑，非全部18个簇一起跑，
-# 减少计算量；每个簇只需跟"其余全部细胞"比较一次，不需要跟其他17个簇两两比较)。
+# Note: the presto package is not installed, so the default Seurat wilcox test is used (631k cells, run cluster by cluster rather than all 18 clusters together,
+# to reduce computation; each cluster only needs one comparison against "all remaining cells", not pairwise comparison with the other 17 clusters).
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 library(Seurat)
 library(dplyr)
@@ -21,18 +21,18 @@ out_dir  <- file.path(PROJECT_ROOT, "rerun/02_clisi_theta_select/results")
 ambiguous_clusters <- c("5", "9", "10", "12", "13", "16")
 
 t0 <- Sys.time()
-cat("开始读取已保存对象:", format(t0), "\n")
+cat("Start reading saved object:", format(t0), "\n")
 seurat_obj <- readRDS(in_path)
-cat("读取完成，用时:", format(Sys.time() - t0), "\n")
+cat("Reading finished, elapsed:", format(Sys.time() - t0), "\n")
 
 Idents(seurat_obj) <- "RNA_snn_res.0.05"
 
 all_markers <- list()
 for (cl in ambiguous_clusters) {
   t_cl <- Sys.time()
-  cat("\n=== 簇", cl, "vs 其余全部细胞 ===\n")
+  cat("\n=== cluster", cl, "vs all remaining cells ===\n")
   n_cells <- sum(Idents(seurat_obj) == cl)
-  cat("该簇细胞数:", n_cells, "\n")
+  cat("Cells in this cluster:", n_cells, "\n")
 
   markers <- FindMarkers(seurat_obj, ident.1 = cl, ident.2 = NULL,
                           only.pos = TRUE, min.pct = 0.25, logfc.threshold = 0.25,
@@ -43,10 +43,10 @@ for (cl in ambiguous_clusters) {
   all_markers[[cl]] <- markers
 
   top20 <- head(markers, 20)
-  cat("Top 20基因(按avg_log2FC排序):\n")
+  cat("Top 20 genes (sorted by avg_log2FC):\n")
   print(top20[, c("gene", "avg_log2FC", "pct.1", "pct.2", "p_val_adj")])
 
-  cat("用时:", format(Sys.time() - t_cl), "\n")
+  cat("Elapsed:", format(Sys.time() - t_cl), "\n")
 }
 
 combined <- do.call(rbind, all_markers)
@@ -55,5 +55,5 @@ write.csv(combined, file.path(out_dir, "ambiguous_clusters_markers_full.csv"), r
 top20_combined <- do.call(rbind, lapply(all_markers, head, 20))
 write.csv(top20_combined, file.path(out_dir, "ambiguous_clusters_markers_top20.csv"), row.names = FALSE)
 
-cat("\n结果已保存: ambiguous_clusters_markers_full.csv / ambiguous_clusters_markers_top20.csv\n")
-cat("\n全部完成，总用时:", format(Sys.time() - t0), "\n")
+cat("\nResults saved: ambiguous_clusters_markers_full.csv / ambiguous_clusters_markers_top20.csv\n")
+cat("\nAll done, total elapsed:", format(Sys.time() - t0), "\n")

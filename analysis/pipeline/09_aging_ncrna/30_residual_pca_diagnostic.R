@@ -1,17 +1,17 @@
-# 阶段8 ncRNA专项分析——专家审核意见诊断：验证removeBatchEffect()未传design参数
-# 是否把年龄信号当批次效应一并回归掉了。
-# 对每个有候选ncRNA的细胞类型，构建3个版本的表达矩阵：
-#   (1) raw: 原始logCPM(TMM归一化后，未做任何去混杂)，作为参照基线
-#   (2) no_design: 27号脚本当前用的removeBatchEffect(batch=exp_names, batch2=Sex)，不传design(有bug版)
-#   (3) with_design: 修复版removeBatchEffect(..., design=model.matrix(~age_c))，保护年龄信号
-# 对每个版本做PCA(donor x gene矩阵，prcomp，不做基因层面标准化以保持可比性)，
-# 取前5个主成分，分别用age_c/exp_names/Sex对每个PC做单变量线性回归，记录R²。
-# 判断标准：若(2)相比(1)，age_c的R²大幅下降(尤其是原本age_c解释力强的PC)，
-# 而(3)相比(2)有明显恢复，则证实"未传design导致年龄信号被批次吸收"这一诊断成立。
+# Stage 8 ncRNA-focused analysis - diagnostic for expert review comments: verify whether omitting the design argument in removeBatchEffect()
+# regressed out the age signal as a batch effect.
+# For each cell type with candidate ncRNAs, build 3 versions of the expression matrix:
+#   (1) raw: raw logCPM (after TMM normalization, no confounder removal), used as the reference baseline
+#   (2) no_design: removeBatchEffect(batch=exp_names, batch2=Sex) as currently used in script 27, without design (buggy version)
+#   (3) with_design: fixed removeBatchEffect(..., design=model.matrix(~age_c)), protecting the age signal
+# Run PCA on each version (donor x gene matrix, prcomp, no gene-level standardization to keep comparability),
+# take the first 5 PCs and run a univariate linear regression of each PC on age_c/exp_names/Sex, recording R².
+# Criterion: if (2) vs (1) shows a large drop in age_c R² (especially for PCs where age_c was originally strongly explanatory),
+# and (3) vs (2) shows clear recovery, the diagnosis that "omitting design lets batch absorb the age signal" is confirmed.
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 suppressPackageStartupMessages({
   library(edgeR)
@@ -81,19 +81,19 @@ for (u in units) {
       )
     }
   }
-  cat(sprintf("[完成] %s: 已算完raw/no_design/with_design三版PCA诊断\n", u))
+  cat(sprintf("[done] %s: raw/no_design/with_design PCA diagnostics for all three versions finished\n", u))
 }
 
 result_tbl <- do.call(rbind, all_rows)
 write.csv(result_tbl, file.path(out_dir, "residual_pca_diagnostic.csv"), row.names = FALSE)
 
-cat("\n=== 每个细胞类型PC1的age_c R²，三版对比(核心诊断结果) ===\n")
+cat("\n=== age_c R² of PC1 for each cell type, comparison of the three versions (core diagnostic result) ===\n")
 pc1 <- result_tbl[result_tbl$PC == 1, ]
 print(pc1[order(pc1$analysis_unit, pc1$version), c("analysis_unit","version","pct_var_explained","R2_age_c","R2_exp_names","R2_sex")], row.names = FALSE)
 
-cat("\n=== 每个细胞类型前5个PC，age_c R²总和(粗略衡量整体年龄信号保留量) ===\n")
+cat("\n=== Sum of age_c R² over the first 5 PCs for each cell type (rough measure of overall retained age signal) ===\n")
 agg <- aggregate(R2_age_c ~ analysis_unit + version, data = result_tbl, FUN = sum)
 agg <- agg[order(agg$analysis_unit, agg$version), ]
 print(agg, row.names = FALSE)
 
-cat("\n完成。\n")
+cat("\nDone.\n")

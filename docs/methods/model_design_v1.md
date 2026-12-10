@@ -1,73 +1,73 @@
-# mRNA-lncRNA关系预测模型 — 设计方案 v1
+# mRNA-lncRNA Relationship Prediction Model — Design Plan v1
 
-基于corre_test/子项目的验证结果(见change_test.log)：群体/通路层面的mRNA-lncRNA关联真实存在，岭回归baseline(PCA降维+负对照对比)已验证有效(R²中位数0.22-0.25，显著跑赢随机基因负对照，对技术协变量控制稳健)。本方案在此基础上设计可扩展的正式模型。
+Based on the validation results of the corre_test/ subproject (see change_test.log): population/pathway-level mRNA-lncRNA associations genuinely exist, and the ridge regression baseline (PCA dimensionality reduction + negative control comparison) has been validated as effective (median R² 0.22-0.25, significantly outperforming the random-gene negative control, robust to control of technical covariates). This plan designs an extensible formal model on that basis.
 
-## 1. 预测目标
+## 1. Prediction Objectives
 
-- **关系发现，非单向预测**：目标是学习mRNA↔lncRNA的相互关系表示，支持双向预测(mRNA→lncRNA、lncRNA→mRNA)，而非只做单向回归。
-- **按细胞类型分模型**：不同细胞类型基线表达差异大，混合训练会引入新的异质性混淆(呼应本项目关于pseudobulk/细胞类型混淆的排查经验)。细胞类型作为模型选择/条件变量，不跨类型合并训练数据。
-- **目标基因范围**：第一阶段聚焦已验证有信号的候选集(按最佳单pair强度选，**不用n_pathways_robust**——该指标已证明被n_units_tested结构性污染，见change_test.log 2026-09-03)，验证通过后再扩大覆盖面。
+- **Relationship discovery, not one-way prediction**: the goal is to learn a representation of the mutual relationship between mRNA↔lncRNA, supporting bidirectional prediction (mRNA→lncRNA, lncRNA→mRNA), rather than only one-way regression.
+- **Separate models by cell type**: baseline expression differs greatly between cell types, and mixed training would introduce new heterogeneity confounding (echoing this project's investigation experience with pseudobulk/cell-type confounding). Cell type serves as a model selection/conditioning variable; training data are not pooled across types.
+- **Scope of target genes**: the first stage focuses on the candidate set with validated signal (selected by best single-pair strength, **not n_pathways_robust** -- this metric has been shown to be structurally contaminated by n_units_tested; see change_test.log 2026-09-03), and coverage is expanded after validation passes.
 
-## 2. 数据策略：预训练 + 微调
+## 2. Data Strategy: Pretraining + Fine-tuning
 
-| 阶段 | 数据 | 作用 |
+| Stage | Data | Role |
 |---|---|---|
-| 预训练 | 公开scRNA-seq数据(跨研究、跨平台大规模聚合) | 学习通用的基因表达/关系表示 |
-| 微调 | 本项目已验证的PBMC队列(16-58捐献者/细胞类型) | 校准到目标任务，用已建立的负对照+捐献者级CV框架评估 |
+| Pretraining | Public scRNA-seq data (large-scale aggregation across studies and platforms) | Learn general gene expression/relationship representations |
+| Fine-tuning | This project's validated PBMC cohort (16-58 donors/cell type) | Calibrate to the target task, evaluated with the established negative control + donor-level CV framework |
 
-**预训练数据的两个硬约束，需要提前排查，否则会在数据收集阶段才发现问题**：
-1. **lncRNA标注不是标配**：不少公开数据集(尤其是论文附带的处理后count矩阵)在发表前已经过滤到只剩protein_coding基因，lncRNA信号在数据源头就丢失了。批量下载前需要先筛查参考基因组/GTF版本，确认lncRNA biotype被保留，否则"全网下载"里有效样本会大幅缩水。
-2. **使用许可**：部分数据集有重新分发/衍生用途限制，批量聚合前需要核对每个数据源的许可条款。
+**Two hard constraints on pretraining data that must be checked in advance, otherwise problems will only be discovered at the data collection stage**:
+1. **lncRNA annotation is not standard**: many public datasets (especially processed count matrices accompanying papers) were filtered to protein_coding genes only before publication, so the lncRNA signal is lost at the data source. Before bulk download, the reference genome/GTF version must be screened to confirm that the lncRNA biotype was retained; otherwise the number of effective samples in a "download everything" approach will shrink substantially.
+2. **Usage license**: some datasets have restrictions on redistribution/derivative use; the license terms of each data source must be checked before bulk aggregation.
 
-## 3. 模态融合：序列 + 表达
+## 3. Modality Fusion: Sequence + Expression
 
-两种模态角色不同，不能对等拼接：
+The two modalities play different roles and cannot be concatenated on equal terms:
 
-- **表达量**(捐献者/细胞特异)：负责捕捉个体间差异，即"同一基因在不同人/细胞里为什么不一样"——这是目前唯一被验证过的信号来源。
-- **序列**(跨样本恒定)：提供基因层面静态先验(这个基因天生倾向高/低表达)，核心价值是支持对训练时未见过的新lncRNA做零样本预测，解释不了个体间差异。
-- **ATAC(可选)**：若能获取与RNA表达配对(同一批捐献者/细胞)的数据，可补上序列模态给不了的"这个个体此刻此处是否开放"信息。必须严格配对，否则只是引入新的不对齐数据源。
+- **Expression** (donor/cell specific): responsible for capturing inter-individual differences, i.e. "why the same gene differs across people/cells" -- this is currently the only validated source of signal.
+- **Sequence** (constant across samples): provides a static gene-level prior (this gene is inherently inclined toward high/low expression); its core value is supporting zero-shot prediction for new lncRNAs not seen in training, and it cannot explain inter-individual differences.
+- **ATAC (optional)**: if data paired with RNA expression (same batch of donors/cells) can be obtained, it can supply the information "is this locus open in this individual right now" that the sequence modality cannot give. It must be strictly paired, otherwise it only introduces a new misaligned data source.
 
-## 4. 模型架构：Graph-Transformer混合
+## 4. Model Architecture: Graph-Transformer Hybrid
 
-| 组件 | 选型 | 理由 |
+| Component | Choice | Rationale |
 |---|---|---|
-| 预训练阶段表示学习 | Transformer/attention(如Geneformer/scGPT类rank-value编码) | 大规模数据下能学到通用表示，弥补小样本下无法用的自由度 |
-| 微调阶段关系建模 | 图结构(节点=mRNA+lncRNA基因，边=已验证关系先验) | 用已验证的生物学结构(cis邻近、通路共成员、本项目跨细胞类型复现的经验关联)做归纳偏置，样本效率远高于让模型从16-58个样本里自己学结构 |
-| 序列信息注入 | 作为节点特征/embedding | 静态先验，对齐第3节的角色定位 |
+| Representation learning in pretraining | Transformer/attention (e.g. Geneformer/scGPT-style rank-value encoding) | Can learn general representations on large-scale data, compensating for degrees of freedom unusable at small sample sizes |
+| Relationship modeling in fine-tuning | Graph structure (nodes = mRNA+lncRNA genes, edges = validated relationship priors) | Uses validated biological structure (cis proximity, shared pathway membership, empirical associations replicated across cell types in this project) as an inductive bias, with sample efficiency far higher than letting the model learn the structure from 16-58 samples |
+| Sequence information injection | As node features/embeddings | A static prior, consistent with the role defined in Section 3 |
 
-**当前小样本阶段(微调/验证)仍用岭回归/PCA降维等正则化线性方法**——这是已验证有效的部分，不因为设计了更大的架构就跳过；Transformer/图模型是预训练规模数据到位后的升级路径，不是现在就要在16-58个样本上跑的东西。
+**The current small-sample stage (fine-tuning/validation) still uses regularized linear methods such as ridge regression/PCA dimensionality reduction** -- this is the part validated as effective and will not be skipped just because a larger architecture has been designed; Transformer/graph models are the upgrade path once pretraining-scale data is in place, not something to run now on 16-58 samples.
 
-## 5. 批次效应处理（对原提案的修正）
+## 5. Batch Effect Handling (Correction to the Original Proposal)
 
-**目标认可**：跨平台/跨批次泛化能力是正确目标。
+**Goal accepted**: cross-platform/cross-batch generalization is the right goal.
 
-**机制修正**：不处理批次效应≠获得跨批次泛化能力，两者不是一回事，且有本项目自己的直接反证：
-- 本项目最早期诊断出，未处理的批次效应主导了PC1(51.8%方差)，导致真实信号与噪音完全无法区分(单基因分析真实FDR<0.05比例=92%-100%，跟阴性对照几乎一样)；去除批次后信号才测得出来。这是**单一队列内部**的批次效应；跨研究、跨平台的批次效应通常比这更严重(不同实验室/化学试剂/参考基因组)。预训练阶段若完全不处理，大概率重演同样的"信号被淹没"问题，只是规模更大、更难排查。
-- 若GET一类模型确实不做显式批次校正，大概率前提是预训练规模(通常数十万至百万级样本)大到能让单一批次的噪音被稀释——这个前提在本项目现有资源规模下不成立，不能直接照搬结论。
+**Mechanism corrected**: not handling batch effects ≠ gaining cross-batch generalization; the two are not the same thing, and this project has its own direct counter-evidence:
+- Early in this project it was diagnosed that the unhandled batch effect dominated PC1 (51.8% of variance), making real signal and noise completely indistinguishable (in single-gene analysis the real FDR<0.05 fraction=92%-100%, almost the same as the negative control); the signal could only be measured after removing batch. This is a batch effect **within a single cohort**; batch effects across studies and platforms are usually more severe than this (different labs/chemistry reagents/reference genomes). If pretraining does not handle them at all, the same "signal drowned out" problem will most likely recur, only at a larger scale and harder to diagnose.
+- If models of the GET kind indeed do no explicit batch correction, the premise is most likely that the pretraining scale (usually hundreds of thousands to millions of samples) is large enough for the noise of any single batch to be diluted -- this premise does not hold at this project's existing resource scale, and the conclusion cannot be copied directly.
 
-**实际方案**：批次/数据来源作为**条件输入**(如来源embedding)显式喂给模型，让模型学会显式区分"来源特异的技术信号"和"生物学信号"，而非在预处理阶段强行去除、也非放任模型隐式吸收。跨平台泛化能力应在评估阶段直接验证——用留出的、训练时完全未见过的研究/平台做测试，而不是用"没做批次校正"这件事本身来论证泛化能力。
+**Actual plan**: batch/data source is fed to the model explicitly as a **conditioning input** (e.g. a source embedding), letting the model learn to explicitly distinguish "source-specific technical signal" from "biological signal", rather than forcibly removing it at the preprocessing stage or letting the model absorb it implicitly. Cross-platform generalization should be verified directly at the evaluation stage -- test on held-out studies/platforms never seen in training, rather than arguing for generalization from the mere fact of "no batch correction".
 
-## 6. 训练与评估纪律（不可省略项）
+## 6. Training and Evaluation Discipline (Non-Negotiable Items)
 
-本项目baseline阶段踩过真实的坑(50个高度互相关通路特征在小样本下让随机基因也能测出R²=0.99)，以下是从这次教训里提炼出的强制要求：
+This project stepped into a real pitfall at the baseline stage (50 highly intercorrelated pathway features let even random genes reach R²=0.99 at small sample sizes); the following are mandatory requirements distilled from that lesson:
 
-1. **任何预测结果必须搭配同一流程跑出的随机基因负对照**，单独报告R²/相关系数无意义。
-2. **按捐献者/个体切分交叉验证**，禁止按细胞切分(pseudoreplication)。
-3. 目标基因选择禁止使用`n_pathways_robust`类未经`n_units_tested`校正的计数指标。
-4. 模型复杂度每提升一级(特征数增加、换非线性方法、上Transformer/图模型)，必须重新跑一遍真实目标vs负对照对比，不能只在最终验收时做一次。
-5. 跨平台泛化能力用留出研究/平台的表现直接验证，不用"未做批次校正"代替证明。
+1. **Any prediction result must be accompanied by a random-gene negative control run through the same pipeline**; reporting R²/correlation coefficients alone is meaningless.
+2. **Split cross-validation by donor/individual**, and splitting by cell is forbidden (pseudoreplication).
+3. Target gene selection must not use count metrics such as `n_pathways_robust` that are not corrected for `n_units_tested`.
+4. Every time model complexity goes up a level (more features, switching to non-linear methods, moving to Transformer/graph models), the real-target vs negative-control comparison must be rerun, not just once at the final acceptance.
+5. Verify cross-platform generalization directly by performance on held-out studies/platforms, not by substituting "no batch correction" for proof.
 
-## 7. 分阶段路线图
+## 7. Phased Roadmap
 
-1. **当前已完成**：单队列baseline验证(岭回归+PCA+负对照)，证明信号存在且量级可信。
-2. **下一步**：确定目标基因集(50→更大)，搭建多任务/共享编码器版本(仍用正则化线性方法，架构上预留升级到图/Transformer的接口)。
-3. **数据扩容**：筛查+聚合外部公开scRNA-seq数据(先排查lncRNA标注完整性)，设计来源条件变量。
-4. **预训练**：在扩容数据上训练Graph-Transformer表示。
-5. **微调+跨平台评估**：回到本队列微调，用留出平台/研究验证泛化能力，全程套用第6节的评估纪律。
+1. **Currently completed**: single-cohort baseline validation (ridge regression + PCA + negative control), showing that the signal exists and its magnitude is credible.
+2. **Next step**: determine the target gene set (50→larger), and build a multi-task/shared-encoder version (still using regularized linear methods, architecturally reserving an interface for upgrading to graph/Transformer).
+3. **Data expansion**: screen + aggregate external public scRNA-seq data (first check lncRNA annotation completeness), and design the source conditioning variable.
+4. **Pretraining**: train the Graph-Transformer representation on the expanded data.
+5. **Fine-tuning + cross-platform evaluation**: return to this cohort for fine-tuning, verify generalization with held-out platforms/studies, applying the evaluation discipline of Section 6 throughout.
 
-## 8. 未决问题(需要后续决定)
+## 8. Open Questions (to Be Decided Later)
 
-- 目标基因集第一阶段具体锁定多少个、覆盖哪些细胞类型
-- 外部数据聚合的具体候选数据源清单(需要逐个核对lncRNA标注+许可)
-- 图结构的边如何定义：只用本项目已验证的cis/通路关系，还是同时纳入外部数据库(如lncRNA靶基因数据库)先验
-- ATAC模态是否有现实可得的配对数据源，若无则该模态暂缓
+- How many target genes to lock in the first stage and which cell types to cover
+- The specific list of candidate external data sources for aggregation (each must be checked for lncRNA annotation + license)
+- How to define graph edges: use only this project's validated cis/pathway relationships, or also incorporate priors from external databases (e.g. lncRNA target gene databases)
+- Whether paired data sources for the ATAC modality are realistically available; if not, this modality is deferred

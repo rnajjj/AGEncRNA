@@ -1,18 +1,18 @@
-# 修复15号脚本因列不一致rbind报错的问题，用已保存的GO_A/GO_B结果文件重新汇总，
-# 不重新跑富集计算(计算量大的部分已经跑完并保存)。
+# Fix the rbind error in script 15 caused by inconsistent columns: re-summarize from the saved GO_A/GO_B result files,
+# without rerunning the enrichment (the computationally heavy part has finished and been saved).
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 library(dplyr)
 
 out_dir <- file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/AB_pathway_agreement")
 ENRICH_PVALUE_CUTOFF <- 0.1
 
-# 4个有足够基因数做过富集分析的亚型
+# 4 subtypes with enough genes to run enrichment
 units_with_go <- c("Naive_B_cell", "Naive_CD4_T_cell", "Plasma_cell", "Whole_PBMC")
-# 8个基因数不足(<5)跳过的亚型，及各自方案A/B显著基因数(从14/15号脚本日志核对)
+# 8 subtypes skipped for too few genes (<5), with their Option A/B significant gene counts (checked against the logs of scripts 14/15)
 skipped <- data.frame(
   analysis_unit = c("CD14_monocyte","CD56dim_NK_cell","CD56dim_NK_cell_FCGR3A_KLRD1_","cDC2",
                      "Cytotoxic_CD8_T_TEMRA_like_","Cytotoxic_DN_T_gdT",
@@ -43,5 +43,5 @@ final_tbl <- bind_rows(
              n_GOterm_overlap = NA, jaccard_pathway = NA)
 )
 write.csv(final_tbl, file.path(out_dir, "AB_pathway_agreement_summary_FIXED.csv"), row.names = FALSE)
-cat("=== 修复后的完整汇总表 ===\n")
+cat("=== Full summary table after the fix ===\n")
 print(final_tbl, row.names = FALSE)

@@ -1,21 +1,21 @@
 
 
-#   环境RC1
-# 加载必要包 -------------------------------------------------------------
-library(Seurat)        # 单细胞分析
-library(clusterProfiler) # 富集分析
-library(org.Hs.eg.db)  # 人类基因数据库
+#   Environment RC1
+# Load required packages -------------------------------------------------------------
+library(Seurat)        # single-cell analysis
+library(clusterProfiler) # enrichment analysis
+library(org.Hs.eg.db)  # human gene database
 library(biomaRt)    
 library(dplyr)
 
-# 差异表达分析 -----------------------------------------------------------
+# Differential expression analysis -----------------------------------------------------------
 
-# 1. 手动提取差异表达的目标非编码RNA基因，基因ID转换（SYMBOL/ENSEMBL → ENTREZID）---------------------------
+# 1. Manually extract the target differentially expressed non-coding RNA genes and convert gene IDs (SYMBOL/ENSEMBL to ENTREZID) ---------------------------
 
-# 读取目标基因列表（Ensembl ID）
+# Read the target gene list (Ensembl IDs)
 # target_ensembl <- readLines("/root/union2/cellmarker/B/mubiaogene.txt")
-# 提取目标基因
-python3 -c "import csv; print(','.join(['\"{}\"'.format(row['gene']) for row in csv.DictReader(open('文件名')) if row['ncRNA'] == 'MIR503HG']))"
+# Extract the target genes
+python3 -c "import csv; print(','.join(['\"{}\"'.format(row['gene']) for row in csv.DictReader(open('filename')) if row['ncRNA'] == 'MIR503HG']))"
 
 target_ensembl <- c("ENSG00000235271","ENSG00000279617","ENSG00000284735","ENSG00000235021","ENSG00000266527","RN7SL521P","ADAMTS7","LRRC74B","SHLD2P3",
                     "ANKRD65","ENSG00000289216","ENSG00000236572","ENSG00000230637","ENSG00000271427","DIO1","RN7SL827P","ENSG00000270956","ENSG00000279742",
@@ -45,17 +45,17 @@ target_ensembl <- c("ENSG00000235271","ENSG00000279617","ENSG00000284735","ENSG0
                     )
 
 
-# 选择Ensembl人类数据集（通常使用最新版本）
+# Select the Ensembl human dataset (usually the latest version)
 ensembl <- useMart("ensembl", dataset = "hsapiens_gene_ensembl")
 
-# 提取原始列表中明显是ENSEMBL ID的项（以ENSG开头）
+# Extract items in the original list that are clearly ENSEMBL IDs (starting with ENSG)
 ensembl_ids <- grep("^ENSG", target_ensembl, value = TRUE)
 
-# 提取基因符号（非ENSG开头的项）
+# Extract gene symbols (items not starting with ENSG)
 gene_symbols <- setdiff(target_ensembl, ensembl_ids)
-# 输出：gene_symbols包含 "RN7SL521P", "LRRC74B", "DIO1" 等
+# Output: gene_symbols contains "RN7SL521P", "LRRC74B", "DIO1", etc.
 
-# 使用getBM函数批量查询
+# Batch query with the getBM function
 symbol_to_ensembl <- getBM(
   attributes = c("hgnc_symbol", "ensembl_gene_id"), 
   filters = "hgnc_symbol", 
@@ -63,7 +63,7 @@ symbol_to_ensembl <- getBM(
   mart = ensembl
 )
 
-# 合并原始ENSEMBL ID和转换后的结果
+# Merge the original ENSEMBL IDs with the converted results
 final_ensembl <- unique(c(
   ensembl_ids, 
   symbol_to_ensembl$ensembl_gene_id
@@ -71,31 +71,31 @@ final_ensembl <- unique(c(
 
 
 
-# 转换目标基因ID
+# Convert the target gene IDs
 target_id_map <- bitr(final_ensembl,
                       fromType = "ENSEMBL",
                       toType = c("ENTREZID", "SYMBOL"),
                       OrgDb = org.Hs.eg.db)
 
 
-# 2. 准备背景基因，这是分析出来的全部基因
-# 制作背景基因
+# 2. Prepare the background genes, i.e. all genes detected in the analysis
+# Create the background genes
 
 seurat_obj <- readRDS("/root/union2/tezheng/objzhushiwanbi_geneanno1_50new11.rds")
 #############################################################################################################################
 cd4_cells <- subset(seurat_obj, subset = celltype2 == "CD4+ T cell")
 
-# 选择Ensembl人类数据集（通常使用最新版本）
+# Select the Ensembl human dataset (usually the latest version)
 ensembl <- useMart("ensembl", dataset = "hsapiens_gene_ensembl")
 
-# 提取当前基因名（可能混合ENSG ID和符号）
+# Extract the current gene names (may mix ENSG IDs and symbols)
 original_genes <- rownames(cd4_cells[["RNA"]])
 
-# 分离已有ENSEMBL ID和需要转换的基因符号
-ensembl_ids <- grep("^ENSG", original_genes, value = TRUE)  # 识别ENSG开头的ID
-symbols_to_convert <- setdiff(original_genes, ensembl_ids)  # 剩余为待转换符号
+# Separate existing ENSEMBL IDs from gene symbols that need conversion
+ensembl_ids <- grep("^ENSG", original_genes, value = TRUE)  # identify IDs starting with ENSG
+symbols_to_convert <- setdiff(original_genes, ensembl_ids)  # the rest are symbols to be converted
 
-# 使用getBM进行批量转换（最多允许5万次查询）
+# Batch conversion with getBM (up to 50,000 queries allowed)
 symbol_mapping <- getBM(
   attributes = c("hgnc_symbol", "ensembl_gene_id"),
   filters = "hgnc_symbol",
@@ -103,16 +103,16 @@ symbol_mapping <- getBM(
   mart = ensembl
 )
 
-# 合并已有ENSG ID和转换结果
+# Merge existing ENSG IDs with the conversion results
 converted_ensembl <- c(
   ensembl_ids,
   symbol_mapping$ensembl_gene_id
 )
 
-# 去重并排序
+# Remove duplicates and sort
 final_ensembl <- unique(converted_ensembl)
 
-# 保存为TXT文件
+# Save as a TXT file
 write.table(final_ensembl, 
             file = "/root/union2/xianzhugene/CD4/background_genes_CD4.txt",
             row.names = FALSE,
@@ -124,9 +124,9 @@ write.table(final_ensembl,
 
 
 ####################################################################################################################################################
-# 制作好之后可以直接使用背景基因
+# Once created, the background genes can be used directly
 
-# 转换背景基因ID（注意处理重复和缺失）
+# Convert the background gene IDs (watch for duplicates and missing values)
 background_ensembl <- readLines("/root/union2/cellmarker/B/B_cell_ENSG_ids.txt")
 
 background_ensembl <- readLines("/root/union2/xianzhugene/CD4/background_genes_CD4.txt")
@@ -136,84 +136,84 @@ bg_id_map <- bitr(background_ensembl,
                   toType = c("ENTREZID", "SYMBOL"),
                   OrgDb = org.Hs.eg.db)
 
-# 正确提取ENTREZID列并转为字符向量
+# Correctly extract the ENTREZID column and convert it to a character vector
 background_entrez <- as.character(bg_id_map$ENTREZID)
 
-# 去重并移除NA值（关键！）
+# Remove duplicates and NA values (critical!)
 background_entrez <- unique(background_entrez[!is.na(background_entrez)])
 
 #############################################################################################################################
-# 步骤3：GO富集分析，包括BP,MF,CC -------------------------------------------------------
+# Step 3: GO enrichment analysis, including BP,MF,CC -------------------------------------------------------
 go_enrich_BP <- enrichGO(
-  gene          = target_id_map$ENTREZID,  # 目标基因Entrez ID
-  universe      = background_entrez,               # 背景基因Entrez ID
+  gene          = target_id_map$ENTREZID,  # target gene Entrez IDs
+  universe      = background_entrez,               # background gene Entrez IDs
   OrgDb         = org.Hs.eg.db,
   ont           = "BP",
   pAdjustMethod = "BH",
   pvalueCutoff  = 0.05,
   qvalueCutoff  = 0.2,
-  readable      = TRUE                     # 结果中显示Symbol
+  readable      = TRUE                     # show Symbols in the results
 )
 
-# 查看简要结果
+# View a brief summary of the results
 head(go_enrich_BP@result, 100)
 
-# 保存为CSV
+# Save as CSV
 write.csv(go_enrich_BP@result, "/root/union2/xianzhugene/CD4/GO_enrich_results_upinold_BP.csv", row.names = FALSE)
 saveRDS(go_enrich_BP,"/root/union2/xianzhugene/CD4/Go_enrich_upinold_BP.rds")
 
 go_enrich_MF <- enrichGO(
-  gene          = target_id_map$ENTREZID,  # 目标基因Entrez ID
-  universe      = background_entrez,               # 背景基因Entrez ID
+  gene          = target_id_map$ENTREZID,  # target gene Entrez IDs
+  universe      = background_entrez,               # background gene Entrez IDs
   OrgDb         = org.Hs.eg.db,
   ont           = "MF",
   pAdjustMethod = "BH",
   pvalueCutoff  = 0.05,
   qvalueCutoff  = 0.2,
-  readable      = TRUE                     # 结果中显示Symbol
+  readable      = TRUE                     # show Symbols in the results
 )
 
-# 查看简要结果
+# View a brief summary of the results
 head(go_enrich_MF@result, 100)
 
-# 保存为CSV
+# Save as CSV
 write.csv(go_enrich_MF@result, "/root/union2/xianzhugene/CD4/GO_enrich_upinold_MF.csv", row.names = FALSE)
 saveRDS(go_enrich_MF,"/root/union2/xianzhugene/CD4/Go_enrich_upinold_MF.rds")
 
 go_enrich_CC <- enrichGO(
-  gene          = target_id_map$ENTREZID,  # 目标基因Entrez ID
-  universe      = background_entrez,               # 背景基因Entrez ID
+  gene          = target_id_map$ENTREZID,  # target gene Entrez IDs
+  universe      = background_entrez,               # background gene Entrez IDs
   OrgDb         = org.Hs.eg.db,
   ont           = "CC",
   pAdjustMethod = "BH",
   pvalueCutoff  = 0.05,
   qvalueCutoff  = 0.2,
-  readable      = TRUE                     # 结果中显示Symbol
+  readable      = TRUE                     # show Symbols in the results
 )
 
-# 查看结果
+# View results
 head(go_enrich_CC@result, 100)
 
-# 保存为CSV
+# Save as CSV
 write.csv(go_enrich_CC@result, "/root/union2/xianzhugene/CD4/GO_enrich_results_upinold_CC.csv", row.names = FALSE)
 saveRDS(go_enrich_CC,"/root/union2/xianzhugene/CD4/Go_enrich_upinold_CC.rds")
 
 
 
-# 步骤4：结果处理与保存 ----------------------------------------------------
+# Step 4: Result processing and saving ----------------------------------------------------
 
 ###########################################################################################################################################
-# KEGG 只需要换一个函数
+# KEGG only needs a different function
 kegg_enrich <- enrichKEGG(
   gene          = target_id_map$ENTREZID,
-  universe      = background_entrez,  # 重要：需明确指定背景基因
-  organism      = "hsa",              # 人类
+  universe      = background_entrez,  # Important: the background genes must be specified explicitly
+  organism      = "hsa",              # human
   pvalueCutoff  = 0.05,
   pAdjustMethod = "BH",
   qvalueCutoff  = 0.2
 )
 
-# 查看简要结果
+# View a brief summary of the results
 head(kegg_enrich@result, 100)
 
 
@@ -229,7 +229,7 @@ write.csv(kegg_enrich@result, "/root/union2/xianzhugene/CD4/KEGG_enrich_results_
 ########################################################################################################################################################
 ########################################################################################################################################################
 ########################################################################################################################################################
-# GO+KEGG数据解读
+# GO+KEGG data interpretation
 
 go_enrich_BP <- readRDS("/root/union2/xianzhugene/CD4/CD4_go_enrich_MIR503HG_BP.rds")
 
@@ -240,164 +240,164 @@ go_enrich_CC <- readRDS("/root/union2/xianzhugene/CD4/CD4_go_enrich_MIR503HG_CC.
 kegg_enrich <- readRDS("/root/union2/xianzhugene/CD4/kegg_enrich_CD4.rds")
 
 ########################################################################################################################################################
-# 筛选GO
+# Filter GO results
 significant_terms <- go_enrich_CC@result %>%
   filter(
-    p.adjust < 0.45,    # 更严格的阈值（生物学常用标准）go 0.1    
-    Count >= 2,         # 避免低Count的假阳性
+    p.adjust < 0.45,    # Stricter threshold (standard commonly used in biology) go 0.1    
+    Count >= 2,         # avoid false positives from low Count
   ) %>%
   mutate(
     GeneRatio = as.numeric(sub("/.*", "", GeneRatio)) / 
       as.numeric(sub(".*/", "", GeneRatio)),
     BgRatio = as.numeric(sub("/.*", "", BgRatio)) / 
       as.numeric(sub(".*/", "", BgRatio)),
-    FoldEnrichment = GeneRatio / BgRatio # 更准确的富集倍数计算
+    FoldEnrichment = GeneRatio / BgRatio # more accurate calculation of fold enrichment
   ) %>%
   arrange(p.adjust, desc(FoldEnrichment))
 
 nrow(significant_terms)
 
-# 保存GO的显著为CSV，便于目视分析
+# Save the significant GO results as CSV for visual inspection
 write.csv(significant_terms, "/root/union2/xianzhugene/CD4/enrich/upinold_BP_GO_enrich_top.csv", row.names = FALSE)
 
-# 保存GO的显著为CSV，便于目视分析
+# Save the significant GO results as CSV for visual inspection
 write.csv(significant_terms, "/root/union2/xianzhugene/CD4/enrich/upinold_MF_GO_enrich_top.csv", row.names = FALSE)
 
-# 保存GO的显著为CSV，便于目视分析
+# Save the significant GO results as CSV for visual inspection
 write.csv(significant_terms, "/root/union2/xianzhugene/CD4/enrich/upinold_CC_GO_enrich_top.csv", row.names = FALSE)
 
 
 
 library(ggplot2)
 
-# 生成包含完整GO ID的标签 ----------------------------------------------------
+# Generate labels containing the full GO ID ----------------------------------------------------
 significant_terms$FullLabel <- paste0(
-  significant_terms$ID,       # 原始GO ID（如GO:2000300）
+  significant_terms$ID,       # original GO ID (e.g. GO:2000300)
   " - ", 
-  gsub("regulation of |positive |negative ", "", significant_terms$Description)  # 简化描述
+  gsub("regulation of |positive |negative ", "", significant_terms$Description)  # simplify the description
 )
   
 
-# 修改后的可视化代码 ----------------------------------------------------------
+# Revised visualization code ----------------------------------------------------------
 ggplot(significant_terms, 
        aes(x = FoldEnrichment, 
            y = reorder(FullLabel, FoldEnrichment))) +
   
-  # 柱状图层：颜色映射改为原始p值
-  geom_col(aes(fill = p.adjust),  # 关键修改点：直接使用p.adjust
+  # Bar layer: color mapping changed to the raw p-value
+  geom_col(aes(fill = p.adjust),  # key change: use p.adjust directly
            width = 0.7, 
            color = "black", 
            linewidth = 0.3) +
   
-  # 标签层：显示基因数、富集倍数和原始p值
-  geom_text(aes(label = sprintf("n=%-2d\np=%.1e", Count, p.adjust)),  # 科学计数法显示
+  # Label layer: show gene count, fold enrichment, and raw p-value
+  geom_text(aes(label = sprintf("n=%-2d\np=%.1e", Count, p.adjust)),  # displayed in scientific notation
             hjust = -0.1, 
             size = 2.8, 
             color = "darkred") +
   
-  # 颜色标度调整：红色表示低p值（显著），灰色表示高p值
+  # Color scale adjustment: red indicates low p-values (significant), gray indicates high p-values
   scale_fill_gradient(
-    low = "#d73027",    # 显著项深红色
-    high = "#f0f0f0",   # 不显著项浅灰色
-    trans = "reverse",  # 反转颜色映射方向
+    low = "#d73027",    # dark red for significant terms
+    high = "#f0f0f0",   # light gray for non-significant terms
+    trans = "reverse",  # reverse the color mapping direction
     name = "Adjusted p-value",
-    breaks = c(0.05, 0.1),  # 标记常用阈值
-    labels = function(x) format(x, scientific = TRUE)  # 科学计数法标签
+    breaks = c(0.05, 0.1),  # mark commonly used thresholds
+    labels = function(x) format(x, scientific = TRUE)  # scientific notation labels
   ) +
   
-  # 坐标轴与标题--  Molecular Function              Biological Process           Cellular Component
+  # Axes and titles--  Molecular Function              Biological Process           Cellular Component
   labs(x = "Fold Enrichment", 
        y = "", 
        title = "GO CC Enrichment") +
   
-  # 主题优化
+  # Theme refinement
   theme_minimal(base_size = 12) +
   theme(
     axis.text.y = element_text(face = "bold", color = "black", size = 9),
     panel.grid.major.x = element_line(color = "grey90"),
-    legend.position.inside = c(0.88, 0.15), # 新写法（推荐）
-    legend.key.height = unit(1.2, "cm"),  # 增加图例高度
-    plot.margin = margin(r = 4, unit = "cm")  # 右侧边距防止标签截断
+    legend.position.inside = c(0.88, 0.15), # new syntax (recommended)
+    legend.key.height = unit(1.2, "cm"),  # increase the legend height
+    plot.margin = margin(r = 4, unit = "cm")  # right margin to prevent labels from being truncated
   ) +
   
-  # 坐标范围控制
+  # Axis range control
   coord_cartesian(xlim = c(0, max(significant_terms$FoldEnrichment)*1.15))
 
 
 
 
 ########################################################################################################################################################
-# 筛选KEGG
-# 1. 筛选富集分析结果，并按照富集程度排序
+# Filter KEGG results
+# 1.  Filter the enrichment results and sort by degree of enrichment
 significant_terms <- kegg_enrich@result %>%
   filter(
-    p.adjust < 0.45,    # 更严格的阈值（生物学常用标准）go 0.1    kegg 0.15
-    Count >= 2,         # 避免低Count的假阳性
+    p.adjust < 0.45,    # Stricter threshold (standard commonly used in biology) go 0.1    kegg 0.15
+    Count >= 2,         # avoid false positives from low Count
   ) %>%
   mutate(
     GeneRatio = as.numeric(sub("/.*", "", GeneRatio)) / 
       as.numeric(sub(".*/", "", GeneRatio)),
     BgRatio = as.numeric(sub("/.*", "", BgRatio)) / 
       as.numeric(sub(".*/", "", BgRatio)),
-    FoldEnrichment = GeneRatio / BgRatio # 更准确的富集倍数计算
+    FoldEnrichment = GeneRatio / BgRatio # more accurate calculation of fold enrichment
   ) %>%
   arrange(p.adjust, desc(FoldEnrichment))
 nrow(significant_terms)
 
-# 保存GO的显著为CSV，便于目视分析
+# Save the significant GO results as CSV for visual inspection
 write.csv(significant_terms, "/root/union2/xianzhugene/CD4/enrich/upinold_KEGG_enrich_top.csv", row.names = FALSE)
 
-# 替代：生成包含完整KEGG ID的标签 ----------------------------------------------------
+# Alternative: generate labels containing the full KEGG ID ----------------------------------------------------
 significant_terms$FullLabel <- paste0(
-  significant_terms$ID,       # 原始GO ID（如GO:2000300）
+  significant_terms$ID,       # original GO ID (e.g. GO:2000300)
   " - ", 
   significant_terms$Description
 )
 
 
-# 修改后的可视化代码 ----------------------------------------------------------
+# Revised visualization code ----------------------------------------------------------
 ggplot(significant_terms, 
        aes(x = FoldEnrichment, 
            y = reorder(FullLabel, FoldEnrichment))) +
   
-  # 柱状图层：颜色映射改为原始p值
-  geom_col(aes(fill = p.adjust),  # 关键修改点：直接使用p.adjust
+  # Bar layer: color mapping changed to the raw p-value
+  geom_col(aes(fill = p.adjust),  # key change: use p.adjust directly
            width = 0.7, 
            color = "black", 
            linewidth = 0.3) +
   
-  # 标签层：显示基因数、富集倍数和原始p值
-  geom_text(aes(label = sprintf("n=%-2d\np=%.1e", Count, p.adjust)),  # 科学计数法显示
+  # Label layer: show gene count, fold enrichment, and raw p-value
+  geom_text(aes(label = sprintf("n=%-2d\np=%.1e", Count, p.adjust)),  # displayed in scientific notation
             hjust = -0.1, 
             size = 2.8, 
             color = "darkred") +
   
-  # 颜色标度调整：红色表示低p值（显著），灰色表示高p值
+  # Color scale adjustment: red indicates low p-values (significant), gray indicates high p-values
   scale_fill_gradient(
-    low = "#d73027",    # 显著项深红色
-    high = "#f0f0f0",   # 不显著项浅灰色
-    trans = "reverse",  # 反转颜色映射方向
+    low = "#d73027",    # dark red for significant terms
+    high = "#f0f0f0",   # light gray for non-significant terms
+    trans = "reverse",  # reverse the color mapping direction
     name = "Adjusted p-value",
-    breaks = c(0.05, 0.1),  # 标记常用阈值
-    labels = function(x) format(x, scientific = TRUE)  # 科学计数法标签
+    breaks = c(0.05, 0.1),  # mark commonly used thresholds
+    labels = function(x) format(x, scientific = TRUE)  # scientific notation labels
   ) +
   
-  # 坐标轴与标题
+  # Axes and titles
   labs(x = "Fold Enrichment", 
        y = "", 
        title = "KEGG Enrichment") +
   
-  # 主题优化
+  # Theme refinement
   theme_minimal(base_size = 12) +
   theme(
     axis.text.y = element_text(face = "bold", color = "black", size = 9),
     panel.grid.major.x = element_line(color = "grey90"),
-    legend.position = c(0.88, 0.15),  # 图例右移
-    legend.key.height = unit(1.2, "cm"),  # 增加图例高度
-    plot.margin = margin(r = 4, unit = "cm")  # 右侧边距防止标签截断
+    legend.position = c(0.88, 0.15),  # move the legend to the right
+    legend.key.height = unit(1.2, "cm"),  # increase the legend height
+    plot.margin = margin(r = 4, unit = "cm")  # right margin to prevent labels from being truncated
   ) +
   
-  # 坐标范围控制
+  # Axis range control
   coord_cartesian(xlim = c(0, max(significant_terms$FoldEnrichment)*1.15))
 
 
@@ -405,33 +405,33 @@ ggplot(significant_terms,
 
 
 
-# 保存为CSV
+# Save as CSV
 write.csv(top_terms, "/root/union2/xianzhugene/CD4/CD4_GO_enrich_top_MIR503HG_BP.csv", row.names = FALSE)
 
 
 
-# 查看简要结果
+# View a brief summary of the results
 head(go_enrich_BP@result, 100)
 
 
-# 查看所有结果
+# View all results
 print(as.data.frame(go_enrich_BP@result), 
-      na.print = "NA",  # 显式定义NA的显示方式
-      max = 1e6)        # 显示所有行
-# 查看所有结果
+      na.print = "NA",  # explicitly define how NA is displayed
+      max = 1e6)        # show all rows
+# View all results
 print(as.data.frame(go_enrich_MF@result), 
-      na.print = "NA",  # 显式定义NA的显示方式
-      max = 1e6)        # 显示所有行
-# 查看所有结果
+      na.print = "NA",  # explicitly define how NA is displayed
+      max = 1e6)        # show all rows
+# View all results
 print(as.data.frame(go_enrich_CC@result), 
-      na.print = "NA",  # 显式定义NA的显示方式
-      max = 1e6)        # 显示所有行
+      na.print = "NA",  # explicitly define how NA is displayed
+      max = 1e6)        # show all rows
 
 
-# 查看所有结果
+# View all results
 print(as.data.frame(kegg_enrich@result), 
-      na.print = "NA",  # 显式定义NA的显示方式
-      max = 1e6)        # 显示所有行
+      na.print = "NA",  # explicitly define how NA is displayed
+      max = 1e6)        # show all rows
 
 
 

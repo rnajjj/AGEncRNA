@@ -1,14 +1,14 @@
-# 对FDR<0.05的19条(候选ncRNA x 细胞类型)记录，用clusterProfiler做GO(BP)+KEGG富集(ORA)。
-# 伙伴基因：27号脚本最终版(3轮修复后)算出的Top200(按用户确认，继续用固定Top200，
-# 34号脚本的直方图目视排查没能找出一个能通用的固定相关系数阈值，放弃改阈值)。
-# 背景基因(universe)：该细胞类型edgeR filterByExpr后实际保留、参与过批次固定效应模型
-# 检验的protein_coding基因(与27/28号脚本一致，不用全基因组，避免ORA常见的背景膨胀偏差)。
-# 方法与28号脚本一致，区别是：(1)范围收窄到FDR<0.05这19条记录专门整理归档；
-# (2)输出统一存到final_ncRNA_candidate_summary/下，文件结构和之前的存档保持一致。
+# For the 19 (candidate ncRNA x cell type) records with FDR<0.05, run GO(BP)+KEGG enrichment (ORA) with clusterProfiler.
+# Partner genes: the Top200 computed by the final version of script 27 (after 3 rounds of fixes) (as confirmed by the user, keep the fixed Top200,
+# the visual inspection of histograms in script 34 failed to find a universal fixed correlation threshold, so changing the threshold was abandoned).
+# Background genes (universe): the protein_coding genes actually retained after edgeR filterByExpr for this cell type and used in the batch fixed-effect model
+# testing (consistent with scripts 27/28, not the whole genome, to avoid the background inflation bias common in ORA).
+# The method is consistent with script 28, the differences being: (1) scope narrowed to these 19 records with FDR<0.05, organized and archived specially;
+# (2) outputs are all saved under final_ncRNA_candidate_summary/, with a file structure consistent with earlier archives.
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 suppressPackageStartupMessages({
   library(edgeR)
@@ -36,14 +36,14 @@ colnames(map_symbol)[1] <- "query_gene"
 map_ensg <- suppressMessages(bitr(protein_coding_genes[is_ensg_pc], fromType = "ENSEMBL", toType = "ENTREZID", OrgDb = org.Hs.eg.db))
 colnames(map_ensg)[1] <- "query_gene"
 gene_entrez_map <- unique(rbind(map_symbol, map_ensg))
-cat("protein_coding基因映射到ENTREZID成功:", nrow(gene_entrez_map), "/", length(protein_coding_genes), "\n\n")
+cat("protein_coding genes successfully mapped to ENTREZID:", nrow(gene_entrez_map), "/", length(protein_coding_genes), "\n\n")
 
 raw <- readRDS(file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/pseudobulk/pseudobulk_all.rds"))
 pseudobulk_list <- raw$pseudobulk
 donor_meta_list <- raw$donor_meta
 
-cand005_master <- read.csv(file.path(out_dir, "FDR0.05_ncRNA基因清单.csv"), check.names = FALSE, fileEncoding = "UTF-8")
-units <- unique(cand005_master[["细胞类型"]])
+cand005_master <- read.csv(file.path(out_dir, "FDR0.05_ncRNA\u57fa\u56e0\u6e05\u5355.csv"), check.names = FALSE, fileEncoding = "UTF-8")
+units <- unique(cand005_master[["\u7ec6\u80de\u7c7b\u578b"]])
 
 all_go_hits <- list()
 all_kegg_hits <- list()
@@ -103,7 +103,7 @@ for (u in units) {
                                                n_background_genes = length(bg_entrez),
                                                n_GO_BP_sig_fdr025 = n_go_sig, n_KEGG_sig_fdr025 = n_kegg_sig)
   }
-  cat(sprintf("[完成] %s: 该亚型FDR<0.05候选ncRNA的GO/KEGG富集已跑完(背景基因%d个)\n", u, length(bg_entrez)))
+  cat(sprintf("[done] %s: GO/KEGG enrichment of FDR<0.05 candidate ncRNAs of this subtype finished (%d background genes)\n", u, length(bg_entrez)))
 }
 
 master_tbl <- do.call(rbind, master_rows)
@@ -113,8 +113,8 @@ write.csv(master_tbl, file.path(enrich_dir, "FDR0.05_GO_KEGG_enrichment_summary.
 if (length(all_go_hits) > 0) write.csv(do.call(rbind, all_go_hits), file.path(enrich_dir, "FDR0.05_GO_BP_hits_fdr025.csv"), row.names = FALSE)
 if (length(all_kegg_hits) > 0) write.csv(do.call(rbind, all_kegg_hits), file.path(enrich_dir, "FDR0.05_KEGG_hits_fdr025.csv"), row.names = FALSE)
 
-cat("\n=== FDR<0.05候选ncRNA伙伴基因GO/KEGG富集汇总 ===\n")
+cat("\n=== FDR<0.05 candidate ncRNA partner gene GO/KEGG enrichment summary ===\n")
 print(master_tbl, row.names = FALSE)
-cat("\nGO BP FDR<0.25命中的候选数:", length(all_go_hits), "/", nrow(master_tbl), "\n")
-cat("KEGG FDR<0.25命中的候选数:", length(all_kegg_hits), "/", nrow(master_tbl), "\n")
-cat("\n完成。\n")
+cat("\nGO BP FDR<0.25 hit candidate count:", length(all_go_hits), "/", nrow(master_tbl), "\n")
+cat("KEGG FDR<0.25 hit candidate count:", length(all_kegg_hits), "/", nrow(master_tbl), "\n")
+cat("\nDone.\n")

@@ -66,14 +66,14 @@ def rewrite(name, original, replacements):
         return tag
 
     head = TAGS.sub(replace_tag, head)
-    for obsolete in ["    <!-- 这个链接似乎很不稳定，但是我不清楚为什么替换为静态文件失败？？？ -->"]:
+    for obsolete in ["    <!-- \u8fd9\u4e2a\u94fe\u63a5\u4f3c\u4e4e\u5f88\u4e0d\u7a33\u5b9a\uff0c\u4f46\u662f\u6211\u4e0d\u6e05\u695a\u4e3a\u4ec0\u4e48\u66ff\u6362\u4e3a\u9759\u6001\u6587\u4ef6\u5931\u8d25\uff1f\uff1f\uff1f -->"]:
         head = head.replace(obsolete, "")
     result = original[:start] + head + original[end:]
     if name == "homepage":
         result = result.replace('data-toggle="collapse"', 'data-bs-toggle="collapse"')
         result = result.replace('data-target="#collapsibleNavbar"', 'data-bs-target="#collapsibleNavbar"')
         result = result.replace("navbar-nav ml-auto", "navbar-nav ms-auto")
-        result = result.replace("使用 ml-auto 类", "使用 ms-auto 类")
+        result = result.replace("\u4f7f\u7528 ml-auto \u7c7b", "\u4f7f\u7528 ms-auto \u7c7b")
 
         def footer_tag(match):
             tag = match[0]

@@ -151,9 +151,9 @@ def cells():
 
 
 def candidates():
-    source = read(FINAL / "FDR0.05_ncRNA基因清单.csv")
+    source = read(FINAL / "FDR0.05_ncRNA\u57fa\u56e0\u6e05\u5355.csv")
     assert len(source) == 19
-    source = source.rename(columns={"细胞类型": "analysis_unit", "ncRNA基因": "gene", "档位(high_confidence=FDR小于0.05, exploratory=FDR小于0.25)": "confidence_tier", "FDR": "fdr_ncrna_subset", "logFC_per岁": "logfc_per_year", "年龄变化趋势": "source_age_trend"})
+    source = source.rename(columns={"\u7ec6\u80de\u7c7b\u578b": "analysis_unit", "ncRNA\u57fa\u56e0": "gene", "\u6863\u4f4d(high_confidence=FDR\u5c0f\u4e8e0.05, exploratory=FDR\u5c0f\u4e8e0.25)": "confidence_tier", "FDR": "fdr_ncrna_subset", "logFC_per\u5c81": "logfc_per_year", "\u5e74\u9f84\u53d8\u5316\u8d8b\u52bf": "source_age_trend"})
     source = source.sort_values(["analysis_unit", "gene"], kind="stable").reset_index(drop=True)
     assert not source.duplicated(["analysis_unit", "gene"]).any()
     assert source.confidence_tier.eq("high_confidence").all()
@@ -167,7 +167,7 @@ def candidates():
     assert np.allclose(pd.to_numeric(source.fdr_ncrna_subset), pd.to_numeric(source.FDR_ncRNA_subset), rtol=1e-12, atol=0)
     source["direction"] = np.where(pd.to_numeric(source.logfc_per_year) > 0, "up", "down")
     assert pd.to_numeric(source.logfc_per_year).ne(0).all()
-    assert source.source_age_trend.str.startswith("上调").eq(source.direction.eq("up")).all()
+    assert source.source_age_trend.str.startswith("\u4e0a\u8c03").eq(source.direction.eq("up")).all()
     assets = []
     source["age_trend_image"] = ""
     source["correlation_histogram_image"] = ""
@@ -190,10 +190,10 @@ def candidates():
     candidate_columns = ["id", "candidate_key", "analysis_unit", "gene", "ncRNA_biotype", "fdr_ncrna_subset", "logfc_per_year", "direction", "confidence_tier", "age_trend_image", "correlation_histogram_image"]
     write_table("tables/aging_ncrna_candidates.csv", source[candidate_columns], "19 proposed candidate rows; id is release-local, candidate_key is stable business identity")
     write_table("mappings/candidate_images.csv", pd.DataFrame(assets), "38 byte-identical PNGs; static paths to be deployed later")
-    diagnostic_columns = ["id", "candidate_key", "Top200相关系数截断值(观测)", "置换检验零分布中位数截断值", "置换检验经验p值"]
-    diagnostics = source[diagnostic_columns].rename(columns={"id": "candidate_id", "Top200相关系数截断值(观测)": "observed_top200_cutoff", "置换检验零分布中位数截断值": "permutation_null_median_cutoff", "置换检验经验p值": "permutation_p_raw"})
+    diagnostic_columns = ["id", "candidate_key", "Top200\u76f8\u5173\u7cfb\u6570\u622a\u65ad\u503c(\u89c2\u6d4b)", "\u7f6e\u6362\u68c0\u9a8c\u96f6\u5206\u5e03\u4e2d\u4f4d\u6570\u622a\u65ad\u503c", "\u7f6e\u6362\u68c0\u9a8c\u7ecf\u9a8cp\u503c"]
+    diagnostics = source[diagnostic_columns].rename(columns={"id": "candidate_id", "Top200\u76f8\u5173\u7cfb\u6570\u622a\u65ad\u503c(\u89c2\u6d4b)": "observed_top200_cutoff", "\u7f6e\u6362\u68c0\u9a8c\u96f6\u5206\u5e03\u4e2d\u4f4d\u6570\u622a\u65ad\u503c": "permutation_null_median_cutoff", "\u7f6e\u6362\u68c0\u9a8c\u7ecf\u9a8cp\u503c": "permutation_p_raw"})
     write_table("internal/candidate_diagnostics.csv", diagnostics, "source diagnostics preserved for internal traceability; not a proposed public page section")
-    partners = read(FINAL / "FDR0.05_ncRNA相关mRNA基因明细.csv").rename(columns={"细胞类型": "analysis_unit", "ncRNA基因": "gene", "相关mRNA基因": "mrna_gene", "Spearman相关系数": "spearman_r", "相关性排名(1-200)": "rank"})
+    partners = read(FINAL / "FDR0.05_ncRNA\u76f8\u5173mRNA\u57fa\u56e0\u660e\u7ec6.csv").rename(columns={"\u7ec6\u80de\u7c7b\u578b": "analysis_unit", "ncRNA\u57fa\u56e0": "gene", "\u76f8\u5173mRNA\u57fa\u56e0": "mrna_gene", "Spearman\u76f8\u5173\u7cfb\u6570": "spearman_r", "\u76f8\u5173\u6027\u6392\u540d(1-200)": "rank"})
     partners = partners.merge(source[["id", "analysis_unit", "gene"]].rename(columns={"id": "candidate_id"}), on=["analysis_unit", "gene"], validate="many_to_one", how="left")
     assert partners.candidate_id.notna().all() and len(partners) == 3800
     assert pd.to_numeric(partners.spearman_r).between(-1, 1).all()
@@ -235,7 +235,7 @@ def metadata():
     schema = {"release": RELEASE, "encoding": "UTF-8 without BOM", "line_ending": "LF", "null_policy": "empty CSV fields mean missing; do not convert unknown sex to M/F or absent subtype to a fabricated label", "single_cell_data_columns": CELL_COLUMNS, "single_cell_char_max_lengths": CELL_LIMITS, "candidate_identity": {"id": "integer unique within this release; child candidate_id references it", "candidate_key": "stable digest of exact analysis_unit and gene; use to reconcile future releases", "unique_together": ["analysis_unit", "gene"]}, "new_tables_required": ["AgingNcRNACandidate", "NcRNAPartnerGene", "NcRNAEnrichmentTerm"], "tables": TABLES}
     (OUT / "schema.json").write_text(json.dumps(schema, ensure_ascii=False, indent=2), encoding="utf-8")
     (OUT / "build_checks.json").write_text(json.dumps(CHECKS, ensure_ascii=False, indent=2), encoding="utf-8")
-    source_paths = [ROOT / "rerun/08_reassembly/results/final_annotated_obj.rds", ROOT / "Rscript/导出数据到数据库.R", ROOT / "Rscript/计算log与注释基因.R", ROOT / "Rscript/筛选非编码RNA并找出其共表达基因.R", ROOT / "rerun/09_aging_ncRNA/scripts/08_pseudobulk_aggregation.R", ROOT / "rerun/09_aging_ncRNA/scripts/35_fdr005_go_kegg_enrichment.R", ROOT / "ncRNAdatabase/app02/models.py", Path(__file__), Path(__file__).with_name("data_contracts.py"), Path(__file__).with_name("extract_final_metadata.R")]
+    source_paths = [ROOT / "rerun/08_reassembly/results/final_annotated_obj.rds", Path(__file__).resolve().parents[2] / "analysis/legacy/export/export_to_database.R", Path(__file__).resolve().parents[2] / "analysis/legacy/preprocessing_integration/log_transform_annotate_genes.R", Path(__file__).resolve().parents[2] / "analysis/legacy/coexpression_network/select_ncrna_coexpressed_genes.R", ROOT / "rerun/09_aging_ncRNA/scripts/08_pseudobulk_aggregation.R", ROOT / "rerun/09_aging_ncRNA/scripts/35_fdr005_go_kegg_enrichment.R", ROOT / "ncRNAdatabase/app02/models.py", Path(__file__), Path(__file__).with_name("data_contracts.py"), Path(__file__).with_name("extract_final_metadata.R")]
     SOURCES.update(source_paths)
     audit("Computing source/output SHA-256 manifest; includes the original final RDS without modifying it.")
     sources = [{"path": p.relative_to(ROOT).as_posix(), "bytes": p.stat().st_size, "sha256": digest(p)} for p in sorted(SOURCES)]

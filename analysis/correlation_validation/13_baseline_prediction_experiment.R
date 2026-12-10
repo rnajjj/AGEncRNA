@@ -1,28 +1,28 @@
-# 第13步(第4步/baseline预测实验)：用整条mRNA通路打分预测具体lncRNA表达量，测真正
-# 的预测精度(留出集R²)，而不是相关系数显著不显著。回答"这个信号强到能用来预测吗"。
+# Step 13 (step 4 / baseline prediction experiment): use the whole mRNA pathway scores to predict the expression of a specific lncRNA, measuring true
+# prediction accuracy (held-out R²) rather than whether the correlation coefficient is significant. Answers "is this signal strong enough to be used for prediction".
 #
-# 选目标基因的方法(用户明确提醒的坑，直接对应12号脚本刚证明的结构性偏差)：
-# 不用n_pathways_robust(跨多少个通路都稳健，这个计数指标被n_units_tested结构性
-# 污染，按它选会把"广谱伪影"基因重新选回来)。改为：从crosscell_replication_
-# robust_candidates.csv(已要求跨>=2个细胞类型复现且方向一致)里，每个lncRNA取它
-# 最强的单个(lncRNA,pathway)pair(按n_celltypes_significant降序、mean_abs_r降序)，
-# 按这个"最佳单pair强度"给lncRNA排名，选前50个——测的是"这个lncRNA有没有至少一个
-# 强、稳的通路关系"，不是"广泛沾边多少个通路"。
+# Method of selecting target genes (a pitfall explicitly flagged by the user, directly corresponding to the structural bias just demonstrated by script 12):
+# Do not use n_pathways_robust (how many pathways are robust; this count metric is structurally
+# contaminated by n_units_tested, and selecting by it would bring back "broad-spectrum artifact" genes). Instead: from crosscell_replication_
+# robust_candidates.csv (which already requires replication in >=2 cell types with consistent direction), for each lncRNA take its
+# strongest single (lncRNA,pathway) pair (sorted by n_celltypes_significant descending, then mean_abs_r descending),
+# rank lncRNAs by this "best single-pair strength" and select the top 50 -- this tests "does this lncRNA have at least one
+# strong, stable pathway relationship", not "how many pathways it touches broadly".
 #
-# 输入：50个Hallmark通路打分(复用07号脚本的score_pathways，donor层面)
-# 输出：目标lncRNA的表达残差(具体基因，不是通路级打分)
-# 方法：岭回归(base R矩阵解析解，glmnet未装，手写避免临时装包)。
-#   真实评估：5折外层CV，每折内部再做5折CV选lambda(嵌套CV，避免"用同一份数据选
-#   参数又拿来评估"的乐观偏差)，得到留出集预测，算R²=1-SSres/SStot。
-#   置换零分布：把y的donor顺序打乱100次，固定用真实数据嵌套CV选出的lambda中位数
-#   (不给每次置换都重新做嵌套调参，计算量顶不住，这是明确记录的简化)，同样5折CV
-#   算R²，经验p值=（1+置换R²>=真实R²的次数）/(1+100)。
-# 覆盖范围：每个选中的lncRNA，在它出现过的全部单元里都测(不只挑复现最强的那几个
-# 单元)，如实呈现包括不复现场景在内的完整情况。
+# Input: scores of the 50 Hallmark pathways (reusing score_pathways of script 07, at the donor level)
+# Output: expression residuals of the target lncRNA (specific gene, not a pathway-level score)
+# Method: ridge regression (base R closed-form matrix solution; glmnet is not installed, written by hand to avoid installing a package temporarily).
+#   Real evaluation: 5-fold outer CV, with another 5-fold CV inside each fold to choose lambda (nested CV, avoiding the optimistic bias of "choosing
+#   parameters and evaluating on the same data"), giving held-out predictions, then R²=1-SSres/SStot.
+#   Permutation null distribution: shuffle the donor order of y 100 times, fixing lambda to the median of the lambdas chosen by nested CV on the real data
+#   (nested tuning is not redone for every permutation because the computation cost is too high; this is an explicitly recorded simplification), and use the same 5-fold CV
+#   to compute R²; empirical p-value=(1+number of times permuted R²>=real R²)/(1+100).
+# Coverage: each selected lncRNA is tested in all units in which it appeared (not only the few units with the strongest
+# replication), presenting the complete picture honestly, including non-replicating scenarios.
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 suppressPackageStartupMessages({
   library(msigdbr)
@@ -43,14 +43,14 @@ write_progress <- function(msg) {
       file = PROGRESS_FILE, append = TRUE)
 }
 cat("", file = PROGRESS_FILE)
-write_progress("脚本启动")
+write_progress("Script started")
 
-# ---------- 1. 选目标基因(明确不用n_pathways_robust) ----------
+# ---------- 1. Select target genes (explicitly not using n_pathways_robust) ----------
 pathway_dir <- file.path(PROJECT_ROOT, "corre_test/results/pathway_correlation")
 robust <- read.csv(file.path(pathway_dir, "crosscell_replication_robust_candidates.csv"))
 
-# 每个lncRNA的最佳单pair：先按(n_celltypes_significant, mean_abs_r)双key排序，
-# 再取每个基因的第一条(distinct保留首次出现)，避免slice_max只按单一key排序的问题
+# Best single pair per lncRNA: first sort by the double key (n_celltypes_significant, mean_abs_r),
+# then take the first row per gene (distinct keeps the first occurrence), avoiding the problem of slice_max sorting by only a single key
 best_pair <- robust %>%
   arrange(desc(n_celltypes_significant), desc(mean_abs_r)) %>%
   distinct(lncRNA_gene, .keep_all = TRUE)
@@ -60,11 +60,11 @@ target_genes_tbl <- best_pair %>%
   head(N_TARGET_LNCRNA)
 write.csv(target_genes_tbl, file.path(pathway_dir, "baseline_target_gene_selection.csv"), row.names = FALSE)
 TARGET_LNCRNA <- target_genes_tbl$lncRNA_gene
-write_progress(sprintf("选定%d个目标lncRNA(按最佳单pair强度排名，非n_pathways_robust)。最强: %s(最佳pair=%s, %d个细胞类型, |r|=%.3f)",
+write_progress(sprintf("Selected %d target lncRNAs (ranked by best single-pair strength, not n_pathways_robust). Strongest: %s(best pair=%s, %d cell types, |r|=%.3f)",
                         length(TARGET_LNCRNA), TARGET_LNCRNA[1], target_genes_tbl$pathway[1],
                         target_genes_tbl$n_celltypes_significant[1], target_genes_tbl$mean_abs_r[1]))
 
-# ---------- 2. 岭回归工具函数 ----------
+# ---------- 2. Ridge regression helper functions ----------
 ridge_beta <- function(Xs, ys, lambda) {
   p <- ncol(Xs)
   solve(crossprod(Xs) + lambda * diag(p), crossprod(Xs, ys))
@@ -134,7 +134,7 @@ score_pathways <- function(resid_mat, mrna_genes, pathway_list) {
   score_mat
 }
 
-# ---------- 3. 通路集 + 数据路径 ----------
+# ---------- 3. Pathway sets + data paths ----------
 hallmark <- msigdbr(species = "Homo sapiens", collection = "H")
 pathway_list <- split(hallmark$gene_symbol, hallmark$gs_name)
 
@@ -144,7 +144,7 @@ dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 units_summary <- read.csv(file.path(PROJECT_ROOT, "corre_test/results/clean_residuals_summary.csv"))
 units <- units_summary$analysis_unit
 
-# ---------- 4. 主循环：每个目标lncRNA x 每个它出现过的单元 ----------
+# ---------- 4. Main loop: each target lncRNA x each unit in which it appears ----------
 all_results <- list()
 combo_i <- 0
 for (u in units) {
@@ -155,7 +155,7 @@ for (u in units) {
   lncrna_genes <- gl$lncrna_genes
   targets_here <- intersect(TARGET_LNCRNA, lncrna_genes)
   if (length(targets_here) == 0) {
-    write_progress(sprintf("%s: 目标lncRNA都不在此单元，跳过", u))
+    write_progress(sprintf("%s: none of the target lncRNAs is in this unit, skipping", u))
     next
   }
 
@@ -183,7 +183,7 @@ for (u in units) {
       empirical_p = emp_p, fixed_lambda = real$fixed_lambda
     )
   }
-  write_progress(sprintf("完成单元: %s (%d个目标lncRNA测完，累计%d组合)", u, length(targets_here), combo_i))
+  write_progress(sprintf("Finished unit: %s (%d target lncRNAs tested, cumulative %d combinations)", u, length(targets_here), combo_i))
 }
 
 result_tbl <- do.call(rbind, all_results)
@@ -191,22 +191,22 @@ result_tbl$FDR <- p.adjust(result_tbl$empirical_p, method = "BH")
 result_tbl <- result_tbl[order(-result_tbl$real_r2), ]
 write.csv(result_tbl, file.path(out_dir, "baseline_prediction_results.csv"), row.names = FALSE)
 
-write_progress("全部完成")
+write_progress("All done")
 
 summary_txt <- file.path(out_dir, "baseline_prediction_summary_readable.txt")
 sink(summary_txt, split = TRUE)
-cat("=== Baseline预测实验：整条mRNA通路打分(岭回归,嵌套CV) 预测具体lncRNA表达量 ===\n\n")
-cat(sprintf("目标lncRNA: %d个(按最佳单pair强度选，非n_pathways_robust) | 组合总数: %d\n\n",
+cat("=== Baseline prediction experiment: whole mRNA pathway scores (ridge regression, nested CV) predicting specific lncRNA expression ===\n\n")
+cat(sprintf("Target lncRNAs: %d (selected by best single-pair strength, not n_pathways_robust) | total combinations: %d\n\n",
             length(TARGET_LNCRNA), nrow(result_tbl)))
-cat(sprintf("real_r2 > 0 的组合数: %d (%.1f%%)\n", sum(result_tbl$real_r2 > 0),
+cat(sprintf("Combinations with real_r2 > 0: %d (%.1f%%)\n", sum(result_tbl$real_r2 > 0),
             100 * mean(result_tbl$real_r2 > 0)))
-cat(sprintf("经验p<0.05的组合数: %d (%.1f%%)\n", sum(result_tbl$empirical_p < 0.05),
+cat(sprintf("Combinations with empirical p<0.05: %d (%.1f%%)\n", sum(result_tbl$empirical_p < 0.05),
             100 * mean(result_tbl$empirical_p < 0.05)))
-cat(sprintf("FDR<0.05的组合数: %d (%.1f%%)\n\n", sum(result_tbl$FDR < 0.05),
+cat(sprintf("Combinations with FDR<0.05: %d (%.1f%%)\n\n", sum(result_tbl$FDR < 0.05),
             100 * mean(result_tbl$FDR < 0.05)))
-cat("R²分布:\n")
+cat("R² distribution:\n")
 print(summary(result_tbl$real_r2))
-cat("\n=== R²最高的前30个组合 ===\n")
+cat("\n=== Top 30 combinations by R² ===\n")
 print(head(result_tbl, 30), row.names = FALSE)
-cat("\n完成。\n")
+cat("\nDone.\n")
 sink()

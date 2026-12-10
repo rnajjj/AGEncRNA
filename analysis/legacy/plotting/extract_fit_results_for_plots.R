@@ -1,20 +1,20 @@
-#提取支持画图的拟合分析结果
-# 加载需要的包
+#Extract fit results used for plotting
+# Load required packages
 library(Seurat)
 library(ggplot2)
 library(Matrix)
 library(dplyr)
 library(biomaRt)
-# 2.3 趋势分析优化
+# 2.3 Trend analysis refinement
 library(reshape2)
 
 
 seurat_obj <- readRDS("/root/union2/tezheng/objzhushiwanbi_geneanno1_50new11.rds")
 #############################################################################################################################
-# 2.针对每一个细胞类型，做基因的初步筛选
-# 以CD4举例
+# 2. Preliminary gene screening for each cell type
+# Using CD4 as an example
 
-# 2.1 提取CD4+ T细胞
+# 2.1 Extract CD4+ T cells
 cd4_cells <- subset(seurat_obj, subset = celltype2 == "CD4+ T cell")
 cd4_cells <- subset(seurat_obj, subset = celltype2 == "NK cell")
 cd4_cells <- subset(seurat_obj, subset = celltype2 == "CD8+ T cell")
@@ -22,20 +22,20 @@ cd4_cells <- subset(seurat_obj, subset = celltype2 == "Monocyte")
 cd4_cells <- subset(seurat_obj, subset = celltype2 == "B cell")
 cd4_cells <- subset(seurat_obj, subset = celltype2 == "Dendritic cell")
 
-# 检查分组分布
+# Check group distribution
 table(cd4_cells$groupnew2)
 
-# 2.2 计算平均表达量
-# 仅针对CD4+ T细胞
+# 2.2 Compute average expression
+# For CD4+ T cells only
 cd4_avg <- AggregateExpression(cd4_cells,
                                group.by = "groupnew2",
                                assays = "RNA",
                                slot = "data")$RNA
 
-# 转换为密集矩阵（如果尚未转换）
+# Convert to a dense matrix (if not already converted)
 cd4_avg_dense <- as.matrix(cd4_avg)
 
-# 定义目标基因列表
+# Define the target gene list
 target_genes <- c(
   "WAC-AS1","ADAMTSL4-AS2","AFG3L1P","CCDC13-AS2","ENSG00000291236","ENSG00000269958","ENSG00000253200","ENSG00000282772",
   "ENSG00000288856","ENSG00000273314","ENSG00000290515","ENSG00000286045","ENSG00000258623","ENSG00000259732","ENSG00000290846",
@@ -44,13 +44,13 @@ target_genes <- c(
   "ENSG00000293436","ENSG00000288773","LINC02637"
 )
 
-# 批量提取（按行名）
+# Batch extraction (by row names)
 gene_expression_batch <- cd4_avg_dense[target_genes, ]
 
-# 查看结果（矩阵格式）
+# View results (matrix format)
 gene_expression_batch
 
-# 转换为数据框并添加基因名列
+# Convert to a data frame and add a gene name column
 gene_expression_df <- as.data.frame(gene_expression_batch) %>%
   tibble::rownames_to_column("Gene")
 
@@ -60,20 +60,20 @@ write.csv(gene_expression_df, file = "/root/union2/output_database/cellexpre/dce
 
 
 
-# 2.3 趋势分析优化
+# 2.3 Trend analysis refinement
 library(reshape2)
 
-# 将矩阵转换为长格式（行：基因-年龄组，列：Gene, AgeGroup, Expression）
+# Convert the matrix to long format (rows: gene-age group; columns: Gene, AgeGroup, Expression)
 cd4_avg_long <- melt(as.matrix(cd4_avg), 
                      varnames = c("Gene", "AgeGroup"),
                      value.name = "Expression")
 
-# 添加数值型年龄变量（假设年龄组为有序因子，需转换为数值）
+# Add a numeric age variable (assuming age group is an ordered factor that needs conversion to numeric)
 cd4_avg_long$Age <- as.numeric(factor(cd4_avg_long$AgeGroup, levels = unique(cd4_avg_long$AgeGroup)))
 
 
-# 2.4 改为使用组内平均年龄
-# 创建Group到年龄的映射关系
+# 2.4 Use the mean age within each group instead
+# Create a mapping from Group to age
 group_age_mapping <- c(
   Group1 = 4.4,
   Group2 = 12.875,
@@ -88,83 +88,83 @@ group_age_mapping <- c(
   Group11 = 83
 )
 
-# 将AgeGroup映射为数值型年龄
+# Map AgeGroup to numeric age
 cd4_avg_long$Age <- group_age_mapping[cd4_avg_long$AgeGroup]
 
 
-# 尝试拟合分段线性
-# 加载必要包
+# Try fitting piecewise linear models
+# Load required packages
 library(purrr)
 library(dplyr)
 library(broom)
 library(segmented)
 
-# 定义模型拟合函数 fit_models
+# Define the model-fitting function fit_models
 fit_models <- function(gene_data) {
   
-  # 保存该基因的年龄范围及分位数
+  # Save the age range and quantiles for this gene
   age_min <- min(gene_data$Age)
   age_max <- max(gene_data$Age)
   age_q10 <- quantile(gene_data$Age, 0.1)
   age_q90 <- quantile(gene_data$Age, 0.9)
   
-  # 模型1：线性模型
+  # Model 1: linear model
   lm_linear <- lm(Expression ~ Age, data = gene_data)
   
-  # 模型2：二次项模型
+  # Model 2: quadratic model
   lm_quad <- lm(Expression ~ Age + I(Age^2), data = gene_data)
   
-  # 模型3：分段线性模型（自动估计拐点）
+  # Model 3: piecewise linear model (breakpoint estimated automatically)
   lm_seg <- tryCatch({
     seg_model <- segmented(
       lm(Expression ~ Age, data = gene_data),
       seg.Z = ~Age,
-      psi = median(gene_data$Age)  # 初始拐点设为中位年龄
+      psi = median(gene_data$Age)  # Initial breakpoint set to the median age
     )
     
-    # ------------------------- 新增代码：提取分段斜率 -------------------------
-    # 提取分段斜率（拐点前和拐点后）
+    # ------------------------- New code: extract segment slopes -------------------------
+    # Extract segment slopes (before and after the breakpoint)
     slopes <- slope(seg_model)
-    # 第一段斜率（拐点前）
+    # First segment slope (before the breakpoint)
     slope_before <- slopes$Age[1, "Est."]
-    # 第二段斜率（拐点后）
+    # Second segment slope (after the breakpoint)
     slope_after <- slopes$Age[2, "Est."]
     # ------------------------------------------------------------------------
     
     seg_model
-  }, error = function(e) NULL)  # 忽略拟合错误
+  }, error = function(e) NULL)  # Ignore fitting errors
   
-  # 补充拐点信息提取
+  # Additionally extract breakpoint information
   if (!is.null(lm_seg) && inherits(lm_seg, "segmented")) {
     psi_est <- lm_seg$psi[1, "Est."]
     psi_se <- lm_seg$psi[1, "St.Err"]
     
-    # ------------------------- 新增代码：计算拐点处表达量 -------------------------
-    intercept <- coef(lm_seg)[1]                # 提取截距
-    slope_before_seg <- coef(lm_seg)[2]          # 拐点前斜率
-    expression_at_psi <- intercept + slope_before_seg * psi_est  # 计算拐点处表达量
+    # ------------------------- New code: compute expression at the breakpoint -------------------------
+    intercept <- coef(lm_seg)[1]                # Extract the intercept
+    slope_before_seg <- coef(lm_seg)[2]          # Slope before the breakpoint
+    expression_at_psi <- intercept + slope_before_seg * psi_est  # Compute expression at the breakpoint
     
-    # ------------------------- 新增代码：保存斜率 -------------------------
-    slope_before <- slope_before  # 从上方提取
+    # ------------------------- New code: save slopes -------------------------
+    slope_before <- slope_before  # Extracted above
     slope_after <- slope_after
   } else {
-    psi_est <- NA_real_  # 明确指定NA类型为数值型
+    psi_est <- NA_real_  # Explicitly set the NA type to numeric
     psi_se <- NA_real_
     
-    expression_at_psi <- NA_real_  # 新增：拐点表达量设为NA
+    expression_at_psi <- NA_real_  # New: set expression at the breakpoint to NA
     
-    # ------------------------- 新增代码：斜率设为NA -------------------------
+    # ------------------------- New code: set slopes to NA -------------------------
     slope_before <- NA_real_
     slope_after <- NA_real_
   }
   
-  # 提取分段模型p值（兼容不同版本命名）
+  # Extract the p-value of the segmented model (compatible with naming across versions)
   p_seg <- NA
   if (!is.null(lm_seg)) {
     coef_table <- summary(lm_seg)$coefficients
     coef_names <- rownames(coef_table)
     
-    # 匹配分段项名称（常见模式）
+    # Match the segmented term name (common patterns)
     seg_pattern <- "U1\\.Age|psi1\\.age|slope\\.change"
     seg_term <- grep(seg_pattern, coef_names, value = TRUE)
     
@@ -174,60 +174,60 @@ fit_models <- function(gene_data) {
   }
   
   
-  # 提取统计量
+  # Extract statistics
   results <- tibble(
-    # 删除，否则会报错 Gene = gene_data$Gene[1],  # 直接取第一个值（分组后应唯一）
-    # 线性模型结果
+    # Removed, otherwise it raises an error Gene = gene_data$Gene[1],  # Take the first value directly (should be unique after grouping)
+    # Linear model results
     p_linear = glance(lm_linear)$p.value[2],
     aic_linear = AIC(lm_linear),
-    # 二次项模型结果
+    # Quadratic model results
     p_quad = glance(lm_quad)$p.value[3],
     aic_quad = AIC(lm_quad),
-    # 分段模型结果（如果拟合成功）
-    # 应改为（提取斜率变化项的p值）
+    # Segmented model results (if the fit succeeded)
+    # Should be changed to (extract the p-value of the slope-change term)
     p_seg = p_seg,
     aic_seg = if (!is.null(lm_seg)) AIC(lm_seg) else NA,
     
-    # 新增年龄统计量
+    # Added age statistics
     age_min = age_min,
     age_max = age_max,
     age_q10 = age_q10,
     age_q90 = age_q90,
-    # 拐点信息
+    # Breakpoint information
     psi_est = psi_est,
     psi_se = psi_se,
     
-    # 拟合优度检验
+    # Goodness-of-fit test
     adj_r2_linear = glance(lm_linear)$adj.r.squared,
     adj_r2_quad = if (!is.null(lm_quad)) glance(lm_quad)$adj.r.squared else NA,
     adj_r2_seg = if (!is.null(lm_seg)) summary(lm_seg)$adj.r.squared else NA,
     
-    # ------------------------- 新增字段：分段斜率 -------------------------
+    # ------------------------- New field: segment slopes -------------------------
     slope_before = slope_before,
     slope_after = slope_after,
     
-    expression_at_psi = expression_at_psi  # 新增：将拐点表达量加入结果
+    expression_at_psi = expression_at_psi  # New: add expression at the breakpoint to the results
   )
   
   return(results)
 }
 
-# 定义目标基因列表
+# Define the target gene list
 target_genes <- c(
   "ENSG00000258053.1","SYNE1.AS1.1","LSP1P5.1"
 )
 
-# 全基因组批量分析（改为仅分析目标基因）
+# Genome-wide batch analysis (changed to analyze target genes only)
 results <- cd4_avg_long %>%
-  filter(Gene %in% target_genes) %>%    # 筛选目标基因
+  filter(Gene %in% target_genes) %>%    # Filter target genes
   group_by(Gene) %>%
   group_modify(~ fit_models(.x)) %>%
   ungroup()
 
 
-results$FDR_seg <- p.adjust(results$p_seg, method = "BH")  # 多重检验校正
+results$FDR_seg <- p.adjust(results$p_seg, method = "BH")  # Multiple-testing correction
 
-# 查看结果
+# View results
 print(results, n = 5, width = Inf)
 
 write.csv(results, file = "/root/union2/output_database/nihenew/dcnihe.csv", row.names = FALSE)

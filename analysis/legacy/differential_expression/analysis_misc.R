@@ -1,59 +1,59 @@
-@@@@#上次没注释完，下次继续注释。下次打开电脑时，进入Linux的R，输入指令，加载上次的结果，恢复之前的工作空间。一次不要复制太多
-#先激活R8，进入R
+@@@@#Last time the annotation was not finished; continue annotating next time. When you open the computer next time, enter R in Linux, type the command to load the previous results, and restore the previous workspace. Do not copy too much at once
+#Activate R8 first, then enter R
 conda activate R8
 R
 
-#在Rresult里新建数据集2
-#加载所需的包，以下7行代码一起复制
+#Create dataset 2 in Rresult
+#Load the required packages; copy the following 7 lines of code together
 library(Seurat)
 library(ggplot2)
 library(Matrix)
 library(dplyr)
 
-#自动注释细胞类型工具
+#Tool for automatic cell type annotation
 library(SingleR)
 library(celldex)
 
-#注释基因类型，标注非编码RNA
+#Annotate gene types, labeling non-coding RNAs
 library(biomaRt)
 
-#加载上次的对象，改数据集名称
+#Load the object from last time; change the dataset name
 load("/root/Rresult/2/R_workspace1.RData")
 
 
 
 
-@@@新的一轮数据集注释
-#先激活R8，进入R
+@@@New round of dataset annotation
+#Activate R8 first, then enter R
 conda activate R8
 R
 
-#在Rresult里新建数据集2
-#加载所需的包，以下7行代码一起复制
+#Create dataset 2 in Rresult
+#Load the required packages; copy the following 7 lines of code together
 library(Seurat)
 library(ggplot2)
 library(Matrix)
 library(dplyr)
 
 
-#自动注释细胞类型工具
+#Tool for automatic cell type annotation
 library(SingleR)
 library(celldex)
 
-#注释基因类型，标注非编码RNA
+#Annotate gene types, labeling non-coding RNAs
 library(biomaRt)
 
 
 ###########################################################################################################################
 ###########################################################################################################################
 ###########################################################################################################################
-#一、导入数据 质量控制
+#Part 1: Import data and quality control
 
 
 
 ###########################################################################################################################
-# 1. 读取数据
-#   设置文件夹
+# 1. Read data
+#   Set the folder
 data_dir <- c("/root/database2/result1/2/09/SRR13911909/outs/filtered_feature_bc_matrix",
               "/root/database2/result1/2/10/SRR13911910/outs/filtered_feature_bc_matrix"
               )
@@ -61,62 +61,62 @@ data_dir <- c("/root/database2/result1/2/09/SRR13911909/outs/filtered_feature_bc
 
 
 ###########################################################################################################################
-#   读取数据
-# 2. 定义样本名称，用于标记每个样本，为了方便后续分析，在此将一个人的多个样本命名
-# 数据集编号,head(sample_names),可以查看有没有改成功
-#删除特定聚类的细胞——invert = TRUE 参数表示保留除了指定聚类之外的所有其他细胞
+#   Read the data
+# 2. Define sample names to label each sample; to simplify downstream analysis, name multiple samples from one person here
+# Dataset number; head(sample_names) can be used to check whether the change succeeded
+#Remove cells of specific clusters - the invert = TRUE parameter means keeping all cells except the specified clusters
 sample_names <- c("SRR13911909","SRR13911910")
 exp_names <- c("2","2")
 
 
 
 
-################################################################################################################3-4都直接复制，要在开始菜单打开xming，等待图片传输，右下角出现图标就算打开了
-# 3. 导入数据并创建Seurat对象，同时保留样本标识符
-# 创建一个空的列表用于存储各样本的Seurat对象
+################################################################################################################3-4 are all copied directly; open Xming from the Start menu, wait for the image transfer, and it is open once the icon appears in the bottom-right corner
+# 3. Import the data and create the Seurat objects while keeping the sample identifier
+# Create an empty list to store the Seurat object of each sample
 scRNAlist <- list()
 
-#循环创建对象
+#Create the objects in a loop
 for (i in 1:length(data_dir)) {
-  counts <- Read10X(data.dir = data_dir[i])    #把所有内容用10X方式读取
-  #创建空列表，在列表中逐个创建对象，同时做一定的筛选
+  counts <- Read10X(data.dir = data_dir[i])    #read everything in 10X format
+  #Create an empty list, create the objects in it one by one, and apply some filtering at the same time
   scRNAlist[[i]] <- CreateSeuratObject(counts = counts, min.cells = 3, min.features = 200)
-  # 添加样本标识符到metadata
+  # Add the sample identifier to metadata
   scRNAlist[[i]]$orig.ident <- sample_names[i]
-  scRNAlist[[i]]$exp_names <- exp_names[i]  # 添加样本信息，用于后续批次效应校正
+  scRNAlist[[i]]$exp_names <- exp_names[i]  # add sample information for downstream batch effect correction
   
-  # 计算线粒体基因百分比
+  # Compute the percentage of mitochondrial genes
   scRNAlist[[i]][["percent.mt"]] <- PercentageFeatureSet(scRNAlist[[i]], pattern = "^MT-")
 }
 
 ################################################################################################################
-# 4. 逐个检查列表中每个对象的情况，添加质量控制步骤，特别关注非编码 RNA
+# 4. Check each object in the list one by one and add quality control steps, paying particular attention to non-coding RNAs
 
-# 生成质量控制的可视化图
+# Generate quality control plots
 VlnPlot(scRNAlist[[1]], features = c("nFeature_RNA", "nCount_RNA", "percent.mt"), ncol = 3)
-# 在文档中记录你选择的参数，最后出现warning是正常，error是出问题
+# Record the parameters you choose in the document; a warning at the end is normal, while an error means something went wrong
 
 
 
-# 5. 再次数据过滤，整个5一起跑
-# 根据以下标准过滤低质量的细胞：
-# - nFeature_RNA：基因数量，即检测到的特征数量。用于过滤低表达或低质量细胞。
-# - nCount_RNA：每个细胞中的总RNA分子数。用于过滤异常高或低RNA分子数的细胞。
-# - percent.mt：线粒体基因的表达比例。用于过滤线粒体基因表达过高的细胞。
+# 5. Filter the data again; run all of step 5 together
+# Filter low-quality cells according to the following criteria:
+# - nFeature_RNA: number of genes, i.e. the number of detected features. Used to filter low-expression or low-quality cells.
+# - nCount_RNA: total number of RNA molecules in each cell. Used to filter cells with abnormally high or low RNA molecule counts.
+# - percent.mt: proportion of mitochondrial gene expression. Used to filter cells with excessively high mitochondrial gene expression.
 
-# 通常，nFeature_RNA设置下限为200（排除低质量细胞）和上限为2500-3000（排除可能的双细胞），
-# percent.mt一般设置上限为5%或10%（排除线粒体基因表达过高的细胞）。
+# Typically, nFeature_RNA is given a lower limit of 200 (to exclude low-quality cells) and an upper limit of 2500-3000 (to exclude possible doublets),
+# percent.mt is generally given an upper limit of 5% or 10% (to exclude cells with excessively high mitochondrial gene expression).
 
-# 创建列表存储过滤后数据
+# Create a list to store the filtered data
 scRNAlist_filtered <- list()
 
-# 循环过滤数据——在文档中记录你选择的参数，注意！指标要记在细胞注释文档里；下限不用改。。
+# Filter the data in a loop - record the parameters you choose in the document; note: the metrics must be recorded in the cell annotation document; the lower limit does not need to be changed.
 for (i in 1:length(scRNAlist)) {
   scRNAlist_filtered[[i]] <- subset(scRNAlist[[i]], subset = nFeature_RNA > 200 & nFeature_RNA < 3000 
                                     & percent.mt < 14 & nCount_RNA > 500 & nCount_RNA < 10000)
 }
-# 重新检查过滤后的数据
-# 使用VlnPlot再次检查过滤后的数据，确保过滤效果良好。
+# Re-check the filtered data
+# Use VlnPlot to check the filtered data again and make sure the filtering worked well.
 VlnPlot(scRNAlist_filtered[[1]], features = c("nFeature_RNA", "nCount_RNA", "percent.mt"), ncol = 3)
 
 
@@ -124,18 +124,18 @@ VlnPlot(scRNAlist_filtered[[1]], features = c("nFeature_RNA", "nCount_RNA", "per
 #################################################################################################################
 #################################################################################################################
 #################################################################################################################
-# 二、数据处理与整合，不用改一起复制
+# Part 2: Data processing and integration; no changes needed, copy together
 
 
-# 1. 逐个标准化、选择高变异基因并进行数据缩放
+# 1. Normalize one by one, select highly variable genes, and scale the data
 for (i in 1:length(scRNAlist_filtered)) {
-  # 数据归一化
+  # Data normalization
   scRNAlist_filtered[[i]] <- NormalizeData(scRNAlist_filtered[[i]], normalization.method = "LogNormalize", scale.factor = 10000)
   
-  # 选择高变异基因
+  # Select highly variable genes
   scRNAlist_filtered[[i]] <- FindVariableFeatures(scRNAlist_filtered[[i]], selection.method = "vst", nfeatures = 3000)
   
-  # 打印当前对象的处理进度
+  # Print the processing progress of the current object
   print(paste("Processed sample:", sample_names[i]))
 }
 
@@ -143,69 +143,69 @@ for (i in 1:length(scRNAlist_filtered)) {
 #################################################################################################################
 #################################################################################################################
 #################################################################################################################
-# 三、CCA整合同一批次的实验，不用改一起复制（单个数据只复制第五行，多个数据复制前四行）
+# Part 3: CCA integration of experiments from the same batch; no changes needed, copy together (for a single dataset copy only line 5; for multiple datasets copy the first four lines)
 
   
-  # 1. 选择用于整合的特征
+  # 1. Select the features used for integration
 features <- SelectIntegrationFeatures(object.list = scRNAlist_filtered, nfeatures = 2000)
   
-  # 2. 查找整合锚点
+  # 2. Find integration anchors
 anchors <- FindIntegrationAnchors(object.list = scRNAlist_filtered, anchor.features = features, reduction = "cca")
   
-  # 3. 执行数据整合
+  # 3. Perform data integration
 combined_data <- IntegrateData(anchorset = anchors)
 
-# 4.换个名字，同时不修改原始数据
+# 4. Rename the object so that the original data are not modified
 seurat_obj <- combined_data
 
 
-#5.如果是单个数据
+#5. If there is a single dataset
 seurat_obj <- scRNAlist_filtered[[1]]
 
 
 #################################################################################################################
 #################################################################################################################
 #################################################################################################################
-# 四、细胞聚类与注释，0-2全部直接复制
+# Part 4: Cell clustering and annotation; copy 0-2 directly in full
 
-#数据标准化
+#Data normalization
 
-# 0 数据标准化
+# 0 Data normalization
 seurat_obj <- ScaleData(seurat_obj, features = rownames(seurat_obj))
 
-# 1 主成分分析（PCA）
-# RunPCA函数执行主成分分析（PCA），这是常见的降维方法，用于捕捉数据中的主要变异方向。
-# 这里基于之前选择的高变异基因进行PCA分析。
+# 1 Principal component analysis (PCA)
+# RunPCA function performs principal component analysis (PCA), a common dimensionality reduction method used to capture the main directions of variation in the data.
+# Here PCA is performed based on the highly variable genes selected earlier.
 seurat_obj <- RunPCA(seurat_obj, features = VariableFeatures(object = seurat_obj))
 
-# 2 选择有意义的主成分数
-# ElbowPlot函数生成“肘部图”，帮助确定用于下游分析的最佳主成分数量。
-# 在图中，拐点处的主成分通常表示对数据变异的解释最有力。
+# 2 Choose a meaningful number of principal components
+# ElbowPlot function generates an "elbow plot" to help determine the optimal number of principal components for downstream analysis.
+# In the plot, the principal components at the elbow usually explain the data variation most strongly.
 ElbowPlot(seurat_obj)   
 
-# 3 最近邻居查找——是为了聚类分析，3-6全部复制
-# FindNeighbors函数基于PCA降维结果，计算细胞之间的距离，从而确定每个细胞的邻居。
-# dims参数表示使用前n个主成分进行邻居查找。
-seurat_obj <- FindNeighbors(seurat_obj, dims = 1:5)   # 记录选择了几个主成分，10是向下的拐点，需要改
+# 3 Nearest-neighbor search - needed for clustering analysis; copy 3-6 in full
+# FindNeighbors function computes the distances between cells based on the PCA results to determine the neighbors of each cell.
+# dims parameter specifies that the first n principal components are used for the neighbor search.
+seurat_obj <- FindNeighbors(seurat_obj, dims = 1:5)   # record how many principal components were chosen; 10 is the downward elbow and needs to be changed
 
 
-# 4 聚类分析————尝试提高分辨度？？？
-# FindClusters函数执行基于邻居信息的聚类分析，将细胞分成不同的聚类群体。
-# resolution参数控制聚类的颗粒度，值越大，聚类越细致。
+# 4 Cluster analysis - try to increase the resolution???
+# FindClusters function performs clustering analysis based on the neighbor information, dividing the cells into different clusters.
+# resolution parameter controls the granularity of the clustering; the larger the value, the finer the clusters.
 seurat_obj <- FindClusters(seurat_obj, resolution = 1.0)
 
-# 5 UMAP降维和可视化
-# RunUMAP函数基于聚类结果进行UMAP降维，将高维数据映射到低维空间，以便进行可视化。
-# UMAP是一种常用的降维方法，能够很好地保留局部结构，便于细胞群体的可视化。
+# 5 UMAP dimensionality reduction and visualization
+# RunUMAP function performs UMAP dimensionality reduction based on the clustering results, mapping high-dimensional data into a low-dimensional space for visualization.
+# UMAP is a commonly used dimensionality reduction method that preserves local structure well, which facilitates visualization of cell populations.
 seurat_obj <- RunUMAP(seurat_obj, dims = 1:5, n.neighbors = 30, min.dist = 0.2)
 
-# 6 绘制UMAP图——————绘制细胞聚类图
-# DimPlot函数生成UMAP降维图，其中每个点表示一个细胞，颜色表示不同的聚类群体。
-# 生成 UMAP 图 
+# 6 Draw the UMAP plot - draw the cell clustering plot
+# DimPlot function generates the UMAP dimensionality reduction plot, in which each point represents a cell and the colors represent different clusters.
+# Generate the UMAP plot 
 umap_plot <- DimPlot(seurat_obj, reduction = "umap", label = TRUE, pt.size = 0.5) 
-# 保存图片为 PNG 文件 
+# Save the image as a PNG file 
 ggsave("/root/Rresult/2/umap_plot.png", plot = umap_plot, width = 8, height = 6, dpi = 300) 
-#2要改成数据集编号
+#2 must be changed to the dataset number
 
 
 
@@ -214,164 +214,164 @@ ggsave("/root/Rresult/2/umap_plot.png", plot = umap_plot, width = 8, height = 6,
 #################################################################################################################
 #################################################################################################################
 #################################################################################################################
-# 五、自动注释细胞类型，初步处理，作为手动注释的参考，7改一下，1-7全复制，
+# Part 5: Automatic cell type annotation, preliminary processing, as a reference for manual annotation; change 7, copy 1-7 in full,
 
-# 1. 加载5个适合PBMC精细分析的参考数据集——只需要更改seurat，不需要重复加载
+# 1. Load 5 reference datasets suitable for fine-grained PBMC analysis - only seurat needs to be changed, no need to load them repeatedly
 ref_monaco <- celldex::MonacoImmuneData()
 ref_blueprint <- celldex::BlueprintEncodeData()
 ref_human_primary <- celldex::HumanPrimaryCellAtlasData()
 ref_dice <- celldex::DatabaseImmuneCellExpressionData()
 ref_novershtern <- celldex::NovershternHematopoieticData()
 
-# 2. 将5个数据集集合并便于分析
+# 2. Merge the 5 datasets for easier analysis
 ref_list <- list(Monaco = ref_monaco, Blueprint = ref_blueprint, HPCA = ref_human_primary,
                  DICE = ref_dice, Novershtern = ref_novershtern)
 
-# 3. 假设你已经有一个Seurat对象seurat_obj，提取表达矩阵
+# 3. Assume you already have a Seurat object seurat_obj; extract the expression matrix
 seurat_matrix <- GetAssayData(seurat_obj, layer = "data")
 
-# 4. 使用SingleR进行细胞类型注释
+# 4. Annotate cell types with SingleR
 singleR_results <- SingleR(test = seurat_matrix, ref = ref_list, 
                            labels = lapply(ref_list, function(ref) ref$label.main))
 
-# 5. 将注释结果添加到Seurat对象的元数据中
+# 5. Add the annotation results to the metadata of the Seurat object
 seurat_obj$SingleR_labels <- singleR_results$labels
 
-# 6. 使用UMAP图展示细胞类型注释结果
-#    label.size 可以调整标签文字大小，repel = TRUE 会尝试避免标签重叠
+# 6. Display the cell type annotation results on the UMAP plot
+#    label.size can be used to adjust the label text size; repel = TRUE tries to avoid overlapping labels
 umap_plot2 <- DimPlot(seurat_obj, group.by = "SingleR_labels", label = TRUE, pt.size = 0.5, 
                       label.size = 3, repel = TRUE )
 
 
-# 7. 保存图片为 PNG 文件 
+# 7. Save the image as a PNG file 
 ggsave("/root/Rresult/2/umap_plot2.png", plot = umap_plot2, width = 20, height = 15, dpi = 800) 
 
-#传输细胞聚类的图片到本地
-#传回分析结果，在wsl上输入.在d盘新建文档命名为数据集2，改2个2
+#Transfer the cell clustering image to the local machine
+#Transfer the analysis results back; enter this on WSL. Create a new document on the D drive named dataset 2; change both 2s
 rsync -avz -e 'ssh -p 2070' root@<SERVER_IP>:/root/Rresult/2/umap_plot.png /mnt/d/Rresult/2/
 
 
 #################################################################################################################
 #################################################################################################################
 #################################################################################################################
-# 六、 对每一个对象进行基因注释
+# Part 6: Gene annotation for each object
 
-# 连接到Ensembl的人类基因注释数据库，单独走这步
+# Connect to the Ensembl human gene annotation database; run this step separately
 ensembl <- useEnsembl(biomart = "genes", dataset = "hsapiens_gene_ensembl")
 
 
-# 根据基因名进行注释，以下直接复制到两行##处
-# 提取所有基因名——添加：同时给 gene_list 添加一个顺序编号，之后可以按顺序编号合并注释数据
+# Annotate by gene name; copy the following directly into the two ## lines
+# Extract all gene names - addition: also add a sequence number to gene_list so that the annotation data can later be merged by sequence number
 
-# 以下基因注释的代码太长了，R会话无法粘贴，选择用  source("/root/anno.R")      
-#以下两个单行井号间不用复制
-# 已经将代码复制到文件中，直接执行注释中的命令
+# The gene annotation code below is too long to paste into an R session, so use   source("/root/anno.R")      
+#No need to copy between the two single-line # separators below
+# The code has already been copied into the file; just run the command in the comment
 ################################################################################################################
-# 提取RNA中所有基因的名称
-gene_list <- rownames(seurat_obj[["RNA"]])   # 提取RNA中的所有基因名称
+# Extract the names of all genes in the RNA assay
+gene_list <- rownames(seurat_obj[["RNA"]])   # extract all gene names in the RNA assay
   
-  # 添加顺序编号
+  # Add a sequence number
 gene_df <- data.frame(gene_name = gene_list, order = 1:length(gene_list))
   
   
-  # 区分gene_list为基因ID和基因名称两份
-  # 使用正则表达式区分基因名（gene_name）和Ensembl基因ID（ENSG）
-# 提取seurat的基因名称
+  # Split gene_list into gene IDs and gene names
+  # Use a regular expression to distinguish gene names (gene_name) from Ensembl gene IDs (ENSG)
+# Extract the gene names of the seurat object
 gene_list <- rownames(seurat_obj) 
 
-# 添加顺序编号
+# Add a sequence number
 gene_df <- data.frame(gene_name = gene_list, order = 1:length(gene_list))
 
-# 区分gene_list为基因ID和基因名称两份
-# 使用正则表达式区分基因名（gene_name）和Ensembl基因ID（ENSG）
-gene_ids <- gene_df[grep("^ENSG", gene_df$gene_name), ]  # 基因ID
-gene_names <- gene_df[grep("^ENSG", gene_df$gene_name, invert = TRUE), ]  # 基因名称
+# Split gene_list into gene IDs and gene names
+# Use a regular expression to distinguish gene names (gene_name) from Ensembl gene IDs (ENSG)
+gene_ids <- gene_df[grep("^ENSG", gene_df$gene_name), ]  # gene IDs
+gene_names <- gene_df[grep("^ENSG", gene_df$gene_name, invert = TRUE), ]  # gene names
 
-# 设置查询批次
-batch_size <- 500  # 每批查询500个基因，避免查询限制
+# Set the query batches
+batch_size <- 500  # query 500 genes per batch to avoid query limits
 
-### 查询Ensembl基因ID
+### Query Ensembl gene IDs
 if (nrow(gene_ids) > 0) {
-  ensg_results <- data.frame()  # 创建空数据框-用于存储ENSG基因ID的注释结果
+  ensg_results <- data.frame()  # create an empty data frame - used to store the annotation results of ENSG gene IDs
   
-  # 批量循环处理所有基因ID
+  # Process all gene IDs in batches in a loop
   for (i in seq(1, nrow(gene_ids), by = batch_size)) {
-    # 获取当前批次的基因ID
+    # Get the gene IDs of the current batch
     batch_ids <- gene_ids$gene_name[i:min(i + batch_size - 1, nrow(gene_ids))]
     
-    # 使用基因ID进行注释查询
+    # Run the annotation query using gene IDs
     annotated_batch <- getBM(
       attributes = c("ensembl_gene_id", "external_gene_name", "description", "chromosome_name", 
-                     "start_position", "end_position", "gene_biotype"),  # 加入gene_biotype
-      filters = "ensembl_gene_id",    #筛选项选择ID
+                     "start_position", "end_position", "gene_biotype"),  # add gene_biotype
+      filters = "ensembl_gene_id",    #choose ID as the filter
       values = batch_ids,
       mart = ensembl
     )
     
-    # 将查询结果存储到结果数据框中——rbind 合并函数
+    # Store the query results in the results data frame - rbind merge function
     ensg_results <- rbind(ensg_results, annotated_batch)
   }
   
-  # 将注释结果合并回 gene_ids，保持 order 列
+  # Merge the annotation results back into gene_ids, keeping the order column
   gene_ids <- merge(gene_ids, ensg_results, by.x = "gene_name", by.y = "ensembl_gene_id", all.x = TRUE)
   
-  # 根据 order 列进行排序，确保顺序保持不变
+  # Sort by the order column to make sure the order is unchanged
   gene_ids <- gene_ids[order(gene_ids$order), ]
 }
 
-### 查询基因名称
+### Query gene names
 if (nrow(gene_names) > 0) {
-  gene_name_results <- data.frame()  # 用于存储基因名称的注释结果
+  gene_name_results <- data.frame()  # used to store the annotation results of gene names
   
-  # 批量循环处理所有基因名称
+  # Process all gene names in batches in a loop
   for (i in seq(1, nrow(gene_names), by = batch_size)) {
-    # 获取当前批次的基因名称
+    # Get the gene names of the current batch
     batch_names <- gene_names$gene_name[i:min(i + batch_size - 1, nrow(gene_names))]
     
-    # 使用基因名称进行注释查询
+    # Run the annotation query using gene names
     annotated_batch <- getBM(
       attributes = c("ensembl_gene_id", "external_gene_name", "description", "chromosome_name", 
-                     "start_position", "end_position", "gene_biotype"),  # 加入gene_biotype
+                     "start_position", "end_position", "gene_biotype"),  # add gene_biotype
       filters = "external_gene_name",
       values = batch_names,
       mart = ensembl
     )
     
-    # 将查询结果存储到结果数据框中
+    # Store the query results in the results data frame
     gene_name_results <- rbind(gene_name_results, annotated_batch)
   }
   
-  # 将注释结果合并回 gene_names，保持 order 列
+  # Merge the annotation results back into gene_names, keeping the order column
   gene_names <- merge(gene_names, gene_name_results, by.x = "gene_name", by.y = "external_gene_name", all.x = TRUE)
   
-  # 根据 order 列进行排序，确保顺序保持不变
+  # Sort by the order column to make sure the order is unchanged
   gene_names <- gene_names[order(gene_names$order), ]
 }
 
-# 确保 gene_names 和 gene_ids 有相同的列
+# Make sure gene_names and gene_ids have the same columns
 missing_cols_in_gene_names <- setdiff(names(gene_ids), names(gene_names))
 missing_cols_in_gene_ids <- setdiff(names(gene_names), names(gene_ids))
 
-# 为 gene_names 添加缺失的列，并填充 NA
+# Add the missing columns to gene_names and fill them with NA
 if (length(missing_cols_in_gene_names) > 0) {
   gene_names[missing_cols_in_gene_names] <- NA
 }
 
-# 为 gene_ids 添加缺失的列，并填充 NA
+# Add the missing columns to gene_ids and fill them with NA
 if (length(missing_cols_in_gene_ids) > 0) {
   gene_ids[missing_cols_in_gene_ids] <- NA
 }
 
-# 合并 gene_names 和 gene_ids 的注释结果
+# Merge the annotation results of gene_names and gene_ids
 all_genes_annotated <- rbind(gene_names, gene_ids)
 
-# 按 order 列排序，确保原始顺序
+# Sort by the order column to preserve the original order
 all_genes_annotated <- all_genes_annotated[order(all_genes_annotated$order), ]
 
-# 将基因注释数据保存到 Seurat 对象的 misc slot 中
+# Save the gene annotation data into the misc slot of the Seurat object
 seurat_obj[["RNA"]]@misc$gene_annotation <- all_genes_annotated
 
-#截止到这里，是封装的命令
+#Up to here is the packaged command
 ##############################################################################################
 
   
@@ -379,26 +379,26 @@ seurat_obj[["RNA"]]@misc$gene_annotation <- all_genes_annotated
 
 ##############################################################################################
 ##############################################################################################
-# 查看基因注释数据的前几行————————由于是同一个实验的数据，所以基因行名一样，所以基因注释一样，不用担心
+# View the first few rows of the gene annotation data - since the data come from the same experiment, the gene row names are identical and so are the gene annotations; no need to worry
 head(seurat_obj[["RNA"]]@misc$gene_annotation)
 
 
 
-# 这里可以查看这个数据集有哪些非编码RNA
+# Here you can see which non-coding RNAs this dataset contains
 
-# 获取基因注释数据，前4行一起复制
+# Get the gene annotation data; copy the first 4 lines together
 gene_annotation <- seurat_obj[["RNA"]]@misc$gene_annotation
 
-# 筛选 gene_biotype 中包含 "RNA" 的基因
+# Select genes whose gene_biotype contains "RNA"
 rna_genes <- gene_annotation[grep("RNA", gene_annotation$gene_biotype, ignore.case = TRUE), ]
 
-# 统计 gene_biotype 中每种 "RNA" 类型的数量
+# Count each "RNA" type in gene_biotype
 rna_biotype_counts <- table(rna_genes$gene_biotype)
 
-# 查看 gene_biotype 和对应的数量
+# View gene_biotype and the corresponding counts
 rna_biotype_counts
 
-# 保存分析对象——此时保存的是整个项目的数据，2要改
+# Save the analysis object - what is saved now is the data of the whole project; the 2 needs to be changed
 save.image(file = "/root/Rresult/2/R_workspace1.RData")
 
 
@@ -409,11 +409,11 @@ save.image(file = "/root/Rresult/2/R_workspace1.RData")
 
 
 #############################################################################################################################
-# 保存表达矩阵
-# 提取 integrated 数据槽中的表达矩阵，2行一起复制
+# Save the expression matrix
+# Extract the expression matrix from the integrated slot; copy the 2 lines together
 expr_matrix <- as.matrix(seurat_obj@assays$integrated@data)
 
-# 将表达矩阵导出为 TSV 格式，要改数据集名称
+# Export the expression matrix in TSV format; the dataset name needs to be changed
 write.table(expr_matrix, file = "/root/Rresult/2/integrated_expression_matrix.tsv", sep = "\t", quote = FALSE, col.names = NA)
 
 
@@ -426,21 +426,21 @@ write.table(expr_matrix, file = "/root/Rresult/2/integrated_expression_matrix.ts
 #################################################################################################################
 #################################################################################################################
 #################################################################################################################
-# 七、 手动注释细胞——————标记基因分析+可视化标记基因——————下面开始单个对象了
+# Part 7: Manual cell annotation - marker gene analysis + marker gene visualization - from here on, work on a single object
 
 
 
-# 7.1 标记基因分析——————这个也需要载入数据，改个数据集名字然后复制一段
-# FindAllMarkers函数识别每个聚类的特征基因（即标记基因），这些基因在特定聚类中的表达量显著高于其他聚类。
-# only.pos参数表示只考虑上调基因，min.pct设置基因在细胞中的最小表达比例，logfc.threshold设置最小对数折叠变化。
+# 7.1 Marker gene analysis - this also requires loading the data; change the dataset name and then copy a section
+# FindAllMarkers function identifies the signature genes (i.e. marker genes) of each cluster; these genes are expressed significantly higher in the specific cluster than in other clusters.
+# only.pos parameter means only upregulated genes are considered, min.pct sets the minimum proportion of cells in which a gene is expressed, and logfc.threshold sets the minimum log fold change.
 cluster_markers <- FindAllMarkers(seurat_obj, only.pos = FALSE , min.pct = 0.2, logfc.threshold = 0.45)
 
-# 将cluster_markers结果写入CSV文件
+# Write the cluster_markers results to a CSV file
 write.csv(cluster_markers, file = "/root/union/photo/cluster_markers1.csv", row.names = FALSE)
 
 
 
-#传回分析结果，用wsl，要改数据集名称
+#Transfer the analysis results back using WSL; the dataset name needs to be changed
 rsync -avz -e 'ssh -p 2070' root@<SERVER_IP>:/root/Rresult/2/umap_plot2.png /mnt/d/Rresult/2/
 
 
@@ -449,46 +449,46 @@ rsync -avz -e 'ssh -p 2070' root@<SERVER_IP>:/root/Rresult/2/umap_plot2.png /mnt
 ##################################################################################################################################
 ##################################################################################################################################
 ##################################################################################################################################
-# 手动注释细胞的辅助工具
+# Helper tools for manual cell annotation
 
 
-# 3.8 可视化标记基因——————————这个用来辅助确定细胞类型
-# 使用FeaturePlot函数可视化特定基因在UMAP上的表达情况。
+# 3.8 Visualize marker genes - this is used to help determine cell types
+# Use the FeaturePlot function to visualize the expression of specific genes on the UMAP.
 
-# 这有助于确定特定基因在不同细胞群体中的表达模式，从而推断细胞类型。
+# This helps determine the expression patterns of specific genes in different cell populations, from which cell types can be inferred.
 FeaturePlot(seurat_obj, features = c("CD4")  )
-# 替换为实际基因名	CD3-, NCAM1, NKG7, GZMB,
+# Replace with actual gene names	CD3-, NCAM1, NKG7, GZMB,
 
 
-# DC 细胞
+# DC cells
 FeaturePlot(seurat_obj, features = c("CD11c","CD123","HLA-DR","CD80","CD86")  )
 
 
 
 
-# 用画图来快速筛选细胞类型，要打开xming，在R里面输入，而不是Linux。。如果XMING不能用，打开http://<SERVER_IP>:3070/   用root登录，加载很慢
-@@@#在Rresult里新建数据集2
-#加载所需的包，以下7行代码一起复制
+# Use plotting to quickly screen cell types; open Xming first and enter this in R, not in Linux. If XMING does not work, open http://<SERVER_IP>:3070/   and log in as root; loading is slow
+@@@#Create dataset 2 in Rresult
+#Load the required packages; copy the following 7 lines of code together
 library(Seurat)
 library(ggplot2)
 library(Matrix)
 library(dplyr)
 
-#自动注释细胞类型工具
+#Tool for automatic cell type annotation
 library(SingleR)
 library(celldex)
 
-#注释基因类型，标注非编码RNA
+#Annotate gene types, labeling non-coding RNAs
 library(biomaRt)
 
-#改数据集名称
+#Change the dataset name
 load("/root/Rresult/2/R_workspace1.RData")
 
 
-# （1） helper T cells类别
+# (1) helper T cells category
 FeaturePlot(seurat_obj, features = c("CD3","CD4","IFN-gamma","IL-4","CCR4","CCR6","CD146","CD45","CD62L","CXCR3","IL-17","IL17Ra","Leu-3a"))
 
-# （2） 记忆系列
+# (2) Memory series
 # 2.1 Central memory T cell
 FeaturePlot(seurat_obj, features = c("CD4","CD8","CD27","CD45RA","CD62L")  )
 
@@ -501,14 +501,14 @@ FeaturePlot(seurat_obj, features = c("CD27","CCR7","IL7R")  )
 # 2.4 Effector CD8+ memory T (Tem) cell
 FeaturePlot(seurat_obj, features = c("CX3CR1","FCGR3A","GZMK","PDCD1","DUSP4")  )
 
-# （3）效应T细胞
-# 效应T细胞和记忆T细胞在功能上具有延续性，效应T细胞可以在免疫反应结束后转变为记忆T细胞。
+# (3) Effector T cells
+# Effector T cells and memory T cells are functionally continuous; effector T cells can turn into memory T cells after the immune response ends.
 FeaturePlot(seurat_obj, features = c("CD4","CD8","CD27","CD45RA","CD62L")  )
 
 
 
 
-# （4）一般T细胞
+# (4) General T cells
 # 4.1 CD4-CD28- T cell  CD4-CD28+ T cell
 FeaturePlot(seurat_obj, features = c("BCL2","CD18","CD25","CD30","CD45RA","CD57","CD95","Perforin")  )
 
@@ -518,13 +518,13 @@ FeaturePlot(seurat_obj, features = c("CD4","CTLA4","FOXP3","GLUT1","IL2RA","LTB"
 # 4.3 CD8+ T cells
 FeaturePlot(seurat_obj, features = c("CD4","CD8","CD8A","CD8B","CD3D","GZMK","NKG7")  )
 
-# （5）Naive CD4+ T cell
+# (5) Naive CD4+ T cell
 FeaturePlot(seurat_obj, features = c("ABLIM1","CCR7","ACTN1","C1orf162","C6orf48","CD55","EEF1B2","EIF3L","SELL","TCF7")  )
 
-# （6）Naive CD8+ T cell
+# (6) Naive CD8+ T cell
 
 
-# （7）调节性T细胞
+# (7) Regulatory T cells
 # 7.1 Induced regulatory T (Treg) cell
 FeaturePlot(seurat_obj, features = c("CD4","CD25","CD127","FOXP3")  )
 
@@ -544,7 +544,7 @@ FeaturePlot(seurat_obj, features = c("CD4","CD25","CD127","CD45RA")  )
 FeaturePlot(seurat_obj, features = c("CD4","CD25","CD127","HELIOS")  )
 
 
-# （8）B cells
+# (8) B cells
 # 8.1 Abnormal plasma cell
 FeaturePlot(seurat_obj, features = c("CD138","CD38","CD56")  )
 
@@ -574,14 +574,14 @@ FeaturePlot(seurat_obj, features = c("CD1d","CD19")  )
 
 
 
-#先看看D-Rresult-数据集2里singleR的中的注释结果
+#First look at the singleR annotation results in D-Rresult-dataset 2
 
 #######################################################################################################
-#  查看聚类特征集的手段，这些在Linux里输入，而不是R。。root@Kaiwen-Fang:~/Rresult/2#
-# 这有助于确定特定基因在不同细胞群体中的表达模式，从而推断细胞类型。画图# 用画图来快速筛选细胞类型，要打开xming，在R里面输入，而不是Linux。。如果XMING不能用，打开http://<SERVER_IP>:3070/   用root登录，加载很慢
+#  Ways to view the cluster feature sets; enter these in Linux, not in R. root@<host>:~/Rresult/2#
+# This helps determine the expression patterns of specific genes in different cell populations, from which cell types can be inferred. Plotting# Use plotting to quickly screen cell types; open Xming first and enter this in R, not in Linux. If XMING does not work, open http://<SERVER_IP>:3070/   and log in as root; loading is slow
 FeaturePlot(seurat_obj, features = c("CD4")  )
 
-# 筛选聚落基因 grep ',\"1\",' cluster_markers.cs，改成聚落编号1、2、3，可以全部复制下来问GPT，分辨是什么细胞：用中文总结：根据以下基因信息，推断其可能是PBMC的哪种具体的细胞类型，注意区分高表达与低表达.这些在# # Linux里输入，而不是R
+# Filter the cluster genes with grep ',\"1\",' cluster_markers.cs, changing it to cluster numbers 1, 2, 3; you can copy everything and ask GPT to tell which cells they are: summarize in Chinese: based on the following gene information, infer which specific PBMC cell type it may be, taking care to distinguish high expression from low expression. Enter these in # # Linux, not in R
 ###   awk -F, '$1 < 0.05 && ($2 > 0.1 || $2 < -0.1 ) && $6 == "\"1\""' cluster_markers100core5new.csv
 
 #   awk -F, '$1 < 0.05 && ($2 > 0) && $6 == "\"4\""' cluster_markers4new.csv
@@ -606,15 +606,15 @@ FeaturePlot(seurat_obj, features = c("CD4")  )
 
 #   awk -F, '$6 == "\"8\""' cluster_markers45.csv
 
-# 增加筛选基因名称功能，改数据集名称和基因名称
+# Add a gene name filtering function; change the dataset name and gene name
 #   awk -F, '$1 < 0.05 && ($2 > 0.5 || $2 < -0.5) && $6 == "\"10\"" && $7 == "\"CD\""' cluster_markers.csv
 
-# 筛选含有名称的，含有G的（不优先用，cellmarker说低表达时可以用）
+# Filter those containing the name, containing G (not preferred; cellmarker says it can be used when expression is low)
 # awk -F, '$1 < 0.05 && ($2 > 0.1 || $2 < -0.1) && $6 == "\"23\"" && index($7, "CD16")' cluster_markers.csv
 
 
-#放到数据集2的目录用。优先用这个指令，“CD”是要筛选的包含CD的基因名称。优先对比原文，原文没有再看cellmarker。这是第一个方法，如果验证不了，再用画图第二个方法。但有时先画图速度更快（画图只适合CD4 CD8）
-#出现singleR预测是CD 系列，就直接查看有多少CD 基因，因为很有特征.数据集改成2
+#Put it in the dataset 2 directory and use it there. Prefer this command; "CD" is the gene name pattern to filter for containing CD. Compare against the original paper first, and check cellmarker only if the paper does not have it. This is the first method; if it cannot be verified, use plotting as the second method. But sometimes plotting first is faster (plotting only suits CD4 CD8)
+#If singleR predicts a CD series, directly check how many CD genes there are, since they are very characteristic. Change the dataset to 2
 awk -F, '$1 < 0.05 && ($2 > 0.1) && $6 == "\"24\"" && index($7, "IL3RA")' cluster_markers100core5new.csv
 awk -F, '$1 < 0.05 && ($2 > 0.1) && $6 == "\"24\"" && index($7, "FCER1A")' cluster_markers.csv
 awk -F, '$1 < 0.05 && ($2 > 0.1) && $6 == "\"21\"" && index($7, "GZMB")' cluster_markers.csv
@@ -622,25 +622,25 @@ awk -F, '$1 < 0.05 && ($2 > 0.1) && $6 == "\"21\"" && index($7, "GZMB")' cluster
 
 #CD14, CSTA, CXCL8, S100A8, S100A9, VCAN
 
-#实在没办法了，找找细胞高表达哪些，然后输入到cellmarker里面，看看是什么细胞
+#If there is really no other way, find which genes the cells highly express, then enter them into cellmarker to see what cells they are
 
 
 
 ###############################################################################################################
 ###############################################################################################################
 ###############################################################################################################
-# 导出注释完的对象
+# Export the annotated object
 
 
 
-#按照聚落命名
-# 查看当前聚类情况，在R里面输入
+#Name by cluster
+# View the current clustering; enter this in R
 table(Idents(seurat_obj))
 
-#删除特定聚类的细胞——invert = TRUE 参数表示保留除了指定聚类之外的所有其他细胞。。暂时不需要
+#Remove cells of specific clusters - the invert = TRUE parameter means keeping all cells except the specified clusters.. not needed for now
 seurat_obj <- subset(seurat_obj, idents = c(18,23,29), invert = TRUE)
 
-# 创建聚类到细胞类型的映射，从0到最后，每个聚类的细胞类型，命名按照记事本中的规范
+# Create the mapping from clusters to cell types, from 0 to the last one, giving the cell type of each cluster, named according to the conventions in the notepad
 cell_types <- c("NK cells","CD8+ T cells","CD4+ T cells","NK cells","Naive T cells","NK cells",
                 "CD8+ T cells","Classical Monocytes","Intermediate Monocytes","Classical Monocytes","Dendritic cells","B cells",
                 "B cells","CD4+ T cells","NK cells","Megakaryocyte","Monocytes","NK cells","CD8+ T cells","Erythroblast",
@@ -654,7 +654,7 @@ cell_types <- c("NK cells","CD8+ T cells","CD4+ T cells","NK cells","Naive T cel
     #            "Dendritic cells","Intermediate Monocytes","Megakaryocyte","Erythroblast"
      #           )
 
-#命名规范  "T helper cells",
+#Naming convention  "T helper cells",
 #"B cells", "Naive CD4+ T cells", "Naive CD8+ T cells","NK cells","Memory T cells","CD8+ T cells",
 #"T helper cell","Memory T cells","B cells","Naive CD4+ T cells","T helper2 (Th2) cell","CD8+ T cells",
 #"CD8+ T cells","CD8+ T cells","NK cells","CD4+ memory T cells","Monocytes","Naive CD8+ T cells",
@@ -663,13 +663,13 @@ cell_types <- c("NK cells","CD8+ T cells","CD4+ T cells","NK cells","Naive T cel
 #"Dendritic cells", "CD8+ T cells","NK cells","CD4+ T memory cells","Monocytes","CD4+ T cells",
 #"NK cells","B cells","NK cells","CD4+ T memory cells"
 
-#直接复制
+#Copy directly
 #names(cell_types) <- levels(seurat_obj)
 
-# 将聚类转换为细胞类型，两句不需要改直接复制
+# Convert clusters to cell types; the two statements need no changes, copy directly
 #seurat_obj <- RenameIdents(seurat_obj, cell_types)
 
-# 查看当前聚类情况——是不是改成细胞类型了。成功后显示的是细胞类型＋数量
+# View the current clustering - check whether it has been changed to cell types. On success, cell type + count is shown
 #  table(Idents(seurat_obj))
 
 
@@ -680,7 +680,7 @@ cell_types <- c("NK cells","CD8+ T cells","CD4+ T cells","NK cells","Naive T cel
 
 # 1_50
 
-# 定义键值对向量，格式为“聚落编号=细胞类型”
+# Define a key-value vector in the format "cluster number=cell type"
 cluster_to_celltype1 <- c(
   "0" = "T cell",
   "1" = "T cell",
@@ -711,7 +711,7 @@ cluster_to_celltype1 <- c(
   "34" = "Monocyte",
   "38" = "B cell"
 )
-# 一共8种  8个服务器
+# 8 types in total  8 servers
 cluster_to_celltype2 <- c(
   "0" = "CD4+ T cell",
   "1" = "CD4+ T cell",
@@ -770,7 +770,7 @@ cluster_to_celltype2 <- c(
 "34"
 "38"
 
-# 创建聚落编号和细胞类型的对应向量
+# Create the vector matching cluster numbers to cell types
 cluster_to_celltype3 <- c(
   "0" = "Central memory CD4+ T cell",
   "1" = "Central memory CD4+ T cell",
@@ -836,25 +836,25 @@ cluster_to_celltype4 <- c(
 
 
 
-# 查看当前聚类情况，在R里面输入
+# View the current clustering; enter this in R
 table(Idents(seurat_obj))
 
-#删除特定聚类的细胞——invert = TRUE 参数表示保留除了指定聚类之外的所有其他细胞。。暂时不需要
+#Remove cells of specific clusters - the invert = TRUE parameter means keeping all cells except the specified clusters.. not needed for now
 seurat_obj <- subset(seurat_obj, idents = c(9,22,23,24,26,27,28,30,31,35,36,37,39,40,41), invert = TRUE)
 
-# 备份一个
+# Make a backup
 seurat_obj@meta.data$seurat_clusters_backup <- seurat_obj@meta.data$seurat_clusters
-# 将 `seurat_clusters` 的因子转为字符（确保索引一致）
+# Convert the `seurat_clusters` factor to character (to ensure consistent indexing)
 seurat_obj@meta.data$seurat_clusters_backup <- as.character(seurat_obj@meta.data$seurat_clusters_backup)
 
 
-# 创建一个新的列 `celltype1`，用于存储细胞类型
+# Create a new column `celltype1` to store the cell type
 seurat_obj@meta.data$celltype1 <- NA
 seurat_obj@meta.data$celltype2 <- NA
 seurat_obj@meta.data$celltype3 <- NA
 seurat_obj@meta.data$celltype4 <- NA
 
-# 遍历 `seurat_clusters` 列，为每个细胞分配细胞类型
+# Iterate over the `seurat_clusters` column and assign a cell type to each cell
 seurat_obj@meta.data$celltype1 <- cluster_to_celltype1[as.character(seurat_obj@meta.data$seurat_clusters_backup)]
 seurat_obj@meta.data$celltype2 <- cluster_to_celltype2[as.character(seurat_obj@meta.data$seurat_clusters_backup)]
 seurat_obj@meta.data$celltype3 <- cluster_to_celltype3[as.character(seurat_obj@meta.data$seurat_clusters_backup)]
@@ -872,104 +872,104 @@ DimPlot(seurat_obj, reduction = "umap", group.by = "exp_names")
 
 #################################################################################################################
 #################################################################################################################
-#导出项目需要的信息，复制到一行#上面，不用改
-# 首先将UMAP坐标信息添加到meta.data中
+#Export the information needed by the project; copy it above the single-line #, no changes needed
+# First add the UMAP coordinate information to meta.data
 umap_coordinates <- as.data.frame(seurat_obj@reductions$umap@cell.embeddings)
-# 将UMAP坐标添加到meta.data
+# Add the UMAP coordinates to meta.data
 seurat_obj@meta.data$UMAP_1 <- umap_coordinates[, 1]
 seurat_obj@meta.data$UMAP_2 <- umap_coordinates[, 2]
 
-# 提取active.ident并将其添加到meta.data中
+# Extract active.ident and add it to meta.data
 seurat_obj@meta.data$Cell_Type <- as.character(seurat_obj@active.ident)
 
-# 计算 log10GenesPerUMI 并添加到 meta.data 中
+# Compute log10GenesPerUMI and add it to meta.data
 seurat_obj@meta.data$log10GenesPerUMI <- log10(seurat_obj@meta.data$nFeature_RNA / seurat_obj@meta.data$nCount_RNA)
 
-# 提取表达矩阵（integrated）的列名（细胞 ID）
+# Extract the column names (cell IDs) of the expression matrix (integrated)
 cell_ids <- colnames(seurat_obj@assays$integrated@data)
-# 如果一致，则将细胞 ID 添加到 meta.data 中
+# If they match, add the cell IDs to meta.data
 seurat_obj@meta.data$Cell_ID <- cell_ids
 
-# 提取修改后的 meta.data
+# Extract the modified meta.data
 meta_data_final <- seurat_obj@meta.data
-# 选择需要的列
-selected_columns <- meta_data_final[, c("orig.ident",            # 样本ID
-                                        "nCount_RNA",           # RNA计数
-                                        "nFeature_RNA",         # 基因特征数量
-                                        "percent.mt",           # 线粒体基因百分比
-                                        "integrated_snn_res.1", # 聚类结果
-                                        "SingleR_labels",       # 细胞类型标签
-                                        "UMAP_1",               # UMAP1 坐标
-                                        "UMAP_2",               # UMAP2 坐标
-                                        "Cell_Type",            # 细胞类型
-                                        "log10GenesPerUMI",     # log10GenesPerUMI 计算值
-                                        "Cell_ID")]             # 细胞 ID
+# Select the required columns
+selected_columns <- meta_data_final[, c("orig.ident",            # sample ID
+                                        "nCount_RNA",           # RNA counts
+                                        "nFeature_RNA",         # number of gene features
+                                        "percent.mt",           # percentage of mitochondrial genes
+                                        "integrated_snn_res.1", # clustering result
+                                        "SingleR_labels",       # cell type label
+                                        "UMAP_1",               # UMAP1 coordinate
+                                        "UMAP_2",               # UMAP2 coordinate
+                                        "Cell_Type",            # cell type
+                                        "log10GenesPerUMI",     # log10GenesPerUMI computed value
+                                        "Cell_ID")]             # cell ID
 
 
-# 检查选定的列是否成功提取
+# Check whether the selected columns were extracted successfully
 head(selected_columns)
 
-# 将选定的列保存为 TSV 文件，要改2个数据集名称
+# Save the selected columns as a TSV file; the 2 dataset names need to be changed
 write.table(selected_columns, file = "/root/Rresult/2/project2meta_data_with_umap_and_celltype.tsv", sep = "\t", quote = FALSE, row.names = FALSE, col.names = TRUE)
 
 
 
 seurat_obj2 <- seurat_obj
 
-# 查看当前聚类情况，在R里面输入
+# View the current clustering; enter this in R
 table(Idents(seurat_obj2))
 
-#删除特定聚类的细胞——invert = TRUE 参数表示保留除了指定聚类之外的所有其他细胞，改掉c（）里面的细胞名称
+#Remove cells of specific clusters - the invert = TRUE parameter means keeping all cells except the specified clusters; change the cell names inside c()
 seurat_obj2 <- subset(seurat_obj2, idents = c("Megakaryocyte", "Erythroblast"), invert = TRUE)
 
 
 ###############################################################################################################
 # 
-# 按照 orig.ident 分割 Seurat 对象
+# Split the Seurat object by orig.ident
 seurat_obj_list <- SplitObject(seurat_obj2, split.by = "orig.ident")
 
-# 检查第一个样本的数据 seurat_obj_list[1].。。2_SRR13911909要改为SRR编号，前者的数据集编号，试个几个，能成功就代表全成功
+# Check the data of the first sample, seurat_obj_list[1]. 2_SRR13911909 needs to be changed to the SRR accession, the former being the dataset number; try a few, and if they succeed then all will succeed
 seurat_obj_list[["SRR13911909"]]  
 
-# 检查第二个样本的数据
+# Check the data of the second sample
 seurat_obj_list[["SRR13911910"]]        
 
 
 ###############################################################################################################
-# 保存分离完的结果
-# 保存第一个样本，35_29改为SRR编号，数据集名称也要改
+# Save the split results
+# Save the first sample; change 35_29 to the SRR accession, and the dataset name must also be changed
 saveRDS(seurat_obj_list[["SRR13911909"]], file = "/root/Rresult/2/seurat_obj_SRR13911909.rds")
 
-# 保存第二个样本
+# Save the second sample
 saveRDS(seurat_obj_list[["SRR13911910"]], file = "/root/Rresult/2/seurat_obj_SRR13911910.rds")
 
-# 保存第三个样本，全要保存
+# Save the third sample; all of them must be saved
 saveRDS(seurat_obj_list[["34_29"]], file = "/root/Rresult/34/seurat_obj_34_29.rds")
-#  细胞类型标注被存储在 Seurat 对象的 Idents 槽位中
+#  Cell type annotations are stored in the Idents slot of the Seurat object
 
-#再保存一下原始的favourite object
+#Save the original favourite object again
 save.image(file = "/root/Rresult/2/R_workspace2.RData")
 
 
 
 ###############################################################################################################
-# 提取单样本修改后的 meta.data,需要重复
+# Extract the modified meta.data of the single sample; needs to be repeated
 meta_data_final <- seurat_obj_list[["SRR13911909"]]@meta.data
-# 选择需要的列
-selected_columns <- meta_data_final[, c("orig.ident",            # 样本ID
-                                        "nCount_RNA",           # RNA计数
-                                        "nFeature_RNA",         # 基因特征数量
-                                        "percent.mt",           # 线粒体基因百分比
-                                        "integrated_snn_res.1", # 聚类结果
-                                        "SingleR_labels",       # 细胞类型标签
-                                        "UMAP_1",               # UMAP1 坐标
-                                        "UMAP_2",               # UMAP2 坐标
-                                        "Cell_Type",            # 细胞类型
-                                        "log10GenesPerUMI",     # log10GenesPerUMI 计算值
-                                        "Cell_ID")]             # 细胞 ID
+# Select the required columns
+selected_columns <- meta_data_final[, c("orig.ident",            # sample ID
+                                        "nCount_RNA",           # RNA counts
+                                        "nFeature_RNA",         # number of gene features
+                                        "percent.mt",           # percentage of mitochondrial genes
+                                        "integrated_snn_res.1", # clustering result
+                                        "SingleR_labels",       # cell type label
+                                        "UMAP_1",               # UMAP1 coordinate
+                                        "UMAP_2",               # UMAP2 coordinate
+                                        "Cell_Type",            # cell type
+                                        "log10GenesPerUMI",     # log10GenesPerUMI computed value
+                                        "Cell_ID")]             # cell ID
 
 
-# 检查选定的列是否成功提取，成功标志如下，在两个####之间
+# Check whether the selected columns were extracted successfully; the success signs are as follows, between the two ####
 head(selected_columns)
 
 ######3> head(selected_columns)
@@ -997,13 +997,13 @@ AAACCTGAGGTGACCA-1_1            NK cells       -0.3111363 AAACCTGAGGTGACCA-1_1
 
 
 
-# 将选定的列保存为 TSV 文件要改名
+# Save the selected columns as a TSV file; the name needs to be changed
 write.table(selected_columns, file = "/root/Rresult/2/meta_data2.tsv", sep = "\t", quote = FALSE, row.names = FALSE, col.names = TRUE)
 
 
 
 
-# 保存分析对象——此时保存的是整个项目的数据，第一个2要改，是数据集编号
+# Save the analysis object - what is saved now is the data of the whole project; the first 2 must be changed, it is the dataset number
 save.image(file = "/root/Rresult/2/R_workspace3.RData")
 
 

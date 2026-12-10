@@ -1,13 +1,13 @@
-# 33号脚本确认：cDC2单元里，纯随机置换零分布的99%分位数已高达0.818(N_PERM=200/3000
-# 结果一致，非欠采样)，真实数据里"假目标"基因的最佳相关系数普遍0.78-0.91+，说明batch+age
-# 校正后的残差矩阵里，可能存在某个没被去除的全局性潜在因子，让几乎任意两个基因都显得
-# "相关"。本脚本直接对cDC2校正后的残差表达矩阵(全部filterByExpr保留基因，不分mRNA/
-# lncRNA)做PCA，看前几个主成分解释了多大比例的总方差——若PC1/PC2解释比例异常高
-# (如远超"基因数少、样本量少时随机期望的1/n_donors"基线)，直接证实存在主导性全局因子。
+# Script 33 confirmed: in the cDC2 unit, the 99th percentile of the purely random permutation null distribution is already as high as 0.818 (N_PERM=200/3000
+# give consistent results, not undersampling), and in the real data the best correlation coefficient of "fake target" genes is generally 0.78-0.91+, indicating that in the batch+age
+# corrected residual matrix there may be some global latent factor that was not removed, making almost any two genes appear
+# "correlated". This script runs PCA directly on the corrected residual expression matrix of cDC2 (all genes retained by filterByExpr, without separating mRNA/
+# lncRNA), and looks at what fraction of total variance the first few PCs explain - if PC1/PC2 explain an abnormally high fraction
+# (e.g. far above the baseline of "random expectation 1/n_donors with few genes and few samples"), a dominant global factor is directly confirmed.
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 suppressPackageStartupMessages({
   library(edgeR)
@@ -42,28 +42,28 @@ logcpm_resid <- removeBatchEffect(logcpm, batch = dm2$exp_names, batch2 = dm2$Se
 out_txt <- file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/lncRNA_mRNA_correlation_negctrl/global_confound_pca_check.txt")
 sink(out_txt, split = TRUE)
 
-cat(sprintf("cDC2: n_donors=%d, 校正后保留基因数=%d\n\n", nrow(dm2), nrow(logcpm_resid)))
+cat(sprintf("cDC2: n_donors=%d, genes retained after correction=%d\n\n", nrow(dm2), nrow(logcpm_resid)))
 
 pca <- prcomp(t(logcpm_resid), center = TRUE, scale. = FALSE)
 var_explained <- (pca$sdev^2) / sum(pca$sdev^2)
-cat("=== 前10个主成分解释的方差比例 ===\n")
-for (i in 1:10) cat(sprintf("PC%d: %.1f%%  (累计%.1f%%)\n", i, 100*var_explained[i], 100*sum(var_explained[1:i])))
+cat("=== Variance proportion explained by the first 10 PCs ===\n")
+for (i in 1:10) cat(sprintf("PC%d: %.1f%%  (cumulative %.1f%%)\n", i, 100*var_explained[i], 100*sum(var_explained[1:i])))
 
-cat(sprintf("\n参照基线：若%d个基因完全独立无结构，理论上每个PC平均解释方差≈%.2f%%(1/基因数)，\n",
+cat(sprintf("\nReference baseline: if %d genes were completely independent with no structure, each PC would theoretically explain on average variance≈%.2f%%(1/number of genes),\n",
             nrow(logcpm_resid), 100/nrow(logcpm_resid)))
-cat(sprintf("实际PC1解释方差是该基线的%.0f倍，PC1+PC2合计是该基线的%.0f倍\n",
+cat(sprintf("In practice PC1 explains %.0f times this baseline variance, and PC1+PC2 together %.0f times this baseline\n",
             var_explained[1]/(1/nrow(logcpm_resid)), sum(var_explained[1:2])/(1/nrow(logcpm_resid))))
 
-cat("\n=== PC1/PC2得分与已知捐献者协变量(age/Sex/exp_names)的关联(粗查是否已知因素驱动) ===\n")
+cat("\n=== PC1/PC2 scores vs known donor covariates (age/Sex/exp_names) (rough check whether known factors drive them) ===\n")
 pc_df <- data.frame(PC1 = pca$x[,1], PC2 = pca$x[,2], age = dm2$age, Sex = dm2$Sex, exp_names = dm2$exp_names, n_cells = dm2$n_cells)
 cat(sprintf("PC1 ~ age: R²=%.3f\n", summary(lm(PC1 ~ age, pc_df))$r.squared))
 cat(sprintf("PC1 ~ Sex: R²=%.3f\n", summary(lm(PC1 ~ Sex, pc_df))$r.squared))
 cat(sprintf("PC1 ~ exp_names: R²=%.3f\n", summary(lm(PC1 ~ exp_names, pc_df))$r.squared))
-cat(sprintf("PC1 ~ n_cells(该捐献者贡献的细胞数): R²=%.3f\n", summary(lm(PC1 ~ n_cells, pc_df))$r.squared))
+cat(sprintf("PC1 ~ n_cells(number of cells contributed by the donor): R²=%.3f\n", summary(lm(PC1 ~ n_cells, pc_df))$r.squared))
 cat(sprintf("PC2 ~ age: R²=%.3f\n", summary(lm(PC2 ~ age, pc_df))$r.squared))
 cat(sprintf("PC2 ~ Sex: R²=%.3f\n", summary(lm(PC2 ~ Sex, pc_df))$r.squared))
 cat(sprintf("PC2 ~ exp_names: R²=%.3f\n", summary(lm(PC2 ~ exp_names, pc_df))$r.squared))
 cat(sprintf("PC2 ~ n_cells: R²=%.3f\n", summary(lm(PC2 ~ n_cells, pc_df))$r.squared))
 
-cat("\n完成。\n")
+cat("\nDone.\n")
 sink()

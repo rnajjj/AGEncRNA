@@ -1,13 +1,13 @@
-# 阶段8第2步（聚合部分）：donor-level pseudobulk聚合。
-# 对每个分析单位(Sub_cell_type，4个未细分小类退回Cell_Type_L1) x personid，
-# 把raw counts按细胞求和，得到 基因 x 捐献者 的pseudobulk计数矩阵。
-# 另外单独做一份"全部细胞不分亚型"的pseudobulk(对应手稿原始全血bulk RNA-seq设计)。
-# 本步骤只做聚合，不做归一化/统计检验(TMM归一化和Age+Sex模型放在下一步，
-# 因为归一化因子应该和模型一起在最终分析集合上计算，不提前做)。
+# Stage 8 step 2 (aggregation part): donor-level pseudobulk aggregation.
+# For each analysis unit (Sub_cell_type; the 4 undivided small lineages fall back to Cell_Type_L1) x personid,
+# sum raw counts across cells to get a gene x donor pseudobulk count matrix.
+# Also build one separate "all cells, no subtype split" pseudobulk (corresponds to the original whole-blood bulk RNA-seq design in the manuscript).
+# This step only aggregates; no normalization/statistical testing (TMM normalization and the Age+Sex model go in the next step,
+# because normalization factors should be computed together with the model on the final analysis set, not in advance).
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 library(Seurat)
 library(Matrix)
@@ -23,11 +23,11 @@ md$analysis_unit <- ifelse(is.na(md$Sub_cell_type) | md$Sub_cell_type == "",
 stopifnot(identical(colnames(counts), rownames(md)))
 rm(obj); gc()
 
-cat("counts维度:", paste(dim(counts), collapse=" x "), "\n")
-cat("分析单位数(不含Whole_PBMC):", length(unique(md$analysis_unit)), "\n")
+cat("counts dimensions:", paste(dim(counts), collapse=" x "), "\n")
+cat("Number of analysis units (excluding Whole_PBMC):", length(unique(md$analysis_unit)), "\n")
 
-# 按personid把某个细胞子集的counts求和 + 对应协变量表，donor顺序由同一个sort()结果决定，
-# 避免base sort()和dplyr::arrange()对字符型personid排序规则不一致导致列名错位。
+# Sum counts of a cell subset by personid + the matching covariate table; donor order is determined by a single sort() result,
+# to avoid column-name misalignment caused by base sort() and dplyr::arrange() ordering character personids differently.
 agg_by_donor <- function(counts_sub, sub_md) {
   donors <- sort(unique(sub_md$personid))
   ind <- sparseMatrix(i = seq_len(nrow(sub_md)),
@@ -63,7 +63,7 @@ for (u in units) {
   cat(sprintf("[%s] %d donors, %d cells\n", u, ncol(res$pb), sum(res$dm$n_cells)))
 }
 
-# Whole_PBMC: 全部细胞不分亚型，一个donor一列
+# Whole_PBMC: all cells with no subtype split, one column per donor
 res_all <- agg_by_donor(counts, md)
 stopifnot(identical(colnames(res_all$pb), res_all$dm$personid))
 pseudobulk_list[["Whole_PBMC"]] <- res_all$pb
@@ -78,11 +78,11 @@ dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 saveRDS(list(pseudobulk = pseudobulk_list, donor_meta = donor_meta_list),
         file.path(out_dir, "pseudobulk_all.rds"))
 
-# 单独导出Whole_PBMC的counts+meta为CSV，方便直接用
+# Export Whole_PBMC counts + meta separately as CSV for direct use
 write.csv(pb_all, file.path(out_dir, "Whole_PBMC_pseudobulk_counts.csv"))
 write.csv(dm_all, file.path(out_dir, "Whole_PBMC_donor_meta.csv"), row.names = FALSE)
 
-# 汇总表：每个分析单位的捐献者数/细胞数/是否有捐献者<20细胞(不可靠标记)
+# Summary table: per analysis unit, number of donors/cells/whether any donor has <20 cells (unreliable flag)
 summary_tbl <- do.call(rbind, lapply(names(donor_meta_list), function(u) {
   dm <- donor_meta_list[[u]]
   data.frame(
@@ -97,8 +97,8 @@ summary_tbl <- do.call(rbind, lapply(names(donor_meta_list), function(u) {
 summary_tbl <- summary_tbl[order(-summary_tbl$total_cells), ]
 write.csv(summary_tbl, file.path(out_dir, "pseudobulk_summary.csv"), row.names = FALSE)
 
-cat("\n=== 汇总表 ===\n")
+cat("\n=== Summary table ===\n")
 print(summary_tbl, row.names = FALSE)
 
-cat("\n已保存到:", out_dir, "\n")
-cat("完成。\n")
+cat("\nSaved to:", out_dir, "\n")
+cat("Done.\n")

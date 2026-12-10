@@ -1,10 +1,10 @@
-# 方案A：variancePartition::dream() 混合效应模型，把exp_names当随机截距，
-# 只用批次内部的年龄变异估计年龄效应，同时保留全部合格捐献者(零方差批次贡献随机截距估计，
-# 对年龄斜率贡献信息量为0但不被强制剔除)。Age做中心化帮助模型收敛。
+# Option A: variancePartition::dream() mixed-effects model with exp_names as a random intercept,
+# estimate the age effect using only within-batch age variation while keeping all qualifying donors (zero-variance batches contribute to random-intercept estimation,
+# provide no information for the age slope but are not forcibly excluded). Age is centered to help model convergence.
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 suppressPackageStartupMessages({
   library(edgeR)
@@ -36,10 +36,10 @@ for (u in units) {
   n_batches <- length(unique(dm2$exp_names))
 
   if (nrow(dm2) < MIN_DONORS || n_batches < 3) {
-    cat(sprintf("[跳过] %s: 合格捐献者%d个, 涉及批次%d个 (需要捐献者>=%d且批次>=3才能估计随机效应)\n",
+    cat(sprintf("[Skipped] %s: %d qualifying donors, %d batches involved (need >=%d donors and >=3 batches to estimate the random effect)\n",
                 u, nrow(dm2), n_batches, MIN_DONORS))
     skip_rows[[u]] <- data.frame(analysis_unit = u, n_eligible_donors = nrow(dm2), n_batches = n_batches,
-                                  reason = "样本量或批次数不足")
+                                  reason = "Insufficient sample size or number of batches")
     next
   }
 
@@ -63,13 +63,13 @@ for (u in units) {
     fitmm <- eBayes(fitmm)
     list(v = v, fit = fitmm)
   }, error = function(e) {
-    cat(sprintf("[出错] %s: %s\n", u, conditionMessage(e)))
+    cat(sprintf("[Error] %s: %s\n", u, conditionMessage(e)))
     NULL
   })
 
   if (is.null(fit_res)) {
     skip_rows[[u]] <- data.frame(analysis_unit = u, n_eligible_donors = nrow(dm2), n_batches = n_batches,
-                                  reason = "dream()拟合报错")
+                                  reason = "dream() fitting error")
     next
   }
 
@@ -91,7 +91,7 @@ for (u in units) {
   n_sig_sex <- sum(tt_sex$adj.P.Val < 0.05, na.rm = TRUE)
   mean_batch_var <- if (!is.null(vp) && "exp_names" %in% colnames(vp)) round(mean(vp$exp_names), 3) else NA
 
-  cat(sprintf("[完成] %s: %d个捐献者(%d个批次), %d个基因, Age显著(FDR<0.05)=%d, Sex显著=%d, 批次解释方差均值=%s\n",
+  cat(sprintf("[Done] %s: %d donors (%d batches), %d genes, Age significant (FDR<0.05)=%d, Sex significant=%d, mean variance explained by batch=%s\n",
               u, nrow(dm2), n_batches, nrow(y), n_sig_age, n_sig_sex, mean_batch_var))
 
   summary_rows[[u]] <- data.frame(analysis_unit = u, n_donors = nrow(dm2), n_batches = n_batches,
@@ -109,6 +109,6 @@ if (length(skip_rows) > 0) {
   write.csv(skip_tbl, file.path(out_dir, "dream_skipped_units.csv"), row.names = FALSE)
 }
 
-cat("\n=== dream()混合模型汇总 ===\n")
+cat("\n=== dream() mixed-model summary ===\n")
 print(summary_tbl, row.names = FALSE)
-cat("\n完成。\n")
+cat("\nDone.\n")

@@ -1,35 +1,35 @@
 
-# 开发者模式
-# 随机抽取数据，使数据量只保留原本的1/25，仅供测试
+# Developer mode
+# Randomly sample the data, keeping only 1/25 of the original, for testing only
 
-# 获取所有细胞名称
+# Get all cell names
 all_cells <- colnames(seurat_obj)
 
-# 计算抽样数量（四舍五入）
+# Compute the sample size (rounded)
 sample_size <- round(length(all_cells) * 1/25)
 
-# 随机抽取细胞名称
-set.seed(123) # 保证可重复性
+# Randomly sample cell names
+set.seed(123) # for reproducibility
 sampled_cells <- sample(all_cells, size = sample_size)
 
-# 创建子集对象（保留所有数据层）
+# Create the subset object (keeping all data layers)
 sampled_seurat <- subset(seurat_obj, cells = sampled_cells)
 
 
 
-# 导出数据的流程及其代码
+# Data export workflow and code
 
 library(Seurat)
 library(dplyr)
 library(magrittr)
 
 # --------------------------
-# 步骤1: 提取元数据 + UMAP坐标
+# Step 1: Extract metadata + UMAP coordinates
 # --------------------------
 metadata <- sampled_seurat@meta.data %>%
-  tibble::as_tibble() %>%  # 转换为 tibble
+  tibble::as_tibble() %>%  # convert to tibble
   dplyr::select(
-    cell_type = celltype2,     # 假设 celltype2 是原始列名
+    cell_type = celltype2,     # assuming celltype2 is the original column name
     exp_names = exp_names,
     personid = personid,
     sample_id = sample_names,
@@ -42,9 +42,9 @@ metadata <- sampled_seurat@meta.data %>%
     seurat_cluster = seurat_clusters,
     age_group = groupnew
   ) %>%
-  mutate(cell_id = rownames(sampled_seurat@meta.data))  # 直接取原数据行名
+  mutate(cell_id = rownames(sampled_seurat@meta.data))  # take the row names of the original data directly
 
-# 合并UMAP坐标
+# Merge UMAP coordinates
 umap_coords <- as.data.frame(sampled_seurat@reductions$umap@cell.embeddings) %>%
   mutate(cell_id = rownames(.))
 
@@ -52,9 +52,9 @@ full_data <- metadata %>%
   inner_join(umap_coords, by = "cell_id")
 
 # --------------------------
-# 步骤2: 转换exp_names为研究编号
+# Step 2: Convert exp_names to study accessions
 # --------------------------
-# 定义exp_names到GSE的映射字典
+# Define the mapping dictionary from exp_names to GSE
 exp_mapping <- c(
   "2" = "PRJNA708200",
   "21" = "PRJNA1099287",
@@ -77,50 +77,50 @@ exp_mapping <- c(
   "110" = "PRJNA940789"
 )
 
-# 在full_data中添加source列
+# Add the source column to full_data
 full_data <- full_data %>%
   mutate(
-    # 将exp_names转换为字符类型（确保匹配字典的键类型）
+    # Convert exp_names to character (to match the dictionary key type)
     exp_str = as.character(exp_names),
-    # 根据映射字典生成source列：
-    # - 若exp_str存在于字典的键中，则返回对应的研究编号
-    # - 否则标记为"Unknown"
+    # Generate the source column from the mapping dictionary:
+    # - If exp_str is among the dictionary keys, return the corresponding study accession
+    # - Otherwise mark as "Unknown"
     source = case_when(
       exp_str %in% names(exp_mapping) ~ exp_mapping[exp_str],
-      TRUE ~ "Unknown"  # 默认值
+      TRUE ~ "Unknown"  # default value
     ),
-    # 删除临时列exp_str（若不需要保留）
+    # Drop the temporary column exp_str (if it does not need to be kept)
     .keep = "unused"
   )
 
 # --------------------------
-# 输出验证（可选）
+# Output check (optional)
 # --------------------------
-# 查看前5行的exp_names和source对应关系
+# View the exp_names to source mapping for the first 5 rows
 head(full_data %>% select(exp_names, source), 5)
 
-# 统计source列分布
+# Count the distribution of the source column
 table(full_data$source)
 
-# 移除列
+# Remove column
 full_data <- full_data %>%
   dplyr::select(-exp_str)
 
-# 使用 rename 函数重命名列
+# Rename columns with the rename function
 full_data <- full_data %>%
   dplyr::rename(sample_source = source)
 
 
 # --------------------------
-# 步骤3: 数据清洗与类型转换
+# Step 3: Data cleaning and type conversion
 # --------------------------
 final_data <- full_data %>%
   mutate(
-    age = as.integer(age),          # 确保年龄是整数
-    gender = as.character(gender),  # 性别转为字符类型
+    age = as.integer(age),          # make sure age is an integer
+    gender = as.character(gender),  # convert gender to character
     across(c(nfeature_rna, ncount_rna, percent_mt, log10_genes_per_umi, umap_1, umap_2), as.numeric)
   ) %>%
-  # 按MySQL表结构排序字段
+  # Order columns according to the MySQL table structure
   dplyr::select(
     cell_id, cell_type, sample_source, sample_id,personid, 
     gender, age, nfeature_rna, ncount_rna, 
@@ -129,7 +129,7 @@ final_data <- full_data %>%
   )
 
 # --------------------------
-# 步骤4: 导出为CSV
+# Step 4: Export as CSV
 # --------------------------
 write.csv(final_data, "/root/union2/output_database/test/single_cell_export.csv", row.names = FALSE, na = "")
 
@@ -153,17 +153,17 @@ write.csv(final_data, "/root/union2/output_database/test/single_cell_export.csv"
 
 
 #############################################
-# 导入到mysql
+# Import into MySQL
 
-# 先将数据导入到mysql专属上传目录里面  D:\MySQL\Uploads\
+# First copy the data into the MySQL-specific upload directory  D:\MySQL\Uploads\
 
-# 登录MySQL
+# Log in to MySQL
 mysql -u your_username -p
 
-# 执行导入（假设数据库名 ncRNA，表名 single_cell_data）
+# Run the import (assuming database name ncRNA, table name single_cell_data)
 USE ncRNA;
 
-LOAD DATA LOCAL INFILE 'D:/MySQL/Uploads/single_cell_export.csv'   # local不受文件位置限制，但传输要经过网络，更慢
+LOAD DATA LOCAL INFILE 'D:/MySQL/Uploads/single_cell_export.csv'   # LOCAL is not restricted by file location, but the transfer goes over the network, so it is slower
 INTO TABLE single_cell_data
 FIELDS
   TERMINATED BY ','       
@@ -175,7 +175,7 @@ IGNORE 1 LINES
   nfeature_rna, ncount_rna, percent_mt, log10_genes_per_umi, 
   seurat_cluster, age_group, umap_1, umap_2);
 
-# 首选非local
+# Prefer the non-LOCAL version
 LOAD DATA INFILE 'D:/MySQL/Uploads/single_cell_export.csv'
 INTO TABLE single_cell_data
 FIELDS
@@ -188,9 +188,9 @@ IGNORE 1 LINES
   nfeature_rna, ncount_rna, percent_mt, log10_genes_per_umi, 
   seurat_cluster, age_group, umap_1, umap_2);
 
-# 步骤4：验证导入结果
+# Step 4: Verify the import result
 # -------------------------------------------------------------------
-SELECT COUNT(*) FROM single_cell_data;  -- 检查总行数
-SELECT * FROM single_cell_data LIMIT 5; -- 随机抽查数据
+SELECT COUNT(*) FROM single_cell_data;  -- check the total number of rows
+SELECT * FROM single_cell_data LIMIT 5; -- spot-check random rows
 
 

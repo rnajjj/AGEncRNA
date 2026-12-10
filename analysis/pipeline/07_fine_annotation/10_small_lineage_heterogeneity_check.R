@@ -1,14 +1,14 @@
-# 第四步(下)：对pDC/Platelet/Progenitor cell/RBC-Erythroid四个小类做严格的内部异质性/
-# 污染核查(用户要求标准要严格，不能让审稿人挑出问题)。这四类之前从未做过精细聚类，
-# 直接用全套跨谱系marker面板核查是否存在被掩盖的污染/异质亚群。
+# Step 4 (part 2): strict internal heterogeneity/
+# contamination check of the four small lineages pDC/Platelet/Progenitor cell/RBC-Erythroid (the user required a strict standard, leaving nothing for reviewers to pick at). These four lineages were never fine-clustered before,
+# so the full cross-lineage marker panel is used directly to check for masked contamination/heterogeneous subpopulations.
 #
-# 方法：对每个小类子集，单独跑一次标准聚类流程(FindVariableFeatures->ScaleData->RunPCA->
-# RunHarmony theta=0->FindNeighbors->FindClusters->DotPlot跨谱系marker)，不复用全局embedding，
-# 因为全局embedding是为区分大类优化的，不一定能分辨小类内部的细微异质性。
+# Method: for each small-lineage subset, run the standard clustering workflow on its own (FindVariableFeatures->ScaleData->RunPCA->
+# RunHarmony theta=0->FindNeighbors->FindClusters->DotPlot of cross-lineage markers), without reusing the global embedding,
+# because the global embedding is optimized to separate major lineages and may not resolve subtle heterogeneity within a small lineage.
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 library(Seurat)
 library(harmony)
@@ -45,10 +45,10 @@ all_results <- list()
 
 for (lin in lineages) {
   cat("============================================================\n")
-  cat("小类:", lin$tag, "\n")
+  cat("Small lineage:", lin$tag, "\n")
   t1 <- Sys.time()
   obj <- readRDS(lin$path)
-  cat("细胞数:", ncol(obj), "\n")
+  cat("Cell count:", ncol(obj), "\n")
 
   obj <- FindVariableFeatures(obj, selection.method = "vst", nfeatures = 2000, verbose = FALSE)
   obj <- ScaleData(obj, features = VariableFeatures(obj), verbose = FALSE)
@@ -57,7 +57,7 @@ for (lin in lineages) {
   obj <- FindNeighbors(obj, reduction = "harmony", dims = 1:min(30, ncol(obj) - 1), k.param = min(30, floor(ncol(obj)/10)), verbose = FALSE)
   obj <- FindClusters(obj, resolution = 0.3, algorithm = 1, verbose = FALSE)
   n_clusters <- length(unique(Idents(obj)))
-  cat("聚类完成，簇数:", n_clusters, "\n")
+  cat("Clustering done, number of clusters:", n_clusters, "\n")
   print(table(Idents(obj)))
 
   markers_present <- intersect(marker_panel, rownames(obj))
@@ -66,16 +66,16 @@ for (lin in lineages) {
   write.csv(dp$data, file.path(out_dir, paste0(lin$tag, "_heterogeneity_dotplot.csv")), row.names = FALSE)
   all_results[[lin$tag]] <- dp$data
 
-  cat("\n--- 各子簇marker表达比例(pct.exp%) ---\n")
+  cat("\n--- Marker expression proportion per sub-cluster (pct.exp%) ---\n")
   wide <- reshape(dp$data[, c("id", "features.plot", "pct.exp")], idvar = "id", timevar = "features.plot", direction = "wide")
   colnames(wide) <- gsub("^pct\\.exp\\.", "", colnames(wide))
   print(wide, row.names = FALSE)
 
   rm(obj); gc()
-  cat("本小类用时:", format(Sys.time() - t1), "\n")
+  cat("Elapsed for this small lineage:", format(Sys.time() - t1), "\n")
 }
 
 combined <- do.call(rbind, all_results)
 write.csv(combined, file.path(out_dir, "small_lineages_heterogeneity_all.csv"), row.names = FALSE)
 
-cat("\n全部完成，总用时:", format(Sys.time() - t0), "\n")
+cat("\nAll done, total elapsed:", format(Sys.time() - t0), "\n")

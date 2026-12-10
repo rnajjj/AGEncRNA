@@ -58,6 +58,6 @@ urlpatterns = [
     path('agencrna/about/',views.about,name='about'),
 ]
 
-# 提供静态文件服务
+# Serve static files
 urlpatterns += static(settings.STATIC_URL, document_root=settings.STATICFILES_DIRS[0])
 

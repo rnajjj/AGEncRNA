@@ -1,129 +1,129 @@
-# PBMC细胞注释方法学方案（供专家审核）
+# PBMC Cell Annotation Methodology (for Expert Review)
 
-版本：2026-08-20
-用途：本项目细胞注释(阶段0-7)完整方法学说明，供专家审核流程是否严谨、结论是否可靠。
-配套文档：plan.log(逐阶段执行计划及状态)、change.log(逐操作流水记录)、reference_Gong2025_ImmuneHealthAtlas.md(方法学参考文献)。
-
----
-
-## 1. 背景与数据
-
-- 数据集：630,979个PBMC单细胞，来自77人、21个处理批次(batch)，年龄跨度覆盖衰老研究所需人群
-- 起点：`20250106harmony_decompressed.rds`，已完成QC过滤+去双细胞+多样本merge+标准化+PCA+Harmony(默认theta)，尚未聚类/注释
-- 目标：把63万细胞分层注释为大类(Cell_Type_L1)+精细亚型(Sub_cell_type)，供后续年龄相关ncRNA/细胞组成分析使用
-- 触发背景：回应审稿意见中关于"Harmony过校正""young组独有簇是技术伪影还是真实生物学"等质疑，因此本方案在设计上特别强调**每一步都要有独立证据支持，避免循环论证**
+Version: 2026-08-20
+Purpose: a complete methodological description of cell annotation (stages 0-7) in this project, for experts to review whether the workflow is rigorous and the conclusions reliable.
+Companion documents: plan.log (stage-by-stage execution plan and status), change.log (operation-by-operation record), reference_Gong2025_ImmuneHealthAtlas.md (methodological reference).
 
 ---
 
-## 2. 整体流程（7个阶段）
+## 1. Background and Data
 
-| 阶段 | 内容 | 状态 |
+- Dataset: 630,979 PBMC single cells from 77 individuals in 21 processing batches (batch), with an age range covering the population needed for aging research
+- Starting point: `20250106harmony_decompressed.rds`, with QC filtering + doublet removal + multi-sample merge + normalization + PCA + Harmony (default theta) done; not yet clustered/annotated
+- Goal: annotate the 630,000 cells hierarchically into major classes (Cell_Type_L1) + fine subtypes (Sub_cell_type), for later age-related ncRNA/cell composition analyses
+- Trigger: responding to reviewer comments such as "Harmony over-correction" and "whether the young-group-only clusters are technical artifacts or real biology", so this plan specifically emphasizes in its design that **every step must be supported by independent evidence, avoiding circular reasoning**
+
+---
+
+## 2. Overall Workflow (7 Stages)
+
+| Stage | Content | Status |
 |---|---|---|
-| 0 | 起点数据确认 | 已就绪 |
-| 1 | Harmony theta梯度测试(0-5)，批次混合熵(iLISI) | 已完成：theta 0-5熵值几乎打平，批次效应本身弱 |
-| 1.5 | 本拟做cLISI正式计算，后决定直接采用theta=0 | 已收尾（见第3节理由） |
-| 2 | 全局粗聚类(18簇，resolution=0.05) | 已完成(复用阶段1.5预演版聚类，参数一致) |
-| 3 | 粗注释(Cell_Type_L1，8大类) | 已完成 |
-| 4 | 按大类拆分子集 | 已完成 |
-| 5 | 各大类内部精细聚类 | 已完成(T/Monocyte/NK/B四个大类) |
-| 6 | 精细注释(CellTypist L2众数投票+marker验证) | 进行中，发现并修正一处方法学漏洞（见第5节） |
-| 7 | 合并回总表+reassign | 进行中 |
+| 0 | Starting data confirmation | Ready |
+| 1 | Harmony theta gradient test (0-5), batch mixing entropy (iLISI) | Done: entropy values for theta 0-5 are nearly tied; the batch effect itself is weak |
+| 1.5 | Originally planned to compute cLISI formally; later decided to use theta=0 directly | Closed (see Section 3 for rationale) |
+| 2 | Global coarse clustering (18 clusters, resolution=0.05) | Done (reuses the stage 1.5 dry-run clustering, same parameters) |
+| 3 | Coarse annotation (Cell_Type_L1, 8 major classes) | Done |
+| 4 | Split into subsets by major class | Done |
+| 5 | Fine clustering within each major class | Done (four major classes: T/Monocyte/NK/B) |
+| 6 | Fine annotation (CellTypist L2 majority vote + marker validation) | In progress; a methodological flaw was found and corrected (see Section 5) |
+| 7 | Merge back into the master table + reassign | In progress |
 
 ---
 
-## 3. 关键决策1：Harmony theta选择（theta=0，未做正式cLISI）
+## 3. Key Decision 1: Choice of Harmony theta (theta=0, no formal cLISI)
 
-**做法**：在起点数据的raw PCA上，用Harmony分别跑theta=0,1,2,3,4,5，比较每个theta下细胞近邻批次混合熵(简化版iLISI)。
+**Approach**: on the raw PCA of the starting data, run Harmony with theta=0,1,2,3,4,5, and compare the neighbor batch-mixing entropy of cells (simplified iLISI) at each theta.
 
-**结果**：theta=0到5的熵值几乎打平(约2.22-2.27，自然对数)，跟未校正的raw PCA(2.2229)几乎一致。
+**Result**: entropy values for theta=0 to 5 are nearly tied (about 2.22-2.27, natural log), almost identical to the uncorrected raw PCA (2.2229).
 
-**验证是否为指标失效/饱和**：按21个批次的实际大小分布(最大156,281细胞，最小5,789细胞)计算理论熵上限(完美混合情形下约2.56)，观测值(2.22-2.27)距上限还有约13%空间，且这个差距在theta=0到5之间不随校正力度变化——如果是指标饱和，差距应该会随theta增大而缩小；如果是数据本身批次效应弱，差距应该保持不变。观测到的是后者。
+**Check for metric failure/saturation**: the theoretical entropy upper bound was computed from the actual size distribution of the 21 batches (largest 156,281 cells, smallest 5,789 cells) (about 2.56 under perfect mixing); the observed values (2.22-2.27) leave about 13% of room below the upper bound, and this gap does not change with correction strength between theta=0 and 5 -- if the metric were saturated, the gap should shrink as theta increases; if the data itself has a weak batch effect, the gap should stay unchanged. The latter was observed.
 
-**最终决策**：直接采用theta=0，不做原计划的正式cLISI(细胞类型结构保持度)计算，理由：
-1. theta本身不是审稿人明确要求的检查项
-2. iLISI证据已支持"批次效应本身弱"
-3. 后续CellTypist独立交叉验证显示theta=0聚类质量良好(见第4节)，间接支持没有过度校正/结构破坏的问题
+**Final decision**: use theta=0 directly, without the originally planned formal cLISI (preservation of cell-type structure) computation, for these reasons:
+1. theta itself is not a check explicitly requested by reviewers
+2. The iLISI evidence already supports "the batch effect itself is weak"
+3. The later independent CellTypist cross-validation shows good clustering quality at theta=0 (see Section 4), indirectly supporting that there is no over-correction/structure destruction problem
 
-**局限性说明（供专家评估是否需要补充）**：这个理论熵上限计算是用部分批次数据手算的估计值，未做严格的完整计算；也未补充按batch上色的UMAP直观图。如果审稿人对Harmony校正力度追问较深，建议补充这两项。
-
----
-
-## 4. 关键决策2：注释工具——CellTypist为主，SingleR为辅
-
-**背景**：项目原计划以SingleR+celldex为主要注释工具。本项目在文献调研中发现Gong et al. 2025 (Nature，PBMC+年龄免疫研究，方法学高度相关)公开了他们训练好的CellTypist模型(AIFI_L1/L2/L3三级，基于更大规模的PBMC参考图谱训练)。
-
-**兼容性验证**（rerun/celltypist_test/）：把该模型直接应用于本项目数据(63万细胞)，与原有marker+SingleR判断做混淆矩阵对比：
-- B cell/Monocyte/Platelet/RBC/pDC 五个大类：79%-99%一致，基因面板/测序深度无系统性平台差异
-- 证明该模型可以直接迁移到本项目数据，不需要重新训练
-
-**最终工具分工**：
-- **CellTypist（逐细胞预测）**：主力判断工具，每个cluster取众数投票定标签
-- **SingleR（cluster-mode）**：辅助交叉验证，仅在CellTypist众数占比不足或结果存疑时介入
-- **marker基因表达（pct.1排序）**：第三方仲裁证据
-
-**L2 vs L3粒度选择**：CellTypist有L1(9类)/L2(29类)/L3(71类)三级标签。经与用户讨论对照审稿意见("young组独有簇是否为技术伪影")后确定：
-- **最终发表/数据库注释统一用L2(29类)**，理由：L3粒度细过精细聚类簇本身的粒度，会出现众数占比结构性偏低的假象；且L3的ISG+/IL1B+等标签反映的是细胞激活/暴露状态而非稳定身份，用来做年龄组间比较统计意义不如L2稳固
-- **L3保留为诊断工具**，专门用于需要额外证据的场合(例如判断某个簇具体是Progenitor还是Basophil/Mast；若某个young独有簇在L3显示ISG+特征，可作为"真实免疫激活状态 vs 技术伪影"判断的关键证据)
+**Limitations (for experts to assess whether supplementation is needed)**: this theoretical entropy upper bound is an estimate calculated by hand from part of the batch data, not a strict complete calculation; a UMAP colored by batch for intuitive display has also not been added. If reviewers press further on the strength of the Harmony correction, it is recommended to add these two items.
 
 ---
 
-## 5. 关键方法学教训（两次，均由用户质疑触发，主动记录以供审核）
+## 4. Key Decision 2: Annotation Tool -- CellTypist as Primary, SingleR as Secondary
 
-### 教训1：FindAllMarkers默认排序方式的系统性偏差
+**Background**: the project originally planned to use SingleR+celldex as the main annotation tool. During the literature survey, this project found that Gong et al. 2025 (Nature, PBMC + age immune study, highly relevant in methodology) publicly released their trained CellTypist models (three levels AIFI_L1/L2/L3, trained on a larger-scale PBMC reference atlas).
 
-用FindAllMarkers做精细注释时，默认按avg_log2FC降序取top marker，一度得出"T细胞48%/Monocyte 22.5%的细胞是假基因主导的技术噪音"的错误结论。经排查，假基因/新ENSG基因全局baseline表达接近0，簇内哪怕微弱表达也会被log2FC比值放大，掩盖真正高表达的marker基因。**修正**：改用marker检出比例(pct.1)排序/过滤，不单独依赖avg_log2FC。该错误结论已在change.log中明确撤回。
+**Compatibility validation** (rerun/celltypist_test/): the model was applied directly to this project's data (630,000 cells), and a confusion matrix was made against the original marker+SingleR calls:
+- Five major classes B cell/Monocyte/Platelet/RBC/pDC: 79%-99% agreement, with no systematic platform difference in gene panel/sequencing depth
+- This shows the model can be transferred directly to this project's data without retraining
 
-### 教训2：CellTypist多数票判定跨谱系污染时，未排除NK/细胞毒性T/NKT的生物学重叠（本次，2026-08-20）
+**Final division of tools**:
+- **CellTypist (per-cell prediction)**: the main decision tool; the label of each cluster is set by majority vote
+- **SingleR (cluster-mode)**: auxiliary cross-validation, used only when the CellTypist majority share is insufficient or the result is doubtful
+- **Marker gene expression (sorted by pct.1)**: third-party arbitration evidence
 
-**问题**：在判定"哪些精细簇是跨谱系污染、需要reassign"时，最初的规则是"簇的CellTypist L2众数标签所属谱系 != 该簇所在的大类桶"，超过50%即判定为污染并整簇改判。这个规则存在两个漏洞：
+**L2 vs L3 granularity choice**: CellTypist has three levels of labels, L1 (9 classes)/L2 (29 classes)/L3 (71 classes). After discussion with the user against the reviewer comment ("whether the young-group-only clusters are technical artifacts"), it was decided that:
+- **The final published/database annotation uniformly uses L2 (29 classes)**, because the L3 granularity is finer than that of the fine clusters themselves, which creates the artifact of a structurally low majority share; and L3 labels such as ISG+/IL1B+ reflect cell activation/exposure states rather than stable identities, so they are statistically less solid than L2 for comparisons between age groups
+- **L3 is retained as a diagnostic tool**, used specifically where additional evidence is needed (e.g. judging whether a cluster is specifically Progenitor or Basophil/Mast; if a young-only cluster shows ISG+ features at L3, this can serve as key evidence for distinguishing "real immune activation state vs technical artifact")
 
-1. **循环论证风险**：粗注释阶段和精细注释阶段用的是同一个CellTypist模型，只是分辨率不同。两次结果吻合只能说明"模型自身前后一致"，不能独立证明"这群细胞真的是某类型"——如果模型对本项目样本类型有系统偏差，两次会呈现同样方向的偏差，看似互相印证，实为同一误差的重复计数。
+---
 
-2. **未排除NK/细胞毒性T/NKT细胞的marker重叠**：NK细胞经典marker(GNLY/NKG7/GZMB/KLRD1)和高细胞毒性CD8 T细胞、gdT细胞、NKT细胞高度重叠。CellTypist容易把细胞毒性T细胞误判为NK。多数票规则也没有把"55%/45%接近对半分"和"90%/10%明显偏向"同等对待，掩盖了两者背后不同的生物学含义（前者更可能是混合/中间态群体，后者才是真正错分）。
+## 5. Key Methodological Lessons (Two, Both Triggered by User Challenges, Recorded Proactively for Review)
 
-**验证方法**：对被判定为污染的9个簇，直接检查T细胞身份金标准marker(CD3D/CD3E/CD3G/TRBC1/TRBC2，NK细胞不表达)和NK/细胞毒性marker(NCAM1/KLRD1/NKG7/GNLY/GZMB)的联合表达比例(pct.exp)，同时报出CellTypist L2标签的完整分布(不压缩成二元阈值)。
+### Lesson 1: Systematic bias in the default ordering of FindAllMarkers
 
-**验证结果**：
-| 簇 | CD3D/E/G表达比例 | TRBC1/2 | NK/细胞毒性marker | 结论 |
+When using FindAllMarkers for fine annotation, top markers were taken by descending avg_log2FC by default, which at one point led to the wrong conclusion that "48% of T cells / 22.5% of Monocytes are technical noise dominated by pseudogenes". Investigation showed that the global baseline expression of pseudogenes/novel ENSG genes is near 0, so even weak expression within a cluster is amplified by the log2FC ratio, masking the truly highly expressed marker genes. **Correction**: switch to sorting/filtering by marker detection fraction (pct.1), without relying on avg_log2FC alone. This wrong conclusion has been explicitly retracted in change.log.
+
+### Lesson 2: When CellTypist majority voting judged cross-lineage contamination, the biological overlap of NK/cytotoxic T/NKT was not excluded (this time, 2026-08-20)
+
+**Problem**: when judging "which fine clusters are cross-lineage contamination and need reassign", the initial rule was "the lineage of the cluster's CellTypist L2 majority label != the major-class bucket the cluster is in"; if more than 50% matched, it was judged contamination and the whole cluster was reassigned. This rule has two loopholes:
+
+1. **Risk of circular reasoning**: the coarse annotation stage and the fine annotation stage use the same CellTypist model, only at different resolutions. Agreement between the two results only shows that "the model is consistent with itself" and cannot independently prove that "these cells really are of a certain type" -- if the model has a systematic bias for this project's sample types, the two passes will show the same directional bias, appearing to corroborate each other while actually double-counting the same error.
+
+2. **The marker overlap of NK/cytotoxic T/NKT cells was not excluded**: the classic NK markers (GNLY/NKG7/GZMB/KLRD1) overlap heavily with highly cytotoxic CD8 T cells, gdT cells, and NKT cells. CellTypist easily misclassifies cytotoxic T cells as NK. The majority-vote rule also did not treat "close to a 55%/45% split" and "clearly skewed 90%/10%" equally, masking the different biological meanings behind them (the former is more likely a mixed/intermediate-state population, and only the latter is a true misclassification).
+
+**Validation method**: for the 9 clusters judged to be contamination, directly check the joint expression fractions (pct.exp) of the gold-standard T cell identity markers (CD3D/CD3E/CD3G/TRBC1/TRBC2, not expressed by NK cells) and NK/cytotoxic markers (NCAM1/KLRD1/NKG7/GNLY/GZMB), and also report the full distribution of CellTypist L2 labels (not compressed into a binary threshold).
+
+**Validation results**:
+| Cluster | CD3D/E/G expression fraction | TRBC1/2 | NK/cytotoxic markers | Conclusion |
 |---|---|---|---|---|
-| T桶簇1(60,848细胞) | 中等(27%-54%) | TRBC1达26.2% | 很高(NKG7 92.5%,GNLY 83%,GZMB 60%) | **真实混合/中间态，撤销reassign** |
-| T桶簇8/11/12(合计14,786细胞) | 0% | 0% | 0% | 干净单核细胞污染，reassign成立 |
-| T桶簇10(7,279细胞) | ~0% | 0% | ~0% | 基本干净，reassign成立 |
-| NK桶簇0/3/5(合计36,453细胞) | 高(73%-92%) | 低(<2%) | 低-中 | marker独立证实为T细胞，reassign成立 |
-| NK桶簇6(1,867细胞) | 很高(96-98%) | 4-8% | 中等偏高 | **也是混合信号，撤销reassign** |
+| T-bucket cluster 1 (60,848 cells) | Moderate (27%-54%) | TRBC1 reaches 26.2% | Very high (NKG7 92.5%,GNLY 83%,GZMB 60%) | **Real mixed/intermediate state; reassign revoked** |
+| T-bucket clusters 8/11/12 (14,786 cells in total) | 0% | 0% | 0% | Clean monocyte contamination; reassign stands |
+| T-bucket cluster 10 (7,279 cells) | ~0% | 0% | ~0% | Essentially clean; reassign stands |
+| NK-bucket clusters 0/3/5 (36,453 cells in total) | High (73%-92%) | Low (<2%) | Low-moderate | Markers independently confirm T cells; reassign stands |
+| NK-bucket cluster 6 (1,867 cells) | Very high (96-98%) | 4-8% | Moderately high | **Also a mixed signal; reassign revoked** |
 
-**最终处理**：撤销T桶簇1(60,848细胞)和NK桶簇6(1,867细胞)的整簇reassign，保留在原大类桶内，Sub_cell_type标记为"Ambiguous_NKT_pending_subcluster"，留待后续对这两个簇单独做更高分辨率子聚类+marker细分（区分真NK、细胞毒性CD8T/gdT、真NKT三种可能），不强行二选一。其余7个簇的reassign经marker独立验证（非循环论证）支持，予以保留执行。
+**Final handling**: revoke the whole-cluster reassign of T-bucket cluster 1 (60,848 cells) and NK-bucket cluster 6 (1,867 cells), keeping them in their original major-class buckets, with Sub_cell_type labeled "Ambiguous_NKT_pending_subcluster", to be sub-clustered at higher resolution with marker-based subdivision later (to distinguish three possibilities: true NK, cytotoxic CD8 T/gdT, and true NKT), without forcing a binary choice. The reassign of the other 7 clusters is supported by independent marker validation (not circular reasoning) and is retained and executed.
 
 ---
 
-## 6. 当前最终状态（Cell_Type_L1，8大类，v2版本，含待定细胞）
+## 6. Current Final State (Cell_Type_L1, 8 Major Classes, v2, Including Pending Cells)
 
-| 大类 | 细胞数（v2） | 其中"待定NKT"细胞数 |
+| Major class | Cell count (v2) | Of which "pending NKT" cell count |
 |---|---|---|
-| T cell | 373,788 | 60,848（T桶簇1，待子聚类细分） |
+| T cell | 373,788 | 60,848 (T-bucket cluster 1, pending sub-clustering) |
 | Monocyte | 168,992 | 0 |
-| NK cell | 36,836 | 1,867（NK桶簇6，待子聚类细分） |
+| NK cell | 36,836 | 1,867 (NK-bucket cluster 6, pending sub-clustering) |
 | B cell | 44,499 | 0 |
 | pDC | 2,804 | 0 |
 | Platelet | 1,988 | 0 |
 | Progenitor cell | 1,173 | 0 |
 | RBC/Erythroid | 899 | 0 |
 
-总计630,979，与起点细胞数一致。待定细胞暂留在原大类桶内，Sub_cell_type标记为"Ambiguous_NKT_pending_subcluster"，不计入正式精细注释，等待后续单独处理。
+The total is 630,979, consistent with the starting cell count. Pending cells are temporarily kept in their original major-class buckets, with Sub_cell_type labeled "Ambiguous_NKT_pending_subcluster"; they are not counted in the formal fine annotation and await separate handling later.
 
-产出文件：`rerun/08_reassembly/results/final_annotated_obj.rds`
-
----
-
-## 7. 待专家确认/建议关注的问题
-
-1. **T桶簇1(60,848细胞)和NK桶簇6(1,867细胞)的最终处理方式**：是否应该保留为独立的"NKT/细胞毒性T"类别，还是需要更细致的子聚类去拆分？是否有更权威的NKT细胞判定marker组合建议？
-2. **Harmony theta=0的选择依据**（第3节）是否足够严谨，还是建议补充完整的理论熵上限计算+按batch上色的UMAP？
-3. **CellTypist模型的适用性边界**：该模型基于Allen Institute的AIFI健康人群图谱训练，本项目样本是否存在年龄/疾病状态导致的系统性偏离，需要专家结合领域知识判断
-4. **L2作为最终发表粒度**是否合适，还是某些审稿意见关注的点（如young独有簇）需要L3甚至更细的自定义marker验证
+Output file: `rerun/08_reassembly/results/final_annotated_obj.rds`
 
 ---
 
-## 8. 参考文献
+## 7. Questions for Expert Confirmation/Attention
+
+1. **Final handling of T-bucket cluster 1 (60,848 cells) and NK-bucket cluster 6 (1,867 cells)**: should they be kept as a separate "NKT/cytotoxic T" category, or is finer sub-clustering needed to split them? Is there a more authoritative recommended marker combination for identifying NKT cells?
+2. **Whether the basis for choosing Harmony theta=0** (Section 3) is rigorous enough, or whether it is recommended to add the complete theoretical entropy upper bound calculation + a UMAP colored by batch?
+3. **Applicability boundary of the CellTypist model**: the model was trained on the Allen Institute's AIFI healthy-population atlas; whether this project's samples have a systematic deviation caused by age/disease state needs to be judged by experts using domain knowledge
+4. **Whether L2 is appropriate as the final publication granularity**, or whether some points that reviewers care about (such as young-only clusters) require L3 or even finer custom marker validation
+
+---
+
+## 8. References
 
 Gong Q, Sharma M, Kuan EL, Glass MC, Chander A, Singh M, et al. Longitudinal Multi-omic Immune Profiling Reveals Age-Related Immune Cell Dynamics in Healthy Adults. Nature. 2025. doi:10.1038/s41586-025-09686-5

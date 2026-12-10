@@ -36,54 +36,54 @@ def main():
            'remote_deployment':'not updated; user-assisted transfer required',
            'evidence':{name:r['status'] for name,r in reports.items()}}
     (OUT/'final-status.json').write_text(json.dumps(final,indent=2),encoding='utf-8')
-    text=f'''# SQLite v1.1.0 表达查询交付
+    text=f'''# SQLite v1.1.0 expression query delivery
 
-- 完整覆盖 43459 个基因、607079 个细胞，803949479 个非零 RNA/data 表达值。
-- 标准化为 log1p(count / 每细胞总计数 × 10000)，保留原双精度数值；零值隐式保存。
-- 38张候选图均已重绘为英文；使用新图片地址并移除旧中文PNG，中文浏览器区域设置下的桌面/手机页面检查通过。
-- 全量持久化读回与导出逐字节一致；606 个独立 R 见证值匹配。
-- 11 项表达存储/API 测试及 14 项原有页面行为回归通过。
-- Edge 桌面/手机原功能 12 项、表达工作流 4 项通过，包括未知基因、全零基因和超过50000细胞分批查询；无外部资源请求及意外页面错误。
-- 实际 ZIP 在 Windows 与 Ubuntu 上离线解压、启动、搬迁目录后重启通过，表达见证值正确，数据库保持不变。
-- MySQL 源代码与 v1.0.0 原 ZIP 保持不变，实验室服务器仍使用原预览版。
+- Full coverage of 43459 genes, 607079 cells and 803949479 non-zero RNA/data expression values.
+- Normalized as log1p(count / per-cell total count × 10000), keeping the original double-precision values; zero values are stored implicitly.
+- All 38 candidate figures were redrawn in English; new image addresses are used and the old Chinese PNGs were removed; desktop/mobile page checks under a Chinese browser locale passed.
+- The full persisted readback is byte-identical to the export; 606 independent R witness values match.
+- 11 expression storage/API tests and 14 original page-behavior regressions passed.
+- Edge desktop/mobile: 12 original-function items and 4 expression-workflow items passed, including unknown genes, all-zero genes and batched queries exceeding 50000 cells; no external resource requests or unexpected page errors.
+- The actual ZIP passed offline extraction, startup, and restart after relocating the directory on Windows and Ubuntu; the expression witness values were correct and the database remained unchanged.
+- The MySQL source code and the original v1.0.0 ZIP remain unchanged; the lab server still uses the original preview version.
 
-## 文件
+## Files
 
-- ZIP：releases/{archive.name}
-- 大小：{archive.stat().st_size:,} bytes（{archive.stat().st_size/1e9:.2f} GB）
-- SHA256：`{archive_hash}`
-- 本机预览：{final['preview']}
+- ZIP: releases/{archive.name}
+- Size: {archive.stat().st_size:,} bytes ({archive.stat().st_size/1e9:.2f} GB)
+- SHA256: `{archive_hash}`
+- Local preview: {final['preview']}
 
-## 性能范围
+## Performance scope
 
-本机单基因约30354细胞的暖查询中位数约0.20–0.24秒；CD3D全607079细胞后端读取约2.60秒。
-HTTP响应批量发送后，30000细胞实测约0.43秒。这些不是远程服务器或公网速度保证。
+On this machine, the median warm query for a single gene with about 30354 cells is about 0.20–0.24 s; backend reading of CD3D across all 607079 cells takes about 2.60 s.
+With HTTP responses sent in batches, 30000 cells were measured at about 0.43 s. These are not speed guarantees for a remote server or the public internet.
 
-## 接下来
+## Next steps
 
-将新版 ZIP 通过 ToDesk 传至实验室电脑，核对 SHA256，再上传到容器 /app/agencrna-releases。
-解压为独立 agencrna-sqlite-v1.1.0 目录，在新端口预览，不覆盖旧版。
-正式公网切换前仍需完成受支持框架版本适配、进程常驻及反向代理配置。
+Transfer the new ZIP to the lab computer via ToDesk, verify the SHA256, then upload it to the container at /app/agencrna-releases.
+Extract into a separate agencrna-sqlite-v1.1.0 directory and preview on a new port, without overwriting the old version.
+Before the official public-internet switch, adaptation to supported framework versions, process persistence and reverse proxy configuration still need to be completed.
 '''
     (OUT/'delivery.md').write_text(text,encoding='utf-8')
-    index=f'''# 可迁移发布包
+    index=f'''# Portable release packages
 
-当前功能完整预览版：`{RELEASE.name}`，包含全部基因表达查询及英文图表。
+Current fully functional preview version: `{RELEASE.name}`, including all-gene expression queries and English figures.
 
-- [{archive.name}]({archive.name})：完整迁移包，{archive.stat().st_size/1e9:.2f} GB。
-- [{archive.name}.sha256]({archive.name}.sha256)：传输校验值。
-- [{RELEASE.name}/README.md]({RELEASE.name}/README.md)：环境要求和启动说明。
-- `agencrna-sqlite-v1.0.0`：保留的旧版对照，不含表达查询，含原始图表。
+- [{archive.name}]({archive.name}): the complete migration package, {archive.stat().st_size/1e9:.2f} GB.
+- [{archive.name}.sha256]({archive.name}.sha256): transfer checksum.
+- [{RELEASE.name}/README.md]({RELEASE.name}/README.md): environment requirements and startup instructions.
+- `agencrna-sqlite-v1.0.0`: the retained old version for comparison, without expression queries and with the original figures.
 
-本机新版预览：{final['preview']}
+Local preview of the new version: {final['preview']}
 
-原 MySQL 对照版使用8000端口，v1.0.0使用8001；新版当前在8002独立运行。
-发布包默认端口仍为8001，多个版本并行时用 `launch.py start --port 8002` 指定端口。
+The original MySQL comparison version uses port 8000 and v1.0.0 uses 8001; the new version currently runs independently on 8002.
+The release package default port is still 8001; when running several versions in parallel, specify the port with `launch.py start --port 8002`.
 
-图表与页面面向用户的文字为英文。数据库包含607079细胞、43459基因、803949479个非零表达值，以及原有Marker和ncRNA候选结果。
-离线包仍需目标机器已有64位Python3.12及venv支持；无需MySQL或R环境。
+User-facing text in the figures and pages is in English. The database contains 607079 cells, 43459 genes, 803949479 non-zero expression values, and the original markers and ncRNA candidate results.
+The target machine still needs 64-bit Python 3.12 with venv support; no MySQL or R environment is needed.
 
-迁移步骤见 [上传说明](../deployment/linux-container/upload-v1.1.0.md)，验收记录见 [交付报告](../local_env/reports/expression-release/delivery.md)。
+For migration steps see [upload instructions](../deployment/linux-container/upload-v1.1.0.md), and for acceptance records see [delivery report](../local_env/reports/expression-release/delivery.md).
 '''
     (ROOT/'releases/README.md').write_text(index,encoding='utf-8')
     guide=ROOT/'deployment/linux-container/upload-v1.1.0.md'

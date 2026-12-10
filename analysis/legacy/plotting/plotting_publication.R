@@ -1,8 +1,8 @@
 
-# 高标准绘制R图片
+# Publication-quality R figures
 
 
-# 1. 细胞总体聚类效果
+# 1. Overall cell clustering
 
 my_colors <- c("CD4+ T cell" = "#B36C47",
                "NK cell" = "#FF6363",
@@ -18,14 +18,14 @@ my_colors <- c("CD4+ T cell" = "#B36C47",
 
 seurat_obj <- readRDS("/root/union2/tezheng/objzhushiwanbi_geneanno1_50new11.rds")
 
-# 方法1: 直接排除目标细胞类型
+# Method 1: directly exclude the target cell types
 seurat_filtered <- subset(seurat_obj, 
                           subset = celltype2 != "T helper cell" & 
                             celltype2 != "Gamma-delta T cell")
 
 saveRDS(seurat_filtered,"/root/union2/tezheng/objzhushiwanbi_geneanno1_50new11_6celltype.rds")
 
-#读取数据
+#Read data
 seurat_obj <- readRDS("/root/union2/tezheng/objzhushiwanbi_geneanno1_50new11_6celltype.rds")
 
 
@@ -51,12 +51,12 @@ exp_mapping <- c(
   "110" = "PRJNA940789"
 )
 
-# 将数字转换为字符后映射，并移除结果中的名称属性
+# Convert numbers to characters, then map, and remove the names attribute from the result
 seurat_obj@meta.data$exp_names <- unname(exp_mapping[as.character(seurat_obj@meta.data$exp_names)])
 
-# 验证转换结果
-table(seurat_obj@meta.data$exp_names)  # 检查值分布
-sum(is.na(seurat_obj@meta.data$exp_names))  # 确保没有NA值
+# Verify the conversion
+table(seurat_obj@meta.data$exp_names)  # Check the value distribution
+sum(is.na(seurat_obj@meta.data$exp_names))  # Make sure there are no NA values
 
 
 
@@ -71,17 +71,17 @@ safe_colors <- c( "CD4+ T cell" = "#007BA7",
 DimPlot(seurat_filtered, 
         reduction = "umap", 
         group.by = "celltype2",
-        cols = safe_colors,     # 自定义颜色
-        #label = TRUE,         # 显示标签
-        #repel = TRUE              # 防止标签重
+        cols = safe_colors,     # Custom colors
+        #label = TRUE,         # Show labels
+        #repel = TRUE              # Prevent label overlap
         
 ) 
 
 DimPlot(seurat_obj, 
         reduction = "umap", 
         group.by = "exp_names",
-        #label = TRUE,         # 显示标签
-        #repel = TRUE              # 防止标签重
+        #label = TRUE,         # Show labels
+        #repel = TRUE              # Prevent label overlap
         
 ) 
 
@@ -89,18 +89,18 @@ DimPlot(seurat_obj,
 X <- DimPlot(seurat_obj, 
              reduction = "umap", 
              group.by = "exp_names",
-             #label = TRUE,         # 显示标签
+             #label = TRUE,         # Show labels
              #repel = TRUE
 )    
 
 
-# 将 exp_names 转换为有序因子
+# Convert exp_names to an ordered factor
 seurat_filtered$exp_names <- factor(
   seurat_filtered$exp_names,
   levels = sort(unique(as.numeric(seurat_filtered$exp_names)))
 )
 
-# 绘图（原代码保持不变）
+# Plot (original code unchanged)
 DimPlot(seurat_filtered, 
         reduction = "umap", 
         group.by = "exp_names",
@@ -117,37 +117,37 @@ X <- DimPlot(seurat_filtered,
 
 
 
-output_dir <- "/root/union2/graph"  # 替换为实际路径
+output_dir <- "/root/union2/graph"  # Replace with the actual path
 
-# 保存为PNG
+# Save as PNG
 ggsave(
   filename = file.path(output_dir, "DimPlot_zhenghe_for_paper_new.png"),
-  plot = X,                  # 指定要保存的图形对象
-  width = 11,                # 宽度（英寸）
-  height = 7,                # 高度（英寸）
-  dpi = 2400,                 # 分辨率（300dpi为高清）
-  bg = "white"               # 背景色（避免透明背景）
+  plot = X,                  # Plot object to save
+  width = 11,                # Width (inches)
+  height = 7,                # Height (inches)
+  dpi = 2400,                 # Resolution (300 dpi is high quality)
+  bg = "white"               # Background color (avoids a transparent background)
 )
 
 
 
-# 2.批次效果整合图
+# 2. Batch-effect integration plot
 
 X <- DimPlot(seurat_obj, 
         reduction = "umap", 
         group.by = "seurat_clusters",
-)         # 防止标签重叠
+)         # Prevent label overlap
 
-output_dir <- "/root/union2/graph"  # 替换为实际路径
+output_dir <- "/root/union2/graph"  # Replace with the actual path
 
-# 保存为PNG
+# Save as PNG
 ggsave(
   filename = file.path(output_dir, "DimPlot_cluster.png"),
-  plot = X,                  # 指定要保存的图形对象
-  width = 11,                # 宽度（英寸）
-  height = 7,                # 高度（英寸）
-  dpi = 600,                 # 分辨率（300dpi为高清）
-  bg = "white"               # 背景色（避免透明背景）
+  plot = X,                  # Plot object to save
+  width = 11,                # Width (inches)
+  height = 7,                # Height (inches)
+  dpi = 600,                 # Resolution (300 dpi is high quality)
+  bg = "white"               # Background color (avoids a transparent background)
 )
 
 

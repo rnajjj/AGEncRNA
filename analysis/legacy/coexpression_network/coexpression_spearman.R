@@ -1,88 +1,88 @@
 ##################################################################################################################################################
 ##################################################################################################################################################
 ##################################################################################################################################################
-# 测试版本
-# 共表达分析
+# Test version
+# Co-expression analysis
 
-# 加载所需R包
-library(Seurat)        # 单细胞数据处理
-library(dplyr)         # 数据操作
-library(psych)         # 相关性计算
+# Load required R packages
+library(Seurat)        # single-cell data processing
+library(dplyr)         # data manipulation
+library(psych)         # correlation calculation
 
-### 1. 导入B细胞单细胞表达矩阵数据（假设为Seurat对象）
-# 读取全部单细胞数据（示例：B_cell_seurat.rds）
+### 1. Import the B cell single-cell expression matrix (assumed to be a Seurat object)
+# Read all single-cell data (example: B_cell_seurat.rds)
 seurat_obj <- readRDS("/root/union2/tezheng/objzhushiwanbi_geneanno1_50new11.rds")
 
-# 筛选其中B细胞表达数据
+# Select the B cell expression data
 CD4cell <- subset(seurat_obj, subset = celltype2 == "CD4+ T cell")
 
-# 检查数据：确保表达矩阵存在且为非空
-# 假设原始数据存储在RNA assay中，counts为未标准化矩阵
+# Check the data: make sure the expression matrix exists and is non-empty
+# Assume the raw data are stored in the RNA assay, and counts is the unnormalized matrix
 DefaultAssay(bcell) <- "RNA"
 
 
 
-### 2. 过滤低表达基因（保留在至少10个细胞中表达的基因）
-# 提取 counts 矩阵
+### 2. Filter low-expression genes (keep genes expressed in at least 10 cells)
+# Extract the counts matrix
 counts <- GetAssayData(bcell, assay = "RNA", layer = "counts")
 
-# 筛选在至少10个细胞中表达的基因
+# Select genes expressed in at least 10 cells
 genes_to_keep <- rownames(counts)[Matrix::rowSums(counts > 0) >= 10]
 
-# 过滤低表达基因
+# Filter low-expression genes
 bcell <- subset(bcell, features = genes_to_keep)
 
 
 
-### 3. 数据标准化（LogNormalize方法）
+### 3. Data normalization (LogNormalize method)
 bcell <- NormalizeData(
   object = bcell,
-  normalization.method = "LogNormalize",  # 单细胞常用标准化方法
-  scale.factor = 10000                    # 缩放因子，默认值
+  normalization.method = "LogNormalize",  # commonly used normalization method for single-cell data
+  scale.factor = 10000                    # scale factor, default value
 )
 
 
 
-### 4. 选取目标非编码RNA，计算其与所有mRNA的Spearman相关性
-# 提取标准化后的表达矩阵（行=基因，列=细胞）
-exp_matrix <- GetAssayData(bcell, assay = "RNA", layer = "data")  # 对数转换后的数据
+### 4. Select the target non-coding RNAs and compute their Spearman correlation with all mRNAs
+# Extract the normalized expression matrix (rows = genes, columns = cells)
+exp_matrix <- GetAssayData(bcell, assay = "RNA", layer = "data")  # log-transformed data
 
-# 定义目标非编码RNA列表
+# Define the list of target non-coding RNAs
 target_ncRNAs <- c("7SK.4","ENSG00000280441","ENSG00000278996","ENSG00000257322","ENSG00000289100","ENSG00000272256","ENSG00000272211","CHASERR","ENSG00000289474","ENSG00000287351","ANKRD36BP1","ENSG00000265987","TALAM1","ENSG00000289380"
 
                     )
 
-# 创建空列表存储所有结果
+# Create an empty list to store all results
 all_results <- list()
 
-# 循环处理每个lncRNA ------------------------------------------------------------
-# 使用for循环遍历目标lncRNA列表中的每个元素
-# 初始化计数器和总数统计
-total_ncRNAs <- length(target_ncRNAs)  # 获取目标ncRNA总数
-processed_count <- 0                   # 初始化已处理计数器
+# Loop over each lncRNA ------------------------------------------------------------
+# Use a for loop to iterate over each element of the target lncRNA list
+# Initialize the counter and total count
+total_ncRNAs <- length(target_ncRNAs)  # get the total number of target ncRNAs
+processed_count <- 0                   # initialize the processed counter
 
-# 循环处理每个ncRNA ------------------------------------------------------------
+# Loop over each ncRNA ------------------------------------------------------------
 for (ncRNA in target_ncRNAs) {
-  # 更新计数器
+  # Update the counter
   processed_count <- processed_count + 1
   
-  # 调试信息：显示当前处理进度
-  message("\n正在处理第 ", processed_count, "/", total_ncRNAs, " 个ncRNA: ", ncRNA,
+  # Debug info: show the current processing progress
+  message("\nProcessing ncRNA ", processed_count, "/", total_ncRNAs, ": ", ncRNA,
           " (", format(Sys.time(), "%Y-%m-%d %H:%M:%S"), ")")
   
-  # 第一步：数据校验 -----------------------------------------------------------
+  # Step 1: Data validation -----------------------------------------------------------
   if (!ncRNA %in% rownames(exp_matrix)) {
-    warning_msg <- paste("目标RNA", ncRNA, "不在表达矩阵中，已跳过")
-    # 调试信息：带编号的警告提示
-    message("!! 警告 [", processed_count, "/", total_ncRNAs, "]: ", warning_msg)
+    warning_msg <- paste("Target RNA", ncRNA, "is not in the expression matrix, skipped")
+    # Debug info: numbered warning message
+    message("!! Warning [", processed_count, "/", total_ncRNAs, "]: ", warning_msg)
     warning(warning_msg)
     next
   }
   
-  # 调试信息：开始计算提示
-  message("√ 开始计算相关性...")
+  # Debug info: calculation start message
+  message("√ Starting correlation calculation...")
   
-  # 第二步：计算相关性 ---------------------------------------------------------
+  # Step 2: Compute correlations ---------------------------------------------------------
   cor_results <- psych::corr.test(
     x = t(as.matrix(exp_matrix)),
     y = as.vector(exp_matrix[ncRNA, ]),
@@ -90,54 +90,54 @@ for (ncRNA in target_ncRNAs) {
     adjust = "none"
   )
   
-  # 检查 cor_results 结果的长度
-  message("调试信息：cor_results$r 行数: ", length(cor_results$r))
-  message("调试信息：cor_results$p 行数: ", length(cor_results$p))
-  message("调试信息：exp_matrix 列数: ", ncol(exp_matrix))
+  # Check the length of the cor_results results
+  message("Debug info: number of rows in cor_results$r: ", length(cor_results$r))
+  message("Debug info: number of rows in cor_results$p: ", length(cor_results$p))
+  message("Debug info: number of columns in exp_matrix: ", ncol(exp_matrix))
   
   if (length(cor_results$r) != nrow(exp_matrix) || length(cor_results$p) != nrow(exp_matrix)) {
-    warning("cor_results 长度与 exp_matrix 列数不匹配，跳过当前 ncRNA: ", ncRNA)
+    warning("cor_results length does not match the number of columns in exp_matrix, skipping the current ncRNA: ", ncRNA)
     next
   }
   
-  # 第三步：整理结果 -----------------------------------------------------------
+  # Step 3: Organize results -----------------------------------------------------------
   result_df <- data.frame(
-    ncRNA = rep(ncRNA, nrow(exp_matrix)),  # 确保长度一致
-    gene = rownames(exp_matrix),           # 使用基因名，确保行数一致
-    rho = as.vector(cor_results$r),        # 确保转换为向量
-    p.value = as.vector(cor_results$p)     # 确保转换为向量
+    ncRNA = rep(ncRNA, nrow(exp_matrix)),  # make sure the lengths are consistent
+    gene = rownames(exp_matrix),           # use gene names to make sure the row counts are consistent
+    rho = as.vector(cor_results$r),        # make sure it is converted to a vector
+    p.value = as.vector(cor_results$p)     # make sure it is converted to a vector
   )
   
-  # 检查 result_df 的行数
-  message("调试信息：result_df 行数: ", nrow(result_df))
+  # Check the number of rows in result_df
+  message("Debug info: number of rows in result_df: ", nrow(result_df))
   
-  # 第四步：多重检验校正 -------------------------------------------------------
+  # Step 4: Multiple-testing correction -------------------------------------------------------
   result_df$FDR <- p.adjust(result_df$p.value, method = "BH")
   
-  # 检查显著基因数
-  message("调试信息：显著基因数 (FDR < 0.1): ", 
+  # Check the number of significant genes
+  message("Debug info: number of significant genes (FDR < 0.1): ", 
           sum(result_df$FDR < 0.1, na.rm = TRUE))
   
-  # 第五步：筛选显著结果 -------------------------------------------------------
+  # Step 5: Filter significant results -------------------------------------------------------
   coexpressed_genes <- result_df %>%
     dplyr::filter(abs(rho) > 0.4 & FDR < 0.1) %>%
     dplyr::arrange(desc(abs(rho)))
   
-  # 检查 coexpressed_genes 的行数
-  message("调试信息：筛选后保留基因数: ", nrow(coexpressed_genes),
+  # Check the number of rows in coexpressed_genes
+  message("Debug info: number of genes retained after filtering: ", nrow(coexpressed_genes),
           " (|rho|>0.4 & FDR<0.1)")
   
-  # 第六步：存储结果 -----------------------------------------------------------
+  # Step 6: Store results -----------------------------------------------------------
   all_results[[ncRNA]] <- coexpressed_genes
   
-  # 调试信息：当前处理完成
-  message("√ 处理完成！耗时: ", 
-          round(system.time({})[3], 2), " 秒")  # 此处可添加实际耗时统计
+  # Debug info: current processing finished
+  message("√ Done! Elapsed time: ", 
+          round(system.time({})[3], 2), " s")  # actual timing statistics can be added here
 }
-# 合并所有结果
+# Merge all results
 final_results <- do.call(rbind, all_results)
 
-# 输出最终结果
+# Output the final results
 write.csv(final_results, "/root/union2/cellmarker/B/all_coexpressed_genes.csv", row.names = FALSE)
 
 
@@ -148,96 +148,96 @@ write.csv(final_results, "/root/union2/cellmarker/B/all_coexpressed_genes.csv", 
 ##################################################################################################################################################
 ##################################################################################################################################################
 ##################################################################################################################################################
-# 正式运行版本
-# 这个版本的共表达分析，是仅在表达出相关基因的细胞中进行分析，理应更为精确
+# Production version
+# In this version, co-expression analysis is performed only in cells expressing the gene of interest, which should be more precise
 
 
 
-# 共表达分析
+# Co-expression analysis
 
-# 加载所需R包
-library(Seurat)        # 单细胞数据处理
-library(dplyr)         # 数据操作
-library(psych)         # 相关性计算
+# Load required R packages
+library(Seurat)        # single-cell data processing
+library(dplyr)         # data manipulation
+library(psych)         # correlation calculation
 
-### 1. 导入B细胞单细胞表达矩阵数据（假设为Seurat对象）
-# 读取全部单细胞数据（示例：B_cell_seurat.rds）
+### 1. Import the B cell single-cell expression matrix (assumed to be a Seurat object)
+# Read all single-cell data (example: B_cell_seurat.rds)
 bcell <- readRDS("/root/union2/tezheng/objzhushiwanbi_geneanno1_50new.rds")
 
-# 筛选其中B细胞表达数据
+# Select the B cell expression data
 bcell <- subset(bcell, subset = celltype2 == "B cell")
 
-# 检查数据：确保表达矩阵存在且为非空
-# 假设原始数据存储在RNA assay中，counts为未标准化矩阵
+# Check the data: make sure the expression matrix exists and is non-empty
+# Assume the raw data are stored in the RNA assay, and counts is the unnormalized matrix
 DefaultAssay(bcell) <- "RNA"
 
 
 
-### 2. 过滤低表达基因（保留在至少10个细胞中表达的基因）
-# 提取 counts 矩阵
+### 2. Filter low-expression genes (keep genes expressed in at least 10 cells)
+# Extract the counts matrix
 counts <- GetAssayData(bcell, assay = "RNA", layer = "counts")
 
-# 筛选在至少10个细胞中表达的基因
+# Select genes expressed in at least 10 cells
 genes_to_keep <- rownames(counts)[Matrix::rowSums(counts > 0) >= 10]
 
-# 过滤低表达基因
+# Filter low-expression genes
 bcell <- subset(bcell, features = genes_to_keep)
 
 
 
-### 3. 数据标准化（LogNormalize方法）
+### 3. Data normalization (LogNormalize method)
 bcell <- NormalizeData(
   object = bcell,
-  normalization.method = "LogNormalize",  # 单细胞常用标准化方法
-  scale.factor = 10000                    # 缩放因子，默认值
+  normalization.method = "LogNormalize",  # commonly used normalization method for single-cell data
+  scale.factor = 10000                    # scale factor, default value
 )
 
 
 
-### 4. 选取目标非编码RNA，计算其与所有mRNA的Spearman相关性
-# 提取标准化后的表达矩阵（行=基因，列=细胞）
-exp_matrix <- GetAssayData(bcell, assay = "RNA", layer = "data")  # 对数转换后的数据
+### 4. Select the target non-coding RNAs and compute their Spearman correlation with all mRNAs
+# Extract the normalized expression matrix (rows = genes, columns = cells)
+exp_matrix <- GetAssayData(bcell, assay = "RNA", layer = "data")  # log-transformed data
 
-# 定义目标非编码RNA列表
+# Define the list of target non-coding RNAs
 target_ncRNAs <- c("7SK.4","ENSG00000280441","ENSG00000278996","ENSG00000257322","ENSG00000289100","ENSG00000272256","ENSG00000272211","CHASERR","ENSG00000289474","ENSG00000287351","ANKRD36BP1","ENSG00000265987","TALAM1","ENSG00000289380"
                    
 )
 
-# 创建空列表存储所有结果
+# Create an empty list to store all results
 all_results <- list()
 
-# 循环处理每个lncRNA ------------------------------------------------------------
-# 使用for循环遍历目标lncRNA列表中的每个元素
-# 初始化计数器和总数统计
-total_ncRNAs <- length(target_ncRNAs)  # 获取目标ncRNA总数
-processed_count <- 0                   # 初始化已处理计数器
+# Loop over each lncRNA ------------------------------------------------------------
+# Use a for loop to iterate over each element of the target lncRNA list
+# Initialize the counter and total count
+total_ncRNAs <- length(target_ncRNAs)  # get the total number of target ncRNAs
+processed_count <- 0                   # initialize the processed counter
 
-# 循环处理每个ncRNA ------------------------------------------------------------
+# Loop over each ncRNA ------------------------------------------------------------
 for (ncRNA in target_ncRNAs) {
-  # 更新计数器
+  # Update the counter
   processed_count <- processed_count + 1
   
-  # 每一个循环都要筛选出表达该ncRNA的细胞亚群
+  # In each iteration, select the cell subpopulation expressing this ncRNA
   expressed_cells <- which(exp_matrix[ncRNA, ] > 0)
   sub_matrix <- exp_matrix[, expressed_cells]
   
-  # 调试信息：显示当前处理进度
-  message("\n正在处理第 ", processed_count, "/", total_ncRNAs, " 个ncRNA: ", ncRNA,
+  # Debug info: show the current processing progress
+  message("\nProcessing ncRNA ", processed_count, "/", total_ncRNAs, ": ", ncRNA,
           " (", format(Sys.time(), "%Y-%m-%d %H:%M:%S"), ")")
   
-  # 第一步：数据校验 -----------------------------------------------------------
+  # Step 1: Data validation -----------------------------------------------------------
   if (!ncRNA %in% rownames(sub_matrix)) {
-    warning_msg <- paste("目标RNA", ncRNA, "不在表达矩阵中，已跳过")
-    # 调试信息：带编号的警告提示
-    message("!! 警告 [", processed_count, "/", total_ncRNAs, "]: ", warning_msg)
+    warning_msg <- paste("Target RNA", ncRNA, "is not in the expression matrix, skipped")
+    # Debug info: numbered warning message
+    message("!! Warning [", processed_count, "/", total_ncRNAs, "]: ", warning_msg)
     warning(warning_msg)
     next
   }
   
-  # 调试信息：开始计算提示
-  message("√ 开始计算相关性...")
+  # Debug info: calculation start message
+  message("√ Starting correlation calculation...")
   
-  # 第二步：计算相关性 ---------------------------------------------------------
+  # Step 2: Compute correlations ---------------------------------------------------------
   cor_results <- psych::corr.test(
     x = t(as.matrix(sub_matrix)),
     y = as.vector(sub_matrix[ncRNA, ]),
@@ -245,54 +245,54 @@ for (ncRNA in target_ncRNAs) {
     adjust = "none"
   )
   
-  # 检查 cor_results 结果的长度
-  message("调试信息：cor_results$r 行数: ", length(cor_results$r))
-  message("调试信息：cor_results$p 行数: ", length(cor_results$p))
-  message("调试信息：sub_matrix 列数: ", ncol(sub_matrix))
+  # Check the length of the cor_results results
+  message("Debug info: number of rows in cor_results$r: ", length(cor_results$r))
+  message("Debug info: number of rows in cor_results$p: ", length(cor_results$p))
+  message("Debug info: number of columns in sub_matrix: ", ncol(sub_matrix))
   
   if (length(cor_results$r) != nrow(sub_matrix) || length(cor_results$p) != nrow(sub_matrix)) {
-    warning("cor_results 长度与 sub_matrix 列数不匹配，跳过当前 ncRNA: ", ncRNA)
+    warning("cor_results length does not match the number of columns in sub_matrix, skipping the current ncRNA: ", ncRNA)
     next
   }
   
-  # 第三步：整理结果 -----------------------------------------------------------
+  # Step 3: Organize results -----------------------------------------------------------
   result_df <- data.frame(
-    ncRNA = rep(ncRNA, nrow(sub_matrix)),  # 确保长度一致
-    gene = rownames(sub_matrix),           # 使用基因名，确保行数一致
-    rho = as.vector(cor_results$r),        # 确保转换为向量
-    p.value = as.vector(cor_results$p)     # 确保转换为向量
+    ncRNA = rep(ncRNA, nrow(sub_matrix)),  # make sure the lengths are consistent
+    gene = rownames(sub_matrix),           # use gene names to make sure the row counts are consistent
+    rho = as.vector(cor_results$r),        # make sure it is converted to a vector
+    p.value = as.vector(cor_results$p)     # make sure it is converted to a vector
   )
   
-  # 检查 result_df 的行数
-  message("调试信息：result_df 行数: ", nrow(result_df))
+  # Check the number of rows in result_df
+  message("Debug info: number of rows in result_df: ", nrow(result_df))
   
-  # 第四步：多重检验校正 -------------------------------------------------------
+  # Step 4: Multiple-testing correction -------------------------------------------------------
   result_df$FDR <- p.adjust(result_df$p.value, method = "BH")
   
-  # 检查显著基因数
-  message("调试信息：显著基因数 (FDR < 0.1): ", 
+  # Check the number of significant genes
+  message("Debug info: number of significant genes (FDR < 0.1): ", 
           sum(result_df$FDR < 0.1, na.rm = TRUE))
   
-  # 第五步：筛选显著结果 -------------------------------------------------------
+  # Step 5: Filter significant results -------------------------------------------------------
   coexpressed_genes <- result_df %>%
     dplyr::filter(abs(rho) > 0.4 & FDR < 0.1) %>%
     dplyr::arrange(desc(abs(rho)))
   
-  # 检查 coexpressed_genes 的行数
-  message("调试信息：筛选后保留基因数: ", nrow(coexpressed_genes),
+  # Check the number of rows in coexpressed_genes
+  message("Debug info: number of genes retained after filtering: ", nrow(coexpressed_genes),
           " (|rho|>0.4 & FDR<0.1)")
   
-  # 第六步：存储结果 -----------------------------------------------------------
+  # Step 6: Store results -----------------------------------------------------------
   all_results[[ncRNA]] <- coexpressed_genes
   
-  # 调试信息：当前处理完成
-  message("√ 处理完成！耗时: ", 
-          round(system.time({})[3], 2), " 秒")  # 此处可添加实际耗时统计
+  # Debug info: current processing finished
+  message("√ Done! Elapsed time: ", 
+          round(system.time({})[3], 2), " s")  # actual timing statistics can be added here
 }
-# 合并所有结果
+# Merge all results
 final_results <- do.call(rbind, all_results)
 
-# 输出最终结果
+# Output the final results
 write.csv(final_results, "/root/union2/cellmarker/B/filtered_all_coexpressed_genes.csv", row.names = FALSE)
 
 
@@ -300,11 +300,11 @@ write.csv(final_results, "/root/union2/cellmarker/B/filtered_all_coexpressed_gen
 ##################################################################################################################################################
 ##################################################################################################################################################
 ##################################################################################################################################################
-# 需要对计算出的共表达模块进行2次筛选，选择 强相关、正相关的基因
+# The computed co-expression modules need a second round of filtering, selecting strongly and positively correlated genes
 
-# 1. 从本地D盘读取文件 filtered_all_coexpressed_genes.csv
+# 1. Read the file filtered_all_coexpressed_genes.csv from the local D drive
 
-# 2. 文件内部格式如下，有5列，这是头部内容
+# 2. The file has the following format, with 5 columns; this is the header content
 "ncRNA","gene","rho","p.value","FDR"
 "7SK.4","7SK.4",1,0,0
 "7SK.4","MT-ATP6",-0.60518009627345,0,0

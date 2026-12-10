@@ -1,21 +1,21 @@
-# 目的：阶段1.5第2步的第一部分——在baseline空间(theta=0)上做粗分辨率聚类，
-# 目标~6-8个簇，供后续用marker基因贴粗标签(兼作cLISI热身参考标签)。
+# Purpose: Stage 1.5, step 2, part 1 - coarse-resolution clustering on the baseline space (theta=0),
+# targeting ~6-8 clusters, to be labeled with marker genes later as coarse labels (also serving as the reference labels for a cLISI warm-up).
 #
-# 设计说明：
-# - 复用01_theta_grid阶段已保存的embedding_theta0_dims30.rds(30维)，不重新跑RunHarmony，节省约7分钟。
-# - 先FindNeighbors一次(耗时步骤)，再对多个候选低resolution分别跑FindClusters(便宜，复用同一个neighbor graph)，
-#   一次扫描找到产出簇数最接近6-8的resolution，避免多次重跑FindNeighbors。
-# - k.param=50延续01阶段复现原始聚类时的参数，保持方法一致性。
+# Design notes:
+# - Reuse the embedding_theta0_dims30.rds (30 dims) saved in the 01_theta_grid stage; do not rerun RunHarmony, saving ~7 minutes.
+# - Run FindNeighbors once (the expensive step), then run FindClusters for several low-resolution candidates (cheap, reusing the same neighbor graph),
+#   so one sweep finds the resolution giving a cluster count closest to 6-8, avoiding repeated FindNeighbors runs.
+# - k.param=50 continues the parameter used when reproducing the original clustering in stage 01, keeping the method consistent.
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 library(Seurat)
 library(dplyr)
 
 set.seed(42)
-options(future.globals.maxSize = 4 * 1024^3)  # 30维近邻计算通过future并行传输对象超过默认500MB上限，调到4GB
+options(future.globals.maxSize = 4 * 1024^3)  # 30-dim neighbor computation transfers objects above the default 500MB limit via future parallel; raised to 4GB
 
 obj_path <- file.path(PROJECT_ROOT, "20250106harmony_decompressed.rds")
 emb_path <- file.path(PROJECT_ROOT, "rerun/01_theta_grid/results/embedding_theta0_dims30.rds")
@@ -24,11 +24,11 @@ out_dir  <- file.path(PROJECT_ROOT, "rerun/02_clisi_theta_select/results")
 resolution_candidates <- c(0.05, 0.1, 0.15, 0.2, 0.3, 0.4)
 
 t0 <- Sys.time()
-cat("开始读取Seurat对象:", format(t0), "\n")
+cat("Start reading Seurat object:", format(t0), "\n")
 seurat_obj <- readRDS(obj_path)
-cat("读取完成，用时:", format(Sys.time() - t0), "\n")
+cat("Reading finished, elapsed:", format(Sys.time() - t0), "\n")
 
-cat("读取theta0(30维)embedding:", emb_path, "\n")
+cat("Reading theta0 (30 dims) embedding:", emb_path, "\n")
 emb_theta0 <- readRDS(emb_path)
 stopifnot(identical(rownames(emb_theta0), colnames(seurat_obj)))
 
@@ -38,10 +38,10 @@ seurat_obj[["harmony_theta0_baseline"]] <- CreateDimReducObject(
   assay = DefaultAssay(seurat_obj)
 )
 
-cat("\n开始FindNeighbors(reduction=harmony_theta0_baseline, dims=1:30, k.param=50)\n")
+cat("\nStart FindNeighbors(reduction=harmony_theta0_baseline, dims=1:30, k.param=50)\n")
 t_nn <- Sys.time()
 seurat_obj <- FindNeighbors(seurat_obj, reduction = "harmony_theta0_baseline", dims = 1:30, k.param = 50)
-cat("FindNeighbors完成，用时:", format(Sys.time() - t_nn), "\n")
+cat("FindNeighbors finished, elapsed:", format(Sys.time() - t_nn), "\n")
 
 res_summary <- list()
 for (res in resolution_candidates) {
@@ -49,7 +49,7 @@ for (res in resolution_candidates) {
   seurat_obj <- FindClusters(seurat_obj, resolution = res, algorithm = 1)
   col_name <- paste0("RNA_snn_res.", res)
   n_clusters <- length(unique(seurat_obj@meta.data[[col_name]]))
-  cat("resolution =", res, " -> ", n_clusters, "个簇，用时:", format(Sys.time() - t_res), "\n")
+  cat("resolution =", res, " -> ", n_clusters, "clusters, elapsed:", format(Sys.time() - t_res), "\n")
   res_summary[[as.character(res)]] <- data.frame(resolution = res, n_clusters = n_clusters)
 }
 
@@ -57,10 +57,10 @@ summary_df <- do.call(rbind, res_summary)
 rownames(summary_df) <- NULL
 write.csv(summary_df, file.path(out_dir, "coarse_resolution_scan.csv"), row.names = FALSE)
 
-cat("\n=== resolution扫描结果 ===\n")
+cat("\n=== resolution sweep results ===\n")
 print(summary_df)
 
 saveRDS(seurat_obj, file.path(out_dir, "baseline_theta0_coarse_candidates.rds"))
-cat("\n已保存:", file.path(out_dir, "baseline_theta0_coarse_candidates.rds"), "\n")
+cat("\nSaved:", file.path(out_dir, "baseline_theta0_coarse_candidates.rds"), "\n")
 
-cat("\n全部完成，总用时:", format(Sys.time() - t0), "\n")
+cat("\nAll done, total elapsed:", format(Sys.time() - t0), "\n")

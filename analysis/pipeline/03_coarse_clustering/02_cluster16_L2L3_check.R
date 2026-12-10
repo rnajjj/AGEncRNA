@@ -1,9 +1,9 @@
-# 目的：裁决簇16(1173细胞，原marker判断Basophil/Mast，CellTypist L1众数判Progenitor cell)的归属，
-# 查看CellTypist L2/L3对这个簇具体给出的标签，判断AIFI模型有没有更细粒度的Basophil/Mast相关标签。
+# Purpose: adjudicate the identity of cluster 16 (1173 cells; markers suggested Basophil/Mast, CellTypist L1 majority vote says Progenitor cell),
+# inspect the specific L2/L3 labels CellTypist gives this cluster to see whether the AIFI model has finer-grained Basophil/Mast-related labels.
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 library(Seurat)
 library(dplyr)
@@ -23,33 +23,33 @@ ct_pred$barcode <- rownames(ct_pred)
 
 merged <- merge(cluster_meta, ct_pred, by = "barcode")
 sub16 <- merged[merged$cluster == "16", ]
-cat("簇16细胞数:", nrow(sub16), "\n\n")
+cat("Cluster 16 cell count:", nrow(sub16), "\n\n")
 
-cat("=== L1标签分布 ===\n")
+cat("=== L1 label distribution ===\n")
 print(round(prop.table(table(sub16$celltypist_L1)) * 100, 1))
 
-cat("\n=== L2标签分布 ===\n")
+cat("\n=== L2 label distribution ===\n")
 print(round(prop.table(table(sub16$celltypist_L2)) * 100, 1))
 
-cat("\n=== L3标签分布 ===\n")
+cat("\n=== L3 label distribution ===\n")
 print(round(prop.table(table(sub16$celltypist_L3)) * 100, 1))
 
-cat("\n=== 置信度中位数 ===\n")
+cat("\n=== Median confidence ===\n")
 cat("L1_conf:", median(sub16$celltypist_L1_conf), "\n")
 cat("L2_conf:", median(sub16$celltypist_L2_conf), "\n")
 cat("L3_conf:", median(sub16$celltypist_L3_conf), "\n")
 
-# 检查AIFI模型是否含有Basophil/Mast相关标签
-cat("\n=== AIFI模型标签体系中是否存在Basophil/Mast相关标签 ===\n")
+# Check whether the AIFI model contains Basophil/Mast-related labels
+cat("\n=== Does the AIFI model label scheme contain Basophil/Mast-related labels? ===\n")
 model_dir <- file.path(PROJECT_ROOT, "pbmc_refer")
-cat("(通过全体细胞的L2/L3标签取值范围检查，若模型体系里根本没有这类标签，本簇不可能被判成这类)\n")
+cat("(Checked via the range of L2/L3 label values across all cells; if the model scheme has no such label, this cluster cannot be assigned to it)\n")
 all_l2 <- unique(merged$celltypist_L2)
 all_l3 <- unique(merged$celltypist_L3)
-cat("L2标签里含Baso/Mast相关关键词的:", paste(grep("Baso|Mast", all_l2, value=TRUE, ignore.case=TRUE), collapse=", "), "\n")
-cat("L3标签里含Baso/Mast相关关键词的:", paste(grep("Baso|Mast", all_l3, value=TRUE, ignore.case=TRUE), collapse=", "), "\n")
-cat("L2标签里含Progenitor相关关键词的:", paste(grep("Progenitor|HSC|CD34", all_l2, value=TRUE, ignore.case=TRUE), collapse=", "), "\n")
-cat("L3标签里含Progenitor相关关键词的:", paste(grep("Progenitor|HSC|CD34", all_l3, value=TRUE, ignore.case=TRUE), collapse=", "), "\n")
+cat("L2 labels containing Baso/Mast-related keywords:", paste(grep("Baso|Mast", all_l2, value=TRUE, ignore.case=TRUE), collapse=", "), "\n")
+cat("L3 labels containing Baso/Mast-related keywords:", paste(grep("Baso|Mast", all_l3, value=TRUE, ignore.case=TRUE), collapse=", "), "\n")
+cat("L2 labels containing Progenitor-related keywords:", paste(grep("Progenitor|HSC|CD34", all_l2, value=TRUE, ignore.case=TRUE), collapse=", "), "\n")
+cat("L3 labels containing Progenitor-related keywords:", paste(grep("Progenitor|HSC|CD34", all_l3, value=TRUE, ignore.case=TRUE), collapse=", "), "\n")
 
 write.csv(sub16, file.path(PROJECT_ROOT, "rerun/03_coarse_clustering/results/cluster16_celltypist_detail.csv"), row.names = FALSE)
 
-cat("\n全部完成，用时:", format(Sys.time() - t0), "\n")
+cat("\nAll done, elapsed:", format(Sys.time() - t0), "\n")

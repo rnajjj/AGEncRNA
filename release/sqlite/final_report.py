@@ -41,36 +41,36 @@ result={'status':'PASS','release':release.name,'archive':archive.name,
         'edge':'PASS desktop1440/mobile390; atlas and candidate workflows',
         'backend_equivalence':reports['comparison']['status']}
 (REPORTS/'final-status.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
-lines=['# SQLite独立发布版验收与对照','',
-       '已完成独立发布包，原MySQL代码、数据库配置及服务保留。两个版本均已启动。','',
-       f'- SQLite：http://127.0.0.1:8001/agencrna/homepage/',
-       f'- MySQL：http://127.0.0.1:8000/agencrna/homepage/',
-       f'- 发布目录：`releases/{release.name}/`',
-       f'- 迁移文件：`releases/{archive.name}`（{archive.stat().st_size/1024/1024:.2f} MiB），旁边提供SHA256文件。','',
-       '## 数据、功能与迁移','',
-       '607,079细胞、26,634条marker、19条候选关联、3,800条搭档及53,006条富集结果逐字段核对一致；38张候选图片和marker TSV与源文件一致。',
-       'MySQL/SQLite对照未发现已测试的数据、筛选、分页或排序差异。SQLite文字marker排序使用NOCASE兼容现有ASCII标签。',
-       '最终同一个ZIP已在Windows和WSL Ubuntu使用start.bat/start.sh完成离线启动、停止、中文及空格路径迁移、环境重建和再次启动；迁移前后数据库哈希不变。两个测试实例均已停止。',
-       '运行目录采用按位置、解释器和依赖生成的独立环境标识，迁移时不需要重命名或删除旧环境。',
-       'Edge桌面/手机图表、过滤、CSV下载和导航通过。Chrome受到机器强制配置目录策略限制，无法隔离启动，明确列为阻塞，未算作通过。','',
-       '## 查询速度','',
-       '同一Python/Django版本，每项预热1次后测量5次的中位数；两个后端关闭DEBUG查询记录，未改原服务设置。',
-       '| 后端操作 | MySQL（毫秒） | SQLite（毫秒） |','|---|---:|---:|']
+lines=['# SQLite standalone release acceptance and comparison','',
+       'The standalone release package is complete; the original MySQL code, database configuration and service are retained. Both versions have been started.','',
+       f'- SQLite: http://127.0.0.1:8001/agencrna/homepage/',
+       f'- MySQL: http://127.0.0.1:8000/agencrna/homepage/',
+       f'- Release directory: `releases/{release.name}/`',
+       f'- Migration file: `releases/{archive.name}` ({archive.stat().st_size/1024/1024:.2f} MiB), with a SHA256 file alongside.','',
+       '## Data, features and migration','',
+       '607,079 cells, 26,634 markers, 19 candidate associations, 3,800 partners and 53,006 enrichment results were verified field by field with consistent results; the 38 candidate images and the marker TSV match the source files.',
+       'The MySQL/SQLite comparison found no differences in the tested data, filtering, pagination or sorting. SQLite text marker sorting uses NOCASE to be compatible with the existing ASCII labels.',
+       'The final single ZIP completed offline start, stop, migration to paths containing Chinese characters and spaces, environment rebuilding and restart on Windows and WSL Ubuntu with start.bat/start.sh; the database hash was unchanged before and after migration. Both test instances have been stopped.',
+       'The runtime directory uses an independent environment ID generated from location, interpreter and dependencies, so migration does not require renaming or deleting old environments.',
+       'Edge desktop/mobile figures, filtering, CSV download and navigation passed. Chrome is restricted by a machine-enforced profile directory policy and could not be launched in isolation; this is explicitly listed as a blocker and not counted as passed.','',
+       '## Query speed','',
+       'Same Python/Django version, median of 5 measurements after 1 warm-up per item; DEBUG query logging was turned off for both backends and the original service settings were not changed.',
+       '| Backend operation | MySQL (ms) | SQLite (ms) |','|---|---:|---:|']
 for name,values in reports['comparison']['timings'].items():
     lines.append(f"| {name} | {values['mysql']['median_ms']:.2f} | {values['sqlite']['median_ms']:.2f} |")
-lines += ['', 'SQLite的供者及marker查询较快，全体统计略慢；本次主要收益是去掉独立MySQL服务及部署时的数据导入。', '',
-          '### 独立记录的HTTP响应','',
-          '以下包含服务器和序列化开销，原站为Django开发服务，SQLite版为Waitress，不能把差异全归因于数据库。HTML/API响应时间不等于浏览器完整首屏时间。','',
-          '| 页面/API | MySQL原站（毫秒） | SQLite版（毫秒） |','|---|---:|---:|']
+lines += ['', 'SQLite donor and marker queries are faster and whole-cohort statistics slightly slower; the main benefit this time is removing the separate MySQL service and the data import during deployment.', '',
+          '### Independently recorded HTTP responses','',
+          'The following include server and serialization overhead; the original site uses the Django development server and the SQLite version uses Waitress, so the difference cannot be entirely attributed to the database. HTML/API response time is not equal to the full first-screen time in a browser.','',
+          '| Page/API | Original MySQL site (ms) | SQLite version (ms) |','|---|---:|---:|']
 http=reports['comparison']['http_timings_separate']
 for name in http['mysql_devserver']:
     lines.append(f"| {name} | {http['mysql_devserver'][name]['median_ms']:.2f} | {http['sqlite_waitress'][name]['median_ms']:.2f} |")
-lines += ['', '## 使用与范围','',
-          '迁移时复制ZIP并解压即可；Windows双击start.bat，Linux运行sh start.sh。目标机器需要64位Python3.12及venv/ensurepip；依赖已随包携带，无需联网下载。Python3.13未作为本次实际运行环境。',
-          '代码、数据、静态资源、离线安装包分目录存放，运行时文件全部在.runtime下，ZIP不包含虚拟环境、私有配置、研究对象或MySQL文件。',
-          '保留原始表达矩阵未导入的状态。当前为本地独立发布/对照版本，未更新正式站点；公网HTTPS、受支持依赖版本和地区网络仍需部署时另行验证。','',
-          '证据：full-data-verification.json、final-comparison/、browser/、relocation-windows-final3.json、relocation-linux-final3.json、final-status.json。历史失败与修复过程保留在原日志中，当前结果以上述最终文件为准。',
-          '原始操作记录：工作区根目录change.log。']
+lines += ['', '## Usage and scope','',
+          'To migrate, copy the ZIP and extract it; on Windows double-click start.bat, on Linux run sh start.sh. The target machine needs 64-bit Python 3.12 and venv/ensurepip; dependencies are carried in the package, with no network download needed. Python 3.13 was not an environment actually run this time.',
+          'Code, data, static resources and the offline installation packages are stored in separate directories, and all runtime files are under .runtime; the ZIP contains no virtual environment, private configuration, research objects or MySQL files.',
+          'The original state of the expression matrix not being imported is retained. This is currently a local standalone release/comparison version and the official site was not updated; public HTTPS, supported dependency versions and regional network conditions still need separate verification at deployment.','',
+          'Evidence: full-data-verification.json, final-comparison/, browser/, relocation-windows-final3.json, relocation-linux-final3.json, final-status.json. The history of failures and repairs is kept in the original logs; current results are as per the final files above.',
+          'Original operation record: change.log in the workspace root.']
 (REPORTS/'comparison.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
 audit(f'FINAL PASS: independent SQLite release {archive.name}, archiveSHA256={archive_hash}; actualfinalZIP Windows+LinuxwrapperrelocationPASS; EdgePASS; Chromepolicyblocked; MySQLunchanged; sites8000/8001HTTP200. Evidence=local_env/reports/sqlite-release/comparison.md.')
 print(json.dumps(result,indent=2))

@@ -1,17 +1,17 @@
-# 阶段6：把注释主判定层级从L3改为L2(据2026-08-20与用户讨论：L2粒度已能覆盖论文/数据库
-# 需要的亚型精细度，L3的ISG+/IL1B+等标签是细胞状态而非稳定身份，作为诊断工具保留，
-# 不作为最终发表粒度)。复用01脚本已经算好的L2/L3众数投票结果(all_lineages_L3_majority_vote.csv)，
-# 重新按L2占比>=70%判定置信度，并标注每个簇相对于所在大类桶是否为跨谱系污染。
+# Stage 6: switch the primary annotation level from L3 to L2 (per the 2026-08-20 discussion with the user: L2 granularity already covers the subtype
+# resolution needed by papers/databases; L3 labels such as ISG+/IL1B+ are cell states rather than stable identities, kept as a diagnostic tool,
+# not used as the final publication granularity). Reuses the L2/L3 majority-vote results already computed by script 01 (all_lineages_L3_majority_vote.csv),
+# re-determines confidence using an L2 share >=70%, and flags whether each cluster is cross-lineage contamination relative to its lineage bucket.
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 library(dplyr)
 
 df <- read.csv(file.path(PROJECT_ROOT, "rerun/07_fine_annotation/results/all_lineages_L3_majority_vote.csv"))
 
-# L2标签->大类谱系的映射，用于判断簇的CellTypist L2主标签是否跟它所在的大类桶谱系一致
+# Mapping of L2 label -> major lineage, used to judge whether a cluster's primary CellTypist L2 label is consistent with the lineage of its bucket
 l2_to_lineage <- function(l2) {
   case_when(
     grepl("CD4 T|CD8 T|Treg|MAIT|gdT|DN T|CD8aa|Proliferating T", l2) ~ "T_cell",
@@ -40,14 +40,14 @@ df <- df %>%
 
 write.csv(df, file.path(PROJECT_ROOT, "rerun/07_fine_annotation/results/all_lineages_L2_primary_final.csv"), row.names = FALSE)
 
-cat("=== 全部簇，L2为主判定 ===\n")
+cat("=== All clusters, L2 as primary call ===\n")
 print(as.data.frame(df), row.names = FALSE)
 
-cat("\n=== 跨谱系污染簇汇总(celltypist L2主标签谱系 != 所在大类桶) ===\n")
+cat("\n=== Cross-lineage contamination cluster summary (lineage of primary celltypist L2 label != lineage bucket) ===\n")
 contam <- df[df$cross_lineage_contamination, ]
 print(as.data.frame(contam[, c("lineage", "cluster", "n_cells", "celltypist_majority_L2", "celltypist_majority_L2_frac", "celltypist_L2_lineage")]), row.names = FALSE)
 
-cat("\n各大类桶内污染细胞数占比:\n")
+cat("\nShare of contaminating cells within each lineage bucket:\n")
 summary_by_lineage <- df %>%
   group_by(lineage) %>%
   summarise(

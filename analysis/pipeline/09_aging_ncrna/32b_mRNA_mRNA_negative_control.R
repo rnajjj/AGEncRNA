@@ -1,20 +1,20 @@
-# 阶段9.1结果异常排查：mRNA-mRNA阴性对照。
-# 背景：31号脚本结果显示，11个跑完的细胞类型里96%-99.7%的lncRNA都能找到FDR<0.05的
-#   显著mRNA搭档，中位数最佳|r|普遍0.77-0.96，比例高到不合常理，且流程与今天已两次
-#   出问题的27号脚本(XIST性别混杂、removeBatchEffect吸收年龄信号)高度相似，需要排查
-#   是否为某种全局性混杂artifact，而非真实的lncRNA特异共表达信号。
-# 做法：把"lncRNA目标集"换成"从mRNA背景池里随机抽取、数量相当的一批protein_coding基因"，
-#   其余流程(同一批filterByExpr/TMM/removeBatchEffect残差、同一个mRNA背景池、同一套
-#   Spearman+置换检验FDR)完全不变，跑一遍"mRNA找mRNA搭档"的阴性对照。
-# 逻辑：如果对照组(mRNA找mRNA)也呈现和31号脚本(mRNA找lncRNA)类似的高比例"显著"结果，
-#   说明问题不在lncRNA本身，而是这套小样本量(n=16-58)+海量候选基因(5000-15000个)的
-#   流程本身，在"挑最强的那个"这一步存在校准失效，几乎任何基因都能找到看似显著的搭档
-#   ——那31号脚本的结果不能被解读为"lncRNA可预测性强"的证据。
-# 命名沿用项目18号脚本(negative_control_sex_check)的阴性对照命名习惯。
+# Stage 9.1 troubleshooting of abnormal results: mRNA-mRNA negative control.
+# Background: script 31 shows that in the 11 completed cell types, 96%-99.7% of lncRNAs find a partner with FDR<0.05
+#   that is a significant mRNA; the median best |r| is generally 0.77-0.96, a proportion so high it is implausible, and the workflow is highly similar to script 27, which already had problems twice
+#   today (XIST sex confounding, removeBatchEffect absorbing the age signal), so it needs to be checked
+#   whether it is some global confounding artifact rather than a real lncRNA-specific co-expression signal.
+# Approach: replace the "lncRNA target set" with "a randomly drawn set of protein_coding genes of similar size from the mRNA background pool",
+#   keep the rest of the workflow (same filterByExpr/TMM/removeBatchEffect residuals, same mRNA background pool, same set of
+#   Spearman+permutation-test FDR) completely unchanged, and run a negative control of "mRNA finds mRNA partner".
+# Logic: if the control group (mRNA finds mRNA) also shows a similarly high proportion of "significant" results as script 31 (mRNA finds lncRNA),
+#   this indicates the problem is not in lncRNA itself but in this workflow with a small sample size (n=16-58) + a huge number of candidate genes (5000-15000),
+#   which itself has a calibration failure at the "pick the strongest one" step, so almost any gene can find a seemingly significant partner
+#   so the results of script 31 cannot be interpreted as evidence of "strong lncRNA predictability".
+# Naming follows the negative-control naming habit of project script 18 (negative_control_sex_check).
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 suppressPackageStartupMessages({
   library(edgeR)
@@ -41,8 +41,8 @@ raw <- readRDS(file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/pseudobulk/
 pseudobulk_list <- raw$pseudobulk
 donor_meta_list <- raw$donor_meta
 
-# 只对31号脚本里实际跑出结果的11个单元做对照，目标基因数量与31号脚本该单元的
-# n_lncRNA_tested对齐(读取master_summary_by_celltype.csv)
+# Run controls only on the 11 units that actually produced results in script 31; the number of target genes is aligned with that unit's
+# n_lncRNA_tested (read from master_summary_by_celltype.csv)
 master31 <- read.csv(file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/lncRNA_mRNA_correlation/master_summary_by_celltype.csv"))
 
 out_dir <- file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/lncRNA_mRNA_correlation_negctrl")
@@ -87,7 +87,7 @@ for (i in seq_len(nrow(master31))) {
   mrna_all <- intersect(rownames(logcpm_resid), protein_coding_genes)
   if (length(mrna_all) < n_target + 50) next
 
-  # 随机抽n_target个mRNA基因当"假目标"，剩余的当背景池(与31号脚本mRNA背景池规模对齐)
+  # Randomly draw n_target mRNA genes as "fake targets", the rest serve as the background pool (aligned with the size of the mRNA background pool in script 31)
   fake_target <- sample(mrna_all, n_target)
   mrna_bg <- setdiff(mrna_all, fake_target)
 
@@ -117,7 +117,7 @@ for (i in seq_len(nrow(master31))) {
   n_fdr05 <- sum(fdr < 0.05)
   n_fdr25 <- sum(fdr < 0.25)
   elapsed <- round(as.numeric(difftime(Sys.time(), t0, units = "secs")), 1)
-  cat(sprintf("[完成] %s (%.1fs, 阴性对照): n_donors=%d, mRNA背景=%d, 假目标=%d, FDR<0.05=%d(%.1f%%), FDR<0.25=%d(%.1f%%), best|r|中位数=%.3f, 最大=%.3f\n",
+  cat(sprintf("[done] %s (%.1fs, negative control): n_donors=%d, mRNA background=%d, fake targets=%d, FDR<0.05=%d(%.1f%%), FDR<0.25=%d(%.1f%%), best|r| median=%.3f, max=%.3f\n",
               u, elapsed, n, length(mrna_bg), length(fake_target), n_fdr05, 100 * n_fdr05 / length(fake_target),
               n_fdr25, 100 * n_fdr25 / length(fake_target), median(abs(best_r)), max(abs(best_r))))
 
@@ -134,6 +134,6 @@ master_tbl <- do.call(rbind, master_rows)
 write.csv(master_tbl, file.path(out_dir, "negctrl_master_summary_by_celltype.csv"), row.names = FALSE)
 
 total_elapsed <- round(as.numeric(difftime(Sys.time(), t_start_all, units = "mins")), 1)
-cat(sprintf("\n=== 阴性对照全部完成，总用时%.1f分钟 ===\n", total_elapsed))
+cat(sprintf("\n=== Negative control all finished, total time %.1f minutes ===\n", total_elapsed))
 print(master_tbl, row.names = FALSE)
-cat("\n完成。\n")
+cat("\nDone.\n")

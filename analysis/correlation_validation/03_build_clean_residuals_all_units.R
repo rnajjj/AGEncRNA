@@ -1,32 +1,32 @@
-# 第3步：把02号脚本验证过的预处理方式(不保护age，直接整体去batch+Sex)推广到全部
-# 合格分析单元，产出"干净残差矩阵"作为后续单基因相关性(04号脚本)和多基因群体分析
-# (通路打分/WGCNA/Elastic Net，05号及以后脚本)共用的基础，避免两条线各自重复预处理、
-# 口径不一致。
+# Step 3: extend the preprocessing validated in script 02 (do not protect age; directly remove batch+Sex as a whole) to all
+# eligible analysis units, producing "clean residual matrices" as the common basis for the later single-gene correlation (script 04) and multi-gene group analyses
+# (pathway scoring/WGCNA/Elastic Net, script 05 onward), avoiding duplicated preprocessing in the two lines of work and
+# inconsistent definitions.
 #
-# 处理流程(每个单元一致)：
-# 1. 捐献者过滤：gender已知 + n_cells>=20(沿用rerun/09_aging_ncRNA/31号脚本口径)
-# 2. filterByExpr用design=~Sex+exp_names判断基因表达量是否足够留存(不再含age项，
-#    因为后续不单独建模age)
-# 3. TMM归一化 + logCPM
-# 4. removeBatchEffect(batch=exp_names, batch2=Sex)，**不传design**——02号脚本已验证
-#    这个简单版本能把年龄主导的全局混杂(PC1=51.8%方差降到15.0%)一并清除，不需要
-#    单独保护/估计age
-# 5. mRNA/lncRNA基因清单：复用rerun/09_aging_ncRNA/31号脚本v2已修复的"双重注释symbol
-#    剔除"逻辑(同一gene symbol同时属于protein_coding和lncRNA biotype时，从lncRNA
-#    目标集里剔除，避免自相关污染)
-# 6. **新增**：lncRNA按检出率过滤——要求在>50%合格捐献者中raw count>0才保留，
-#    避免零膨胀导致Spearman相关系数被大量并列值(ties)扭曲(此前从未做过这步)。
-#    mRNA不做此过滤(protein_coding基因整体检出率高，filterByExpr的CPM阈值已经
-#    起到基本过滤作用)。
+# Workflow (identical for every unit):
+# 1. Donor filtering: gender known + n_cells>=20 (following the convention of script 31 in rerun/09_aging_ncRNA)
+# 2. filterByExpr uses design=~Sex+exp_names to decide whether gene expression is high enough to retain (no longer includes an age term,
+# because age is not modeled separately downstream)
+# 3. TMM normalization + logCPM
+# 4. removeBatchEffect(batch=exp_names, batch2=Sex), **without passing design** -- script 02 has verified
+#    that this simple version also removes the age-dominated global confounding (PC1 variance down from 51.8% to 15.0%), with no need to
+#    separately protect/estimate age
+# 5. mRNA/lncRNA gene lists: reuse the "dual-annotation symbol removal" logic already fixed in script 31 v2 of rerun/09_aging_ncRNA
+#    (when the same gene symbol belongs to both the protein_coding and lncRNA biotypes, it is removed from the lncRNA
+#    target set to avoid autocorrelation contamination)
+# 6. **New**: filter lncRNAs by detection rate -- require raw count>0 in >50% of eligible donors to retain,
+#    to avoid zero inflation distorting the Spearman correlation coefficients through many tied values (ties) (this step was never done before).
+#    mRNA is not filtered this way (protein_coding genes generally have high detection rates, and the filterByExpr CPM threshold
+#    already serves as basic filtering).
 #
-# 产出（每个单元一份）：
-#   results/clean_residuals/<unit>_residuals.rds  (基因x捐献者残差矩阵，mRNA+lncRNA都在内)
-#   results/clean_residuals/<unit>_gene_lists.rds (mrna_genes, lncrna_genes两个向量)
-# 汇总表：results/clean_residuals_summary.csv
+# Outputs (one per unit):
+#   results/clean_residuals/<unit>_residuals.rds  (gene x donor residual matrix, containing both mRNA and lncRNA)
+#   results/clean_residuals/<unit>_gene_lists.rds (two vectors: mrna_genes, lncrna_genes)
+# Summary table: results/clean_residuals_summary.csv
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 suppressPackageStartupMessages({
   library(edgeR)
@@ -46,17 +46,17 @@ LNCRNA_BIOTYPES <- c("lincRNA", "antisense", "processed_transcript", "sense_intr
 lncrna_genes_raw <- unique(annot$query_gene[annot$gene_biotype %in% LNCRNA_BIOTYPES])
 protein_coding_genes_raw <- unique(annot$query_gene[annot$gene_biotype == "protein_coding"])
 
-# 双重注释symbol剔除(沿用31号脚本v2已验证的修复逻辑)
+# Dual-annotation symbol removal (following the fix logic validated in script 31 v2)
 ambiguous_symbols <- intersect(protein_coding_genes_raw, lncrna_genes_raw)
 lncrna_genes_clean <- setdiff(lncrna_genes_raw, ambiguous_symbols)
-cat(sprintf("lncRNA目标集：全基因组注释%d个，剔除%d个双重注释symbol，剩%d个\n\n",
+cat(sprintf("lncRNA target set: %d genome-wide annotated, %d dual-annotation symbols removed, %d remaining\n\n",
             length(lncrna_genes_raw), length(ambiguous_symbols), length(lncrna_genes_clean)))
 
 sexchr <- read.csv(file.path(annot_dir, "sex_chromosome_genes.csv"))
 chrY_genes <- unique(sexchr$gene_name[sexchr$seqnames == "Y"])
 SEX_MARKER_EXCLUDE <- unique(c("XIST", chrY_genes))
 protein_coding_genes_clean <- setdiff(protein_coding_genes_raw, SEX_MARKER_EXCLUDE)
-cat(sprintf("mRNA背景池：protein_coding %d个，剔除性别标志基因%d个，剩%d个\n\n",
+cat(sprintf("mRNA background pool: %d protein_coding, %d sex-marker genes removed, %d remaining\n\n",
             length(protein_coding_genes_raw), length(protein_coding_genes_raw) - length(protein_coding_genes_clean),
             length(protein_coding_genes_clean)))
 
@@ -79,7 +79,7 @@ for (u in units) {
   keep <- dm$gender %in% c("F", "M") & dm$n_cells >= MIN_CELLS_PER_DONOR
   dm2 <- dm[keep, ]
   if (nrow(dm2) < MIN_DONORS_PER_UNIT) {
-    cat(sprintf("[跳过] %s: 合格捐献者仅%d个(<%d阈值)\n", u, nrow(dm2), MIN_DONORS_PER_UNIT))
+    cat(sprintf("[skipped] %s: only %d eligible donors (< threshold %d)\n", u, nrow(dm2), MIN_DONORS_PER_UNIT))
     next
   }
   dm2$Sex <- factor(dm2$gender, levels = c("F", "M"))
@@ -94,19 +94,19 @@ for (u in units) {
   y <- calcNormFactors(y, method = "TMM")
   logcpm <- cpm(y, log = TRUE)
 
-  # 关键步骤：不传design，直接整体去batch+Sex(02号脚本已验证)
+  # Key step: do not pass design; directly remove batch+Sex as a whole (validated in script 02)
   logcpm_resid <- removeBatchEffect(logcpm, batch = dm2$exp_names, batch2 = dm2$Sex)
 
   mrna_genes <- intersect(rownames(logcpm_resid), protein_coding_genes_clean)
   lncrna_genes_pre_detect <- intersect(rownames(logcpm_resid), lncrna_genes_clean)
 
-  # lncRNA检出率过滤：用原始raw counts(过滤后基因子集对应的行)算检出率
+  # lncRNA detection-rate filter: compute the detection rate from the raw counts (rows corresponding to the post-filter gene subset)
   raw_counts_kept <- pb2_raw[rownames(logcpm_resid), , drop = FALSE]
   detect_rate <- rowMeans(raw_counts_kept[lncrna_genes_pre_detect, , drop = FALSE] > 0)
   lncrna_genes_final <- lncrna_genes_pre_detect[detect_rate >= LNCRNA_DETECTION_RATE_MIN]
 
   if (length(mrna_genes) < 50 || length(lncrna_genes_final) < 5) {
-    cat(sprintf("[跳过] %s: mRNA=%d, lncRNA(检出率过滤后)=%d，太小无法分析\n",
+    cat(sprintf("[skipped] %s: mRNA=%d, lncRNA (after detection-rate filter)=%d, too small to analyze\n",
                 u, length(mrna_genes), length(lncrna_genes_final)))
     next
   }
@@ -118,7 +118,7 @@ for (u in units) {
                donor_meta = dm2),
           file.path(out_dir, paste0(unit_tag, "_gene_lists.rds")))
 
-  cat(sprintf("[完成] %s: n_donors=%d, mRNA=%d, lncRNA过滤前=%d, 检出率>=%.0f%%过滤后=%d(保留%.1f%%)\n",
+  cat(sprintf("[done] %s: n_donors=%d, mRNA=%d, lncRNA before filter=%d, after detection rate>=%.0f%% filter=%d (%.1f%% retained)\n",
               u, nrow(dm2), length(mrna_genes), length(lncrna_genes_pre_detect),
               100 * LNCRNA_DETECTION_RATE_MIN, length(lncrna_genes_final),
               100 * length(lncrna_genes_final) / length(lncrna_genes_pre_detect)))
@@ -134,6 +134,6 @@ for (u in units) {
 summary_tbl <- do.call(rbind, summary_rows)
 write.csv(summary_tbl, file.path(PROJECT_ROOT, "corre_test/results/clean_residuals_summary.csv"), row.names = FALSE)
 
-cat("\n=== 汇总 ===\n")
+cat("\n=== Summary ===\n")
 print(summary_tbl, row.names = FALSE)
-cat("\n已保存到:", out_dir, "\n完成。\n")
+cat("\nSaved to:", out_dir, "\nDone.\n")

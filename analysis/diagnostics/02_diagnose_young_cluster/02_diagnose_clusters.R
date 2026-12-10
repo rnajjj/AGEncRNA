@@ -1,10 +1,10 @@
-# 目的：量化诊断01阶段聚类结果中，哪些簇是"年龄单一/年轻独有"的候选簇，
-# 并对这些候选簇做批次构成、QC指标、marker基因三方面诊断，
-# 判断是真实生物学、批次残留信号、还是低质量细胞未滤干净。
+# Purpose: quantitatively diagnose which clusters in the stage-01 clustering result are "single-age / young-only" candidate clusters,
+# and diagnose these candidate clusters on three aspects: batch composition, QC metrics, and marker genes,
+# to decide whether they reflect real biology, residual batch signal, or low-quality cells that were not filtered out.
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 library(Seurat)
 library(dplyr)
@@ -14,14 +14,14 @@ in_path <- file.path(PROJECT_ROOT, "test/01_reproduce_original_clustering/result
 out_dir <- file.path(PROJECT_ROOT, "test/02_diagnose_young_cluster/results")
 
 t0 <- Sys.time()
-cat("开始读取:", format(t0), "\n")
+cat("Start reading:", format(t0), "\n")
 seurat_obj <- readRDS(in_path)
-cat("读取完成，用时:", format(Sys.time() - t0), "\n")
+cat("Read complete, elapsed:", format(Sys.time() - t0), "\n")
 
 md <- seurat_obj@meta.data
 md$age_numeric <- suppressWarnings(as.numeric(as.character(md$age)))
 
-## 1. 每个簇的年龄分布概况：均值、中位数、标准差、样本(人)数、样本占比最高的personid
+## 1. Age distribution overview per cluster: mean, median, standard deviation, number of samples (people), and the personid with the highest sample share
 cluster_age_summary <- md %>%
   group_by(seurat_clusters) %>%
   summarise(
@@ -39,8 +39,8 @@ cluster_age_summary <- md %>%
 
 write.csv(cluster_age_summary, file.path(out_dir, "cluster_age_summary.csv"), row.names = FALSE)
 
-## 2. 每个簇内，样本(sample_names)/批次(exp_names)的集中度：
-##    如果一个簇里 >=80% 的细胞来自同一个 sample_names 或 exp_names，高度可疑"批次残留"
+## 2. Concentration of samples (sample_names) / batches (exp_names) within each cluster:
+##    If >=80% of the cells in a cluster come from the same sample_names or exp_names, it is highly suspicious of "residual batch signal"
 cluster_sample_concentration <- md %>%
   count(seurat_clusters, sample_names) %>%
   group_by(seurat_clusters) %>%
@@ -65,18 +65,18 @@ cluster_concentration <- cluster_age_summary %>%
 
 write.csv(cluster_concentration, file.path(out_dir, "cluster_sample_batch_concentration.csv"), row.names = FALSE)
 
-## 3. 圈定候选簇：年龄标准差很小(几乎单一年龄/单一人) 且样本集中度高的簇
-##    标准：sd_age < 5 (几乎是同一年龄) 且 top_sample_pct > 50 (一半以上来自单个样本)
+## 3. Define candidate clusters: clusters with very small age SD (nearly a single age / single person) and high sample concentration
+##    Criteria: sd_age < 5 (almost the same age) and top_sample_pct > 50 (more than half from a single sample)
 candidate_clusters <- cluster_concentration %>%
   filter(sd_age < 5 | top_sample_pct > 50) %>%
   arrange(mean_age)
 
 write.csv(candidate_clusters, file.path(out_dir, "candidate_suspicious_clusters.csv"), row.names = FALSE)
 
-cat("候选可疑簇 (年龄单一/样本高度集中):\n")
+cat("Candidate suspicious clusters (single age / highly sample-concentrated):\n")
 print(candidate_clusters)
 
-## 4. 对候选簇做QC指标对比：候选簇 vs 其余细胞（同时列出全局中位数做参照）
+## 4. Compare QC metrics for candidate clusters: candidate clusters vs the remaining cells (with global medians listed as reference)
 qc_cols <- c("nCount_RNA", "nFeature_RNA", "percent.mt")
 md$cluster_group <- ifelse(md$seurat_clusters %in% candidate_clusters$seurat_clusters,
                             as.character(md$seurat_clusters), "other")
@@ -95,10 +95,10 @@ qc_summary <- md %>%
   arrange(cluster_group)
 
 write.csv(qc_summary, file.path(out_dir, "candidate_clusters_qc_summary.csv"), row.names = FALSE)
-cat("\nQC指标对比 (候选簇 vs other):\n")
+cat("\nQC metric comparison (candidate clusters vs other):\n")
 print(qc_summary)
 
-## 5. QC指标的小提琴图，候选簇 vs 其余细胞
+## 5. Violin plots of QC metrics, candidate clusters vs the remaining cells
 if (nrow(candidate_clusters) > 0) {
   seurat_obj$cluster_group <- md$cluster_group
   for (feat in qc_cols) {
@@ -108,16 +108,16 @@ if (nrow(candidate_clusters) > 0) {
   }
 }
 
-## 6. Marker基因：每个候选簇 vs 其余所有细胞
+## 6. Marker genes: each candidate cluster vs all remaining cells
 if (nrow(candidate_clusters) > 0) {
   Idents(seurat_obj) <- seurat_obj$seurat_clusters
   DefaultAssay(seurat_obj) <- "RNA"
   marker_list <- list()
   for (cl in candidate_clusters$seurat_clusters) {
-    cat("正在计算簇", cl, "的marker基因...\n")
+    cat("Computing marker genes for cluster", cl, "...\n")
     markers <- tryCatch(
       FindMarkers(seurat_obj, ident.1 = cl, only.pos = TRUE, min.pct = 0.25, logfc.threshold = 0.5),
-      error = function(e) { cat("  失败:", conditionMessage(e), "\n"); NULL }
+      error = function(e) { cat("  Failed:", conditionMessage(e), "\n"); NULL }
     )
     if (!is.null(markers)) {
       markers$cluster <- cl
@@ -132,4 +132,4 @@ if (nrow(candidate_clusters) > 0) {
   }
 }
 
-cat("\n全部完成，总用时:", format(Sys.time() - t0), "\n")
+cat("\nAll done, total elapsed:", format(Sys.time() - t0), "\n")

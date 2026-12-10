@@ -1,30 +1,30 @@
 
-# 加载需要的包
+# Load required packages
 library(Seurat)
 library(ggplot2)
 library(Matrix)
 library(dplyr)
 library(ggplot2)
 
-#自动注释细胞类型工具
+#Automatic cell type annotation tool
 library(SingleR)
 library(celldex)
 
-#注释基因类型，标注非编码RNA
+#Annotate gene types, labeling non-coding RNAs
 library(biomaRt)
-#去除双细胞
+#Remove doublets
 library(DoubletFinder)
 
-# 进度条
+# Progress bar
 library(progressr)
-# 数据整合
+# Data integration
 library(harmony)
 
 library(svglite)
 
 ####################################################################################################################################################
-# 1.读取数据
-# 第5批24个人___怀疑行数过多，导致读取失败？？？
+# 1. Read data
+# Batch 5: 24 individuals ___ suspect too many rows caused the read to fail???
 data_dir_part1 <- c("/root/database2/result1/110/53/SRR23698453/outs/filtered_feature_bc_matrix",
                     "/root/database2/result1/110/52/SRR23698452/outs/filtered_feature_bc_matrix",
                     "/root/database2/result1/110/69/SRR23698369/outs/filtered_feature_bc_matrix",
@@ -87,7 +87,7 @@ data_dir_part2 <- c(
 )
 data_dir <- c(data_dir_part1, data_dir_part2)
 
-# 第5批整合   尝试——————
+# Batch 5 integration   (trial) ------
 sample_names <- c("SRR23698453","SRR23698452","SRR23698369","SRR23698368","SRR23698367","SRR23698363","SRR23698362","SRR23698361","SRR23698360",
                   "SRR23698359","SRR23698358","SRR23698351","SRR23698350","SRR23698349","SRR23698348","SRR23698347","SRR23698346","SRR23698281",
                   "SRR23698280","SRR23698279","SRR23698269","SRR23698267","SRR23698263","SRR23698262","SRR23698260","SRR23698259","SRR23698258",
@@ -131,144 +131,144 @@ agegroup <- c("4","4","5","5","5","5","5","5","4","4",
 )
 
 ###############################################################################################################
-# 3. 导入数据并创建Seurat对象，同时保留样本标识符
+# 3. Import data and create Seurat objects while keeping sample identifiers
 
 scRNAlist <- list()
 
 for (i in 1:length(data_dir)) {
   
-  # 输出当前正在处理的样本信息
+  # Print information about the sample currently being processed
   message(paste("Processing sample", i, "of", length(data_dir), "-", sample_names[i]))
   
   counts <- Read10X(data.dir = data_dir[i])
-  scRNAlist[[i]] <- CreateSeuratObject(counts = counts, min.cells = 3, min.features = 1)  # 保留所有基因和细胞，不知道为什么，使用原文章200过滤并不能成功
+  scRNAlist[[i]] <- CreateSeuratObject(counts = counts, min.cells = 3, min.features = 1)  # Keep all genes and cells; not sure why, but the 200 filter from the original paper did not work
   
-  # 添加样本元信息
+  # Add sample metadata
   scRNAlist[[i]]$sample_names <- sample_names[i]
   scRNAlist[[i]]$exp_names <- exp_names[i]
   scRNAlist[[i]]$age <- age[i]
   scRNAlist[[i]]$gender <- gender[i]
   scRNAlist[[i]]$personid <- personid[i]
   
-  # 计算线粒体基因比例
+  # Compute mitochondrial gene percentage
   scRNAlist[[i]][["percent.mt"]] <- PercentageFeatureSet(scRNAlist[[i]], pattern = "^MT-")
   
-  # 筛选线粒体比例 < 10% 的细胞
+  # Keep cells with mitochondrial percentage < 10%
   scRNAlist[[i]] <- subset(scRNAlist[[i]], subset = percent.mt < 10)
 }
 
 
-# 过滤掉 nCount_RNA <= 0 或 nFeature_RNA <= 0 的细胞
+# Filter out cells with nCount_RNA <= 0 or nFeature_RNA <= 0
 for (i in seq_along(scRNAlist)) {
   scRNAlist[[i]] <- subset(scRNAlist[[i]], subset = nCount_RNA > 0 & nFeature_RNA > 0)
 }
 
-# 对每个样本运行 SCTransform
+# Run SCTransform on each sample
 for (i in seq_along(scRNAlist)) {
   scRNAlist[[i]] <- SCTransform(
     scRNAlist[[i]], 
-    variable.features.n = 2000,  # 高变基因数量
-    ncells = Inf,              # 使用部分细胞，避免内存问题
-    vars.to.regress = c("nCount_RNA", "nFeature_RNA", "percent.mt")  # 回归技术因素
+    variable.features.n = 2000,  # Number of highly variable genes
+    ncells = Inf,              # Use a subset of cells to avoid memory problems
+    vars.to.regress = c("nCount_RNA", "nFeature_RNA", "percent.mt")  # Regress out technical factors
   )
   DefaultAssay(scRNAlist[[i]]) <- "SCT"
 }
 
 #####################################################################################################################################
-# 4. 使用 DoubletFinder 过滤双细胞
+# 4. Filter doublets using DoubletFinder
 
-# 启用进度条
+# Enable the progress bar
 handlers(global = TRUE)
-# 创建列表存储过滤后数据
+# Create a list to store the filtered data
 scRNAlist_filtered <- list()
 
 with_progress({
-  # 创建进度器
+  # Create a progressor
   p <- progressor(steps = length(scRNAlist))
   
-  # 开始双细胞过滤步骤，对每个样本进行处理
+  # Start the doublet filtering step, processing each sample
   for (i in 1:length(scRNAlist)) {
-    # 设置期望的双细胞比例，通常设置为 7.5%
+    # Set the expected doublet rate, usually 7.5%
     doublet_rate <- 0.054  
     
-    # 数据标准化，使用 NormalizeData 对样本进行归一化处理 
+    # Normalize the data using NormalizeData 
     scRNAlist[[i]] <- NormalizeData(scRNAlist[[i]])
     
-    # 查找样本中的高变基因，以便在后续步骤中更好地捕捉数据中的主要信息
+    # Find highly variable genes in the sample to better capture the main information in later steps
     scRNAlist[[i]] <- FindVariableFeatures(scRNAlist[[i]])
     
-    # 对数据进行缩放，以确保各基因的表达水平在相同的尺度上
+    # Scale the data so that expression levels of all genes are on the same scale
     scRNAlist[[i]] <- ScaleData(scRNAlist[[i]])
     
-    # 通过主成分分析 (PCA) 进行数据降维，提取主要的变异信息
+    # Reduce dimensionality with principal component analysis (PCA) to extract the main variation
     scRNAlist[[i]] <- RunPCA(scRNAlist[[i]])
     
-    # 判断有效主成分数量：计算每个主成分的标准差，选择主成分的标准差大于1的个数
+    # Determine the number of effective PCs: compute the standard deviation of each PC and count those with standard deviation > 1
     pca_stdev <- scRNAlist[[i]]@reductions$pca@stdev
-    num_effective_pcs <- sum(pca_stdev > 1)  # 标准差大于1的主成分数量
+    num_effective_pcs <- sum(pca_stdev > 1)  # Number of PCs with standard deviation > 1
     
-    # 如果有效主成分少于10个，则设置实际主成分数量
+    # If fewer than 10 effective PCs, set the actual number of PCs accordingly
     num_pcs_to_use <- min(num_effective_pcs, 10)
     
-    # 确保 UMAP 使用的主成分数量至少为 2————竟然还有主成分小于2的？？？
+    # Make sure UMAP uses at least 2 PCs -- is it even possible to have fewer than 2 PCs???
     num_pcs_to_use <- max(num_pcs_to_use, 2)
     
-    # 根据有效主成分数量调整 FindNeighbors 和 UMAP 中使用的维度数
+    # Adjust the dimensions used in FindNeighbors and UMAP according to the number of effective PCs
     scRNAlist[[i]] <- FindNeighbors(scRNAlist[[i]], dims = 1:num_pcs_to_use)
     scRNAlist[[i]] <- FindClusters(scRNAlist[[i]], resolution = 0.4)
     
-    # 运行 UMAP 降维以便进行可视化，帮助观察聚类和双细胞检测结果
+    # Run UMAP dimensionality reduction for visualization, to help inspect clustering and doublet detection results
     scRNAlist[[i]] <- RunUMAP(scRNAlist[[i]], dims = 1:num_pcs_to_use)
     
-    # 步骤 1: 选择最优 pK 值，通过扫描多个 pK 参数来计算不同条件下的双细胞检测指标
+    # Step 1: Select the optimal pK value by scanning multiple pK parameters to compute doublet detection metrics under different conditions
     sweep.res.list <- paramSweep(scRNAlist[[i]], PCs = 1:num_pcs_to_use, sct = FALSE)
     
-    # 使用 summarizeSweep 汇总扫描结果，得到不同 pK 值下的双细胞检测统计指
+    # Use summarizeSweep to summarize the sweep results and obtain doublet detection statistics for different pK values
     sweep.stats <- summarizeSweep(sweep.res.list, GT = FALSE)
     
-    # 从扫描统计中选择 BCmetric 指标的最大值对应的 pK 值作为最佳 pK
-    bcmvn <- find.pK(sweep.stats)    #显示NULL是正常的
+    # Select the pK value with the maximum BCmetric from the sweep statistics as the optimal pK
+    bcmvn <- find.pK(sweep.stats)    #A NULL display is normal
     pk_optimal <- as.numeric(bcmvn[which.max(bcmvn$BCmetric), "pK"])  
     
-    # 步骤 2: 估算双细胞数量，依据期望的双细胞比例计算样本中的预期双细胞数量  
+    # Step 2: Estimate the number of doublets, computing the expected number of doublets in the sample from the expected doublet rate  
     nExp_poi <- round(doublet_rate * ncol(scRNAlist[[i]]))
     
-    # 步骤 3: 使用 DoubletFinder 识别双细胞，根据 pN 和最佳 pK 值检测双细胞
+    # Step 3: Identify doublets with DoubletFinder, based on pN and the optimal pK
     scRNAlist[[i]] <- doubletFinder(    
       scRNAlist[[i]], PCs = 1:num_pcs_to_use, pN = 0.25, pK = pk_optimal, 
       nExp = nExp_poi, reuse.pANN = FALSE, sct = FALSE
     )
     
-    # 获取生成的双细胞分类列名，通常以 "DF.classifications_" 开头，并包含特定的 pK 和 nExp 参数信息
+    # Get the name of the generated doublet classification column, usually starting with "DF.classifications_" and containing the specific pK and nExp parameter information
     classification_column <- colnames(scRNAlist[[i]]@meta.data)[grepl("DF.classifications_", colnames(scRNAlist[[i]]@meta.data))]
     
-    # 打印获取的双细胞分类列名，用于确认每个样本正确获取到分类信息
+    # Print the doublet classification column name to confirm that each sample got its classification information correctly
     print(paste("DoubletFinder classification column for sample", i, ":", classification_column))
     
-    # 使用 FetchData 函数获取列数据，并将其转换为 vector 格式——为了保持格式一致
+    # Use FetchData to get the column data and convert it to a vector -- to keep the format consistent
     scRNAlist[[i]]@meta.data$class_col <- as.vector(FetchData(scRNAlist[[i]], vars = classification_column)[,1])
     
-    # 步骤 4: 筛选出非双细胞（即“Singlet”），使用 subset 函数仅保留被标记为 Singlet 的细胞
-    # 使用新列进行筛选,
+    # Step 4: Keep non-doublets (i.e. "Singlet"), using subset to retain only cells labeled Singlet
+    # Filter using the new column,
     scRNAlist_filtered[[i]] <- subset(scRNAlist[[i]], subset = class_col == "Singlet")
     
-    # 更新进度条，标记当前样本处理完成
+    # Update the progress bar to mark the current sample as processed
     p()
   }
 })
 
-# 对所有细胞运行 SCT 标准化
+# Run SCT normalization on all cells
 for (i in names(scRNAlist_filtered)) {
-  scRNAlist_filtered[[i]] <- SCTransform(scRNAlist_filtered[[i]],  # 运行 SCT 标准化
-                                         variable.features.n = 2000,  # 高变基因数量
-                                         ncells = 10000,               # 使用所有细胞进行标准化
-                                         vars.to.regress = c(        # 需要回归的变量
-                                           "nCount_RNA",             # 总 RNA 计数
-                                           "nFeature_RNA",           # 检测到的基因数
-                                           "percent.mt"              # 线粒体基因百分比
+  scRNAlist_filtered[[i]] <- SCTransform(scRNAlist_filtered[[i]],  # Run SCT normalization
+                                         variable.features.n = 2000,  # Number of highly variable genes
+                                         ncells = 10000,               # Use all cells for normalization
+                                         vars.to.regress = c(        # Variables to regress out
+                                           "nCount_RNA",             # Total RNA counts
+                                           "nFeature_RNA",           # Number of detected genes
+                                           "percent.mt"              # Mitochondrial gene percentage
                                          )
   )
-  DefaultAssay(scRNAlist_filtered[[i]]) <- "SCT"  # 设置默认 Assay 为 SCT
+  DefaultAssay(scRNAlist_filtered[[i]]) <- "SCT"  # Set the default assay to SCT
 }
 
 DefaultAssay(scRNAlist[[i]]) <- "SCT"
@@ -276,28 +276,28 @@ DefaultAssay(scRNAlist[[i]]) <- "SCT"
 
 
 for (i in names(scRNAlist_filtered)) {
-  DefaultAssay(scRNAlist_filtered[[i]]) <- "SCT"  # 设置默认 Assay 为 SCT
+  DefaultAssay(scRNAlist_filtered[[i]]) <- "SCT"  # Set the default assay to SCT
 }
 
 
-# 准备整合数据——选择整合特征
+# Prepare integration data -- select integration features
 integration_features <- SelectIntegrationFeatures(object.list = scRNAlist_filtered,assay = rep("SCT", length(scRNAlist_filtered)))
 
-scRNAlist_filtered <- PrepSCTIntegration(object.list = scRNAlist_filtered,                     # 准备整合
+scRNAlist_filtered <- PrepSCTIntegration(object.list = scRNAlist_filtered,                     # Prepare for integration
                               anchor.features = integration_features)
 
-# 选择参考数据集
-reference_dataset <- which(names(scRNAlist_filtered) %in% c("SRR23698362", "SRR23698349"))  # 指定参考数据集
+# Select reference datasets
+reference_dataset <- which(names(scRNAlist_filtered) %in% c("SRR23698362", "SRR23698349"))  # Specify the reference datasets
 
-# 寻找整合锚点
-anchors <- FindIntegrationAnchors(object.list = scRNAlist_filtered,               # 寻找整合锚点
-                                  normalization.method = "SCT",       # 使用SCT标准化
+# Find integration anchors
+anchors <- FindIntegrationAnchors(object.list = scRNAlist_filtered,               # Find integration anchors
+                                  normalization.method = "SCT",       # Use SCT normalization
                                   anchor.features = integration_features,
                                   reference = reference_dataset
 )
 
-# 整合数据
-seurat_obj <- IntegrateData(anchorset = anchors,                                # 运行数据整合
+# Integrate the data
+seurat_obj <- IntegrateData(anchorset = anchors,                                # Run data integration
                    normalization.method = "SCT")
 
 
@@ -309,16 +309,16 @@ seurat_obj <- IntegrateData(anchorset = anchors,                                
 
 
 
-# 第5批次一个个样本试试
+# Try batch 5 sample by sample
 
 
 # 110_453
-# 第5批24个人___怀疑行数过多，导致读取失败？？？
+# Batch 5: 24 individuals ___ suspect too many rows caused the read to fail???
 data_dir <- c("/root/database2/result1/110/53/SRR23698453/outs/filtered_feature_bc_matrix",
                     "/root/database2/result1/110/52/SRR23698452/outs/filtered_feature_bc_matrix"
 )
                     
-# 第5批整合   尝试
+# Batch 5 integration   (trial)
 sample_names <- c("SRR23698453","SRR23698452"
 )
 
@@ -346,7 +346,7 @@ data_dir <- c(
 )
 
 
-# 第5批整合   尝试
+# Batch 5 integration   (trial)
 sample_names <- c("SRR23698369","SRR23698368","SRR23698367"
 )
 
@@ -367,185 +367,185 @@ agegroup <- c("5","5","5"
 
 
 ###############################################################################################################
-# 2. 导入数据并创建Seurat对象，同时保留样本标识符
-# 创建一个空的列表用于存储各样本的Seurat对象
+# 2. Import data and create Seurat objects while keeping sample identifiers
+# Create an empty list to store the Seurat object of each sample
 scRNAlist <- list()
 
-#循环创建对象
+#Create objects in a loop
 for (i in 1:length(data_dir)) {
-  counts <- Read10X(data.dir = data_dir[i])    #把所有内容用10X方式读取
-  #创建空列表，在列表中逐个创建对象，同时做一定的筛选
-  scRNAlist[[i]] <- CreateSeuratObject(counts = counts, min.cells = 3, min.features = 200)  # 这里似乎应该设置为200？事后再筛选了
-  # 添加样本标识符到metadata
+  counts <- Read10X(data.dir = data_dir[i])    #Read everything in 10X format
+  #Create an empty list, create objects in it one by one, and apply some filtering
+  scRNAlist[[i]] <- CreateSeuratObject(counts = counts, min.cells = 3, min.features = 200)  # Should this be set to 200 here? Filter afterwards instead
+  # Add the sample identifier to metadata
   scRNAlist[[i]]$sample_names <- sample_names[i]
-  scRNAlist[[i]]$exp_names <- exp_names[i]  # 添加样本信息，用于后续批次效应校正
+  scRNAlist[[i]]$exp_names <- exp_names[i]  # Add sample information for subsequent batch-effect correction
   scRNAlist[[i]]$age <- age[i]
   scRNAlist[[i]]$gender <- gender[i]
   
-  scRNAlist[[i]]$personid <- personid[i]  #第5批使用了这个，才想起来
+  scRNAlist[[i]]$personid <- personid[i]  #Batch 5 used this; I only remembered it then
   
-  # 计算线粒体基因百分比
+  # Compute mitochondrial gene percentage
   scRNAlist[[i]][["percent.mt"]] <- PercentageFeatureSet(scRNAlist[[i]], pattern = "^MT-")
   
-  # 过滤线粒体比例 20%
-  scRNAlist[[i]] <- subset(scRNAlist[[i]], subset = percent.mt < 10)   # 第5批次用的10
+  # Filter by mitochondrial percentage of 20%
+  scRNAlist[[i]] <- subset(scRNAlist[[i]], subset = percent.mt < 10)   # Batch 5 used 10
 }
 
-# 3. 使用 DoubletFinder 过滤双细胞
-# 针对第3批次的合并，由于有很多小数据集，所以有些计算不能成功，所以需要列表中一个一个地跑，如果不成功就修改n_neighbors参数
-# 启用进度条
+# 3. Filter doublets using DoubletFinder
+# For merging batch 3, many datasets are small, so some computations fail; run them one by one in the list, and change the n_neighbors parameter if one fails
+# Enable the progress bar
 handlers(global = TRUE)
-# 创建列表存储过滤后数据
+# Create a list to store the filtered data
 scRNAlist_filtered <- list()
 
 with_progress({
-  # 创建进度器
+  # Create a progressor
   p <- progressor(steps = length(scRNAlist))
   
-  # 开始双细胞过滤步骤，对每个样本进行处理
+  # Start the doublet filtering step, processing each sample
   for (i in 1:length(scRNAlist)) {
-    # 设置期望的双细胞比例，通常设置为 7.5%
+    # Set the expected doublet rate, usually 7.5%
     doublet_rate <- 0.075  
     
-    # 数据标准化，使用 NormalizeData 对样本进行归一化处理 
+    # Normalize the data using NormalizeData 
     scRNAlist[[i]] <- NormalizeData(scRNAlist[[i]])
     
-    # 查找样本中的高变基因，以便在后续步骤中更好地捕捉数据中的主要信息
+    # Find highly variable genes in the sample to better capture the main information in later steps
     scRNAlist[[i]] <- FindVariableFeatures(scRNAlist[[i]])
     
-    # 对数据进行缩放，以确保各基因的表达水平在相同的尺度上
+    # Scale the data so that expression levels of all genes are on the same scale
     scRNAlist[[i]] <- ScaleData(scRNAlist[[i]])
     
-    # 通过主成分分析 (PCA) 进行数据降维，提取主要的变异信息
+    # Reduce dimensionality with principal component analysis (PCA) to extract the main variation
     scRNAlist[[i]] <- RunPCA(scRNAlist[[i]])
     
-    # 判断有效主成分数量：计算每个主成分的标准差，选择主成分的标准差大于1的个数
+    # Determine the number of effective PCs: compute the standard deviation of each PC and count those with standard deviation > 1
     pca_stdev <- scRNAlist[[i]]@reductions$pca@stdev
-    num_effective_pcs <- sum(pca_stdev > 1)  # 标准差大于1的主成分数量
+    num_effective_pcs <- sum(pca_stdev > 1)  # Number of PCs with standard deviation > 1
     
-    # 如果有效主成分少于10个，则设置实际主成分数量
+    # If fewer than 10 effective PCs, set the actual number of PCs accordingly
     num_pcs_to_use <- min(num_effective_pcs, 10)
     
-    # 确保 UMAP 使用的主成分数量至少为 2————竟然还有主成分小于2的？？？
+    # Make sure UMAP uses at least 2 PCs -- is it even possible to have fewer than 2 PCs???
     num_pcs_to_use <- max(num_pcs_to_use, 2)
     
-    # 根据有效主成分数量调整 FindNeighbors 和 UMAP 中使用的维度数
+    # Adjust the dimensions used in FindNeighbors and UMAP according to the number of effective PCs
     scRNAlist[[i]] <- FindNeighbors(scRNAlist[[i]], dims = 1:num_pcs_to_use)
     scRNAlist[[i]] <- FindClusters(scRNAlist[[i]], resolution = 0.4)
     
-    # 运行 UMAP 降维以便进行可视化，帮助观察聚类和双细胞检测结果
+    # Run UMAP dimensionality reduction for visualization, to help inspect clustering and doublet detection results
     scRNAlist[[i]] <- RunUMAP(scRNAlist[[i]], dims = 1:num_pcs_to_use)
     
-    # 步骤 1: 选择最优 pK 值，通过扫描多个 pK 参数来计算不同条件下的双细胞检测指标
+    # Step 1: Select the optimal pK value by scanning multiple pK parameters to compute doublet detection metrics under different conditions
     sweep.res.list <- paramSweep(scRNAlist[[i]], PCs = 1:num_pcs_to_use, sct = FALSE)
     
-    # 使用 summarizeSweep 汇总扫描结果，得到不同 pK 值下的双细胞检测统计指
+    # Use summarizeSweep to summarize the sweep results and obtain doublet detection statistics for different pK values
     sweep.stats <- summarizeSweep(sweep.res.list, GT = FALSE)
     
-    # 从扫描统计中选择 BCmetric 指标的最大值对应的 pK 值作为最佳 pK
-    bcmvn <- find.pK(sweep.stats)    #显示NULL是正常的
+    # Select the pK value with the maximum BCmetric from the sweep statistics as the optimal pK
+    bcmvn <- find.pK(sweep.stats)    #A NULL display is normal
     pk_optimal <- as.numeric(bcmvn[which.max(bcmvn$BCmetric), "pK"])  
     
-    # 步骤 2: 估算双细胞数量，依据期望的双细胞比例计算样本中的预期双细胞数量  
+    # Step 2: Estimate the number of doublets, computing the expected number of doublets in the sample from the expected doublet rate  
     nExp_poi <- round(doublet_rate * ncol(scRNAlist[[i]]))
     
-    # 步骤 3: 使用 DoubletFinder 识别双细胞，根据 pN 和最佳 pK 值检测双细胞
+    # Step 3: Identify doublets with DoubletFinder, based on pN and the optimal pK
     scRNAlist[[i]] <- doubletFinder(    
       scRNAlist[[i]], PCs = 1:num_pcs_to_use, pN = 0.25, pK = pk_optimal, 
       nExp = nExp_poi, reuse.pANN = FALSE, sct = FALSE
     )
     
-    # 获取生成的双细胞分类列名，通常以 "DF.classifications_" 开头，并包含特定的 pK 和 nExp 参数信息
+    # Get the name of the generated doublet classification column, usually starting with "DF.classifications_" and containing the specific pK and nExp parameter information
     classification_column <- colnames(scRNAlist[[i]]@meta.data)[grepl("DF.classifications_", colnames(scRNAlist[[i]]@meta.data))]
     
-    # 打印获取的双细胞分类列名，用于确认每个样本正确获取到分类信息
+    # Print the doublet classification column name to confirm that each sample got its classification information correctly
     print(paste("DoubletFinder classification column for sample", i, ":", classification_column))
     
-    # 使用 FetchData 函数获取列数据，并将其转换为 vector 格式——为了保持格式一致
+    # Use FetchData to get the column data and convert it to a vector -- to keep the format consistent
     scRNAlist[[i]]@meta.data$class_col <- as.vector(FetchData(scRNAlist[[i]], vars = classification_column)[,1])
     
-    # 步骤 4: 筛选出非双细胞（即“Singlet”），使用 subset 函数仅保留被标记为 Singlet 的细胞
-    # 使用新列进行筛选,
+    # Step 4: Keep non-doublets (i.e. "Singlet"), using subset to retain only cells labeled Singlet
+    # Filter using the new column,
     scRNAlist_filtered[[i]] <- subset(scRNAlist[[i]], subset = class_col == "Singlet")
     
-    # 更新进度条，标记当前样本处理完成
+    # Update the progress bar to mark the current sample as processed
     p()
   }
 })
 
-# 合并所有样本————将过滤后的样本合并成一个 Seurat 对象，并通过添加标识符区分每个样本的细胞来源。
+# Merge all samples -- merge the filtered samples into one Seurat object, adding identifiers to distinguish the source of each cell.
 seurat_obj <- merge(
-  scRNAlist_filtered[[1]],  # 第一个样本
-  y = scRNAlist_filtered[-1],  # 剩余样本
-  add.cell.ids = sample_names  # 为每个样本的细胞添加标识符，来源于 sample_names 样本名称
+  scRNAlist_filtered[[1]],  # First sample
+  y = scRNAlist_filtered[-1],  # Remaining samples
+  add.cell.ids = sample_names  # Add an identifier to the cells of each sample, taken from the sample_names sample names
 )
 
-# 数据预处理————对细胞的基因表达数据进行归一化处理，将表达值标准化为相对值，以消除测序深度的影响。
+# Data preprocessing -- normalize the gene expression data, scaling expression values to relative values to remove the effect of sequencing depth.
 seurat_obj <- NormalizeData(seurat_obj)
 
-# 选取高变量基因————识别具有最高变异性的基因（高可变基因），这些基因通常驱动主要的生物学差异。
+# Select highly variable genes -- identify the genes with the highest variability (highly variable genes), which usually drive the main biological differences.
 seurat_obj <- FindVariableFeatures(seurat_obj, selection.method = "vst", nfeatures = 2000)
 
-# 数据缩放————对数据进行缩放，将基因表达值调整到相同的尺度，以便进行 PCA 和其他下游分析。
+# Data scaling -- scale the data so gene expression values are on the same scale, for PCA and other downstream analyses.
 seurat_obj <- ScaleData(seurat_obj)
 
-# 主成分分析————对高可变基因进行主成分分析 (PCA)，降维并提取主要的变异信息。
+# Principal component analysis -- run PCA on the highly variable genes to reduce dimensionality and extract the main variation.
 seurat_obj <- RunPCA(seurat_obj, features = VariableFeatures(object = seurat_obj))
 
-# 绘制 Elbow 图以确定主成分数量
+# Draw an Elbow plot to determine the number of PCs
 ElbowPlot(seurat_obj, ndims = 50)
 
-# 基于 PCA 的低维嵌入计算细胞之间的邻近关系                
+# Compute neighbor relationships between cells based on the PCA low-dimensional embedding                
 seurat_obj <- FindNeighbors(seurat_obj, reduction = "pca", dims = 1:10, k.param = 30)
-# 功能：使用 PCA 的前 10 个主成分计算邻近关系，k.param 决定最近邻居数量
+# Function: compute neighbor relationships using the first 10 PCs of PCA; k.param determines the number of nearest neighbors
 
-# 对细胞进行聚类分析
+# Cluster the cells
 seurat_obj <- FindClusters(seurat_obj, resolution = 0.5)
-# 功能：按照细胞的相似性将它们分配到不同的簇（resolution 控制聚类粒度）
+# Function: assign cells to different clusters by similarity (resolution controls clustering granularity)
 
-# 使用 PCA 的嵌入结果进行 UMAP 降维可视化
+# Run UMAP dimensionality reduction visualization using the PCA embedding
 seurat_obj <- RunUMAP(seurat_obj, reduction = "pca", dims = 1:10)
 
-# 绘制 UMAP 图
+# Draw the UMAP plot
 DimPlot(seurat_obj, reduction = "umap", label = TRUE, group.by = "seurat_clusters")
 
 
-# 计算聚落特征
+# Compute cluster features
 cluster_markers <- FindAllMarkers(seurat_obj, only.pos = FALSE , min.pct = 0.2, logfc.threshold = 0.4)
 
-# 将cluster_markers结果写入CSV文件
+# Write the cluster_markers results to a CSV file
 write.csv(cluster_markers, file = "/root/union/photo/cluster_markers5_110_453.csv", row.names = FALSE)
 
 
 
-# 1. 加载5个适合PBMC精细分析的参考数据集——只需要更改seurat，不需要重复加载
+# 1. Load 5 reference datasets suitable for fine-grained PBMC analysis -- only seurat needs to be changed; no need to reload
 ref_monaco <- celldex::MonacoImmuneData()
 ref_blueprint <- celldex::BlueprintEncodeData()
 ref_human_primary <- celldex::HumanPrimaryCellAtlasData()
 ref_dice <- celldex::DatabaseImmuneCellExpressionData()
 ref_novershtern <- celldex::NovershternHematopoieticData()
 
-# 2. 将5个数据集集合并便于分析
+# 2. Combine the 5 datasets for easier analysis
 ref_list <- list(Monaco = ref_monaco, Blueprint = ref_blueprint, HPCA = ref_human_primary,
                  DICE = ref_dice, Novershtern = ref_novershtern)
 
-# 3. 假设你已经有一个Seurat对象seurat_obj，提取表达矩阵
+# 3. Assuming you already have a Seurat object seurat_obj, extract the expression matrix
 seurat_matrix <- GetAssayData(seurat_obj, layer = "data")
 
-# 4. 使用SingleR进行细胞类型注释
+# 4. Annotate cell types with SingleR
 singleR_results <- SingleR(test = seurat_matrix, ref = ref_list, 
                            labels = lapply(ref_list, function(ref) ref$label.main))
 
-# 5. 将注释结果添加到Seurat对象的元数据中
+# 5. Add the annotation results to the Seurat object metadata
 seurat_obj$SingleR_labels <- singleR_results$labels
 
-# 6. 使用UMAP图展示细胞类型注释结果
-#    label.size 可以调整标签文字大小，repel = TRUE 会尝试避免标签重叠
+# 6. Show the cell type annotation results with a UMAP plot
+#    label.size adjusts the label font size; repel = TRUE tries to avoid label overlap
 umap_plot2 <- DimPlot(seurat_obj, group.by = "SingleR_labels", label = TRUE, pt.size = 0.5, 
                       label.size = 3, repel = TRUE )
 
 
-# 7. 保存图片为 PNG 文件 
+# 7. Save the image as a PNG file 
 ggsave("/root/union/photo/singleR_plot5_110_453.png", plot = umap_plot2, width = 20, height = 15, dpi = 800) 
 
 

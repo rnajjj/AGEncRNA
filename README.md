@@ -1,62 +1,62 @@
-# AGEncRNA：人外周血单细胞衰老相关非编码 RNA 图谱
+# AGEncRNA: a single-cell atlas of aging-related non-coding RNA in human blood
 
-AGEncRNA 基于 67 名不同年龄供者的外周血单个核细胞（PBMC）单细胞转录组数据，系统识别随年龄变化的非编码 RNA（lncRNA 等），并通过网站提供查询与可视化。
+AGEncRNA uses single-cell transcriptomes of peripheral blood mononuclear cells (PBMC) from 67 donors of different ages to identify non-coding RNAs (lncRNA and others) whose expression changes with age, and makes the results available through a searchable website.
 
-本仓库包含三部分代码：
+This repository contains three parts:
 
-1. **分析流程**：从 Harmony 整合、细胞注释，到 donor 水平 pseudobulk 年龄关联分析和 ncRNA–mRNA 共表达伙伴分析；
-2. **AGEncRNA 网站**：基于 Django 的数据库网站，提供细胞图谱、基因表达、Marker、富集结果和衰老相关 ncRNA 候选查询；
-3. **发布工具**：把网站数据打包成无需 MySQL 的 SQLite 离线发布包，并做校验。
+1. **Analysis pipeline**: Harmony integration and cell-type annotation, donor-level pseudobulk age-association models, and ncRNA–mRNA co-expression partner analysis;
+2. **AGEncRNA website**: a Django database site with the cell atlas, gene expression, markers, enrichment results, and aging-related ncRNA candidates;
+3. **Release tools**: package the website data into an offline SQLite release that does not need MySQL, and verify it.
 
-> 大体积数据（Seurat 对象、表达矩阵、发布包 ZIP 等，共约 80 GB）**不在本仓库中**，见下文“数据说明”。
+> Large data (Seurat objects, expression matrices, release ZIPs; about 80 GB in total) is **not included** in this repository. See "Data availability" below.
 
-## 数据概况
+## Data overview
 
-| 项目 | 数值 |
+| Item | Value |
 |---|---|
-| 供者 | 67 名（含年龄、性别信息） |
-| 细胞 | 607,079 |
-| 基因 | 43,459 |
-| 基因注释 | GENCODE v46 |
+| Donors | 67 (with age and sex) |
+| Cells | 607,079 |
+| Genes | 43,459 |
+| Gene annotation | GENCODE v46 |
 
-## 目录结构
+## Repository layout
 
 ```
 AGEncRNA/
-├── analysis/                    分析代码（R 为主）
-│   ├── pipeline/                主流程，按编号顺序运行
-│   │   ├── 01_harmony_theta_grid/       Harmony theta 参数网格
-│   │   ├── 02_clisi_theta_selection/    cLISI 评估与 theta 选择（含预演版完整流程）
-│   │   ├── 03_coarse_clustering/        粗聚类 + CellTypist 簇级投票
-│   │   ├── 04_coarse_annotation/        粗注释定稿
-│   │   ├── 05_lineage_subsetting/       按谱系拆分
-│   │   ├── 06_fine_clustering/          谱系内细聚类
-│   │   ├── 07_fine_annotation/          细注释与疑难簇核查
-│   │   ├── 08_reassembly/               重组为最终注释对象 + 置信度表
-│   │   └── 09_aging_ncrna/              pseudobulk 年龄关联、ncRNA 候选与伙伴基因
-│   ├── celltypist/              CellTypist 参考注释（Python）
-│   ├── correlation_validation/  lncRNA–mRNA 相关性稳健性验证
-│   ├── diagnostics/             针对审稿意见的诊断分析
-│   └── legacy/                  早期脚本（仅存档，不保证可直接运行）
-├── website/                     Django 网站（项目包 ncRNAdatabase，应用 app02）
+├── analysis/                    analysis code (mostly R)
+│   ├── pipeline/                main pipeline, run in numbered order
+│   │   ├── 01_harmony_theta_grid/       Harmony theta parameter grid
+│   │   ├── 02_clisi_theta_selection/    cLISI evaluation and theta choice (includes a full trial run)
+│   │   ├── 03_coarse_clustering/        coarse clustering + CellTypist cluster-level vote
+│   │   ├── 04_coarse_annotation/        final coarse annotation
+│   │   ├── 05_lineage_subsetting/       split by lineage
+│   │   ├── 06_fine_clustering/          fine clustering within lineages
+│   │   ├── 07_fine_annotation/          fine annotation and checks of ambiguous clusters
+│   │   ├── 08_reassembly/               final annotated object + confidence table
+│   │   └── 09_aging_ncrna/              pseudobulk age models, ncRNA candidates, partner genes
+│   ├── celltypist/              CellTypist reference annotation (Python)
+│   ├── correlation_validation/  robustness checks of lncRNA–mRNA correlations
+│   ├── diagnostics/             diagnostics requested by reviewers
+│   └── legacy/                  early scripts (archive only, not guaranteed to run)
+├── website/                     Django website (project package ncRNAdatabase, app app02)
 ├── release/
-│   ├── data_package/            从分析结果导出网站数据包并校验
-│   └── sqlite/                  构建、验证 SQLite 离线发布包
-├── manuscript/                  论文修订用的作图、统计与核对脚本
-├── tools/local_env/             本地 MySQL 预览环境的辅助脚本
-├── deployment/linux_container/  Linux 容器部署与升级说明
-├── configs/                     环境与路径配置
-├── docs/                        方法说明与发布说明
-└── MIGRATION.md                 与原工作区的文件对照表
+│   ├── data_package/            export the website data package from analysis results and validate it
+│   └── sqlite/                  build and verify the offline SQLite release
+├── manuscript/                  plotting, statistics and checking scripts used in manuscript revision
+├── tools/local_env/             helper scripts for a local MySQL preview environment
+├── deployment/linux_container/  Linux container deployment and upgrade notes
+├── configs/                     environment and path configuration
+├── docs/                        method notes and release notes
+└── MIGRATION.md                 map from the original workspace to this repository
 ```
 
-各分析阶段的详细说明见 [analysis/README.md](analysis/README.md)。
+Each analysis stage is described in [analysis/README.md](analysis/README.md).
 
-## 快速开始
+## Quick start
 
-### 1. 配置数据路径
+### 1. Set the data path
 
-所有分析脚本通过环境变量 `AGENCRNA_ROOT` 读取数据根目录。该目录即原始工作区，里面有 `20250106harmony_decompressed.rds`、`rerun/<阶段>/results/` 等。
+All analysis scripts read the data root from the `AGENCRNA_ROOT` environment variable. It points to the original workspace that contains `20250106harmony_decompressed.rds`, `rerun/<stage>/results/` and so on.
 
 ```powershell
 # Windows PowerShell
@@ -68,80 +68,80 @@ $env:AGENCRNA_ROOT = "D:\path\to\ncRNAdatabase"
 export AGENCRNA_ROOT=/path/to/ncRNAdatabase
 ```
 
-其他可选变量见 [configs/paths.example.env](configs/paths.example.env)。
+Other optional variables are listed in [configs/paths.example.env](configs/paths.example.env).
 
-### 2. 运行分析
+### 2. Run the analysis
 
-R 环境（R ≥ 4.4，Seurat、harmony、edgeR、variancePartition、clusterProfiler 等）可参考 [configs/environment.yml](configs/environment.yml)：
+R environment (R ≥ 4.4 with Seurat, harmony, edgeR, variancePartition, clusterProfiler, etc.); see [configs/environment.yml](configs/environment.yml):
 
 ```bash
 conda env create -f configs/environment.yml
 Rscript analysis/pipeline/01_harmony_theta_grid/01_theta_grid_test.R
 ```
 
-每个阶段内的脚本按文件名编号顺序运行。同一编号带 `a`/`b` 后缀的两个脚本是同一步骤的并列分支。结果写回 `$AGENCRNA_ROOT/rerun/<阶段>/results/`。
+Within each stage, run the scripts in file-name order. Two scripts with the same number and `a`/`b` suffixes are parallel branches of the same step. Results are written to `$AGENCRNA_ROOT/rerun/<stage>/results/`.
 
-### 3. 运行网站（开发模式）
+### 3. Run the website (development)
 
 ```bash
 cd website
 python -m venv .venv && . .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env                              # 填写 SECRET_KEY 和数据库信息
+cp .env.example .env                              # fill in SECRET_KEY and database settings
 python manage.py migrate
-python manage.py import_website_package <数据包目录> --apply
+python manage.py import_website_package <data-package-dir> --apply
 python manage.py runserver
 ```
 
-访问 <http://127.0.0.1:8000/agencrna/homepage/>。
+Then open <http://127.0.0.1:8000/agencrna/homepage/>.
 
-如果不想安装 MySQL，可以使用 SQLite 离线发布包，见 [docs/releases/v1.1.0.md](docs/releases/v1.1.0.md)。
+To run without MySQL, use the offline SQLite release; see [docs/releases/v1.1.0.md](docs/releases/v1.1.0.md).
 
-### 4. 测试
+### 4. Tests
 
 ```bash
-cd website && python manage.py test app02                    # 网站单元测试
-python -m unittest discover -s release/sqlite -p "test_*.py"   # 发布工具测试
+cd website && python manage.py test app02                      # website unit tests
+python -m unittest discover -s release/sqlite -p "test_*.py"     # release tool tests
 python -m unittest discover -s release/data_package -p "test_*.py"
 ```
 
-## 网站页面
+## Website pages
 
-| 路径 | 内容 |
+| Path | Content |
 |---|---|
-| `/agencrna/homepage/` | 首页与图谱概览 |
-| `/agencrna/allcells/` | 全部细胞 UMAP 与细胞类型 |
-| `/agencrna/cells1person/`、`/agencrna/person/<id>/` | 单个供者视图 |
-| `/agencrna/catalog/` | 基因表达查询 |
-| `/agencrna/enrichment/` | 富集分析结果 |
-| `/agencrna/aging-ncrna/` | 衰老相关 ncRNA 候选列表、详情及伙伴基因下载 |
-| `/agencrna/about/` | 关于 |
+| `/agencrna/homepage/` | home page and atlas overview |
+| `/agencrna/allcells/` | UMAP and cell types of all cells |
+| `/agencrna/cells1person/`, `/agencrna/person/<id>/` | single-donor view |
+| `/agencrna/catalog/` | gene expression search |
+| `/agencrna/enrichment/` | enrichment results |
+| `/agencrna/aging-ncrna/` | aging-related ncRNA candidates, details and partner-gene downloads |
+| `/agencrna/about/` | about |
 
-## 数据说明
+## Data availability
 
-以下内容体积较大或涉及未公开数据，**不随仓库提供**：
+The following data is large or not yet public and is **not distributed with this repository**:
 
-| 内容 | 原工作区位置 | 大小 |
+| Content | Location in the original workspace | Size |
 |---|---|---|
-| Harmony 整合后的 Seurat 对象 | `20250106harmony*.rds*` | ~42 GB |
-| 各阶段中间结果 | `rerun/*/results/`、`corre_test/results/`、`test/*/results/` | ~63 GB |
-| 原始计数与元数据 | `data/raw/`、`data/reference/` | ~14 GB |
-| SQLite 发布包 | `releases/*.zip` | ~5.8 GB |
-| 网站完整表达矩阵 | `ncRNAdatabase/static/tsv/integrated_expression_matrix.tsv` | 354 MB |
+| Harmony-integrated Seurat object | `20250106harmony*.rds*` | ~42 GB |
+| Intermediate results of each stage | `rerun/*/results/`, `corre_test/results/`, `test/*/results/` | ~63 GB |
+| Raw counts and metadata | `data/raw/`, `data/reference/` | ~14 GB |
+| SQLite release packages | `releases/*.zip` | ~5.8 GB |
+| Full website expression matrix | `ncRNAdatabase/static/tsv/integrated_expression_matrix.tsv` | 354 MB |
 
-如需获取，请联系作者。<!-- TODO: 数据公开后在此填写 Zenodo/GEO 等链接 -->
+Please contact the authors for access. <!-- TODO: add the Zenodo/GEO link once the data is public -->
 
-## 注意事项
+## Notes
 
-- `analysis/legacy/` 是早期探索脚本，部分文件混有 shell 命令和笔记，无法直接 `source`，其中的路径也未改写，仅作存档。
-- `release/`、`manuscript/`、`tools/local_env/` 下的脚本同样通过 `AGENCRNA_ROOT` 定位原工作区中的数据和输出目录。
-- 网站的密钥与数据库密码只从环境变量或 `website/.env` 读取，`.env` 已被 `.gitignore` 排除。
-- 原文件与本仓库文件的对应关系见 [MIGRATION.md](MIGRATION.md)。
+- `analysis/legacy/` holds early exploratory scripts. Some files mix shell commands and notes into the R code and cannot be sourced directly; their paths were not rewritten. They are kept for reference only.
+- Scripts under `release/`, `manuscript/` and `tools/local_env/` also use `AGENCRNA_ROOT` to find data and output folders in the original workspace.
+- The website secret key and database password are read only from environment variables or `website/.env`; `.env` is excluded by `.gitignore`.
+- See [MIGRATION.md](MIGRATION.md) for how original files map to this repository.
 
-## 引用
+## Citation
 
-论文发表后补充引用信息。<!-- TODO -->
+Citation details will be added after publication. <!-- TODO -->
 
-## 许可证
+## License
 
-代码以 [MIT 许可证](LICENSE) 发布。该许可证仅适用于本仓库中的代码，不涵盖未随仓库提供的数据。
+The code is released under the [MIT License](LICENSE). The license covers the code in this repository only, not the data that is not distributed here.

@@ -1,134 +1,134 @@
 
-# 检查元数据中是否包含 nFeature_RNA 和 nCount_RNA
+# Check whether the metadata contains nFeature_RNA and nCount_RNA
 str(seurat_obj@meta.data)
 
-# 计算 log10GenesPerUMI
+# Compute log10GenesPerUMI
 seurat_obj$log10GenesPerUMI <- log10(seurat_obj$nFeature_RNA / seurat_obj$nCount_RNA)
 
-# 检查元数据是否成功添加
+# Check whether the metadata was added successfully
 str(seurat_obj@meta.data)
 
 
-# biomart注释
+# biomart annotation
 #################################################################################################################
-# 六、 对每一个对象进行基因注释
+# Part 6. Annotate genes for each object
 
-# 连接到Ensembl的人类基因注释数据库，单独走这步
+# Connect to the Ensembl human gene annotation database; run this step separately
 ensembl <- useEnsembl(biomart = "genes", dataset = "hsapiens_gene_ensembl")
 
 
-# 根据基因名进行注释，以下直接复制到两行##处
-# 提取所有基因名——添加：同时给 gene_list 添加一个顺序编号，之后可以按顺序编号合并注释数据
+# Annotate by gene name; copy the following directly between the two ## lines
+# Extract all gene names -- added: also give gene_list a sequence number so annotation data can later be merged by sequence number
 
-# 以下基因注释的代码太长了，R会话无法粘贴，选择用  source("/root/anno.R")      
-#以下两个单行井号间不用复制
-# 已经将代码复制到文件中，直接执行注释中的命令
+# The gene annotation code below is too long to paste into the R session; use  source("/root/anno.R")      
+#No need to copy anything between the two single-# lines below
+# The code has been copied into a file; just run the command in the comment
 ################################################################################################################
-# 提取RNA中所有基因的名称
-gene_list <- rownames(seurat_obj[["RNA"]])   # 提取RNA中的所有基因名称
+# Extract the names of all genes in RNA
+gene_list <- rownames(seurat_obj[["RNA"]])   # Extract all gene names in RNA
 
-# 添加顺序编号
+# Add sequence numbers
 gene_df <- data.frame(gene_name = gene_list, order = 1:length(gene_list))
 
 
-# 区分gene_list为基因ID和基因名称两份
-# 使用正则表达式区分基因名（gene_name）和Ensembl基因ID（ENSG）
-# 提取seurat的基因名称
+# Split gene_list into gene IDs and gene names
+# Use regular expressions to distinguish gene names (gene_name) from Ensembl gene IDs (ENSG)
+# Extract gene names from the Seurat object
 gene_list <- rownames(seurat_obj) 
 
-# 添加顺序编号
+# Add sequence numbers
 gene_df <- data.frame(gene_name = gene_list, order = 1:length(gene_list))
 
-# 区分gene_list为基因ID和基因名称两份
-# 使用正则表达式区分基因名（gene_name）和Ensembl基因ID（ENSG）
-gene_ids <- gene_df[grep("^ENSG", gene_df$gene_name), ]  # 基因ID
-gene_names <- gene_df[grep("^ENSG", gene_df$gene_name, invert = TRUE), ]  # 基因名称
+# Split gene_list into gene IDs and gene names
+# Use regular expressions to distinguish gene names (gene_name) from Ensembl gene IDs (ENSG)
+gene_ids <- gene_df[grep("^ENSG", gene_df$gene_name), ]  # Gene IDs
+gene_names <- gene_df[grep("^ENSG", gene_df$gene_name, invert = TRUE), ]  # Gene names
 
-# 设置查询批次
-batch_size <- 500  # 每批查询500个基因，避免查询限制
+# Set query batches
+batch_size <- 500  # Query 500 genes per batch to avoid query limits
 
-### 查询Ensembl基因ID
+### Query Ensembl gene IDs
 if (nrow(gene_ids) > 0) {
-  ensg_results <- data.frame()  # 创建空数据框-用于存储ENSG基因ID的注释结果
+  ensg_results <- data.frame()  # Create an empty data frame to store annotation results for ENSG gene IDs
   
-  # 批量循环处理所有基因ID
+  # Process all gene IDs in batches in a loop
   for (i in seq(1, nrow(gene_ids), by = batch_size)) {
-    # 获取当前批次的基因ID
+    # Get the gene IDs of the current batch
     batch_ids <- gene_ids$gene_name[i:min(i + batch_size - 1, nrow(gene_ids))]
     
-    # 使用基因ID进行注释查询
+    # Query annotation using gene IDs
     annotated_batch <- getBM(
       attributes = c("ensembl_gene_id", "external_gene_name", "description", "chromosome_name", 
-                     "start_position", "end_position", "gene_biotype"),  # 加入gene_biotype
-      filters = "ensembl_gene_id",    #筛选项选择ID
+                     "start_position", "end_position", "gene_biotype"),  # Add gene_biotype
+      filters = "ensembl_gene_id",    #Filter by ID
       values = batch_ids,
       mart = ensembl
     )
     
-    # 将查询结果存储到结果数据框中——rbind 合并函数
+    # Store query results in the results data frame -- rbind merges them
     ensg_results <- rbind(ensg_results, annotated_batch)
   }
   
-  # 将注释结果合并回 gene_ids，保持 order 列
+  # Merge annotation results back into gene_ids, keeping the order column
   gene_ids <- merge(gene_ids, ensg_results, by.x = "gene_name", by.y = "ensembl_gene_id", all.x = TRUE)
   
-  # 根据 order 列进行排序，确保顺序保持不变
+  # Sort by the order column to keep the original order unchanged
   gene_ids <- gene_ids[order(gene_ids$order), ]
 }
 
-### 查询基因名称
+### Query gene names
 if (nrow(gene_names) > 0) {
-  gene_name_results <- data.frame()  # 用于存储基因名称的注释结果
+  gene_name_results <- data.frame()  # Store annotation results for gene names
   
-  # 批量循环处理所有基因名称
+  # Process all gene names in batches in a loop
   for (i in seq(1, nrow(gene_names), by = batch_size)) {
-    # 获取当前批次的基因名称
+    # Get the gene names of the current batch
     batch_names <- gene_names$gene_name[i:min(i + batch_size - 1, nrow(gene_names))]
     
-    # 使用基因名称进行注释查询
+    # Query annotation using gene names
     annotated_batch <- getBM(
       attributes = c("ensembl_gene_id", "external_gene_name", "description", "chromosome_name", 
-                     "start_position", "end_position", "gene_biotype"),  # 加入gene_biotype
+                     "start_position", "end_position", "gene_biotype"),  # Add gene_biotype
       filters = "external_gene_name",
       values = batch_names,
       mart = ensembl
     )
     
-    # 将查询结果存储到结果数据框中
+    # Store query results in the results data frame
     gene_name_results <- rbind(gene_name_results, annotated_batch)
   }
   
-  # 将注释结果合并回 gene_names，保持 order 列
+  # Merge annotation results back into gene_names, keeping the order column
   gene_names <- merge(gene_names, gene_name_results, by.x = "gene_name", by.y = "external_gene_name", all.x = TRUE)
   
-  # 根据 order 列进行排序，确保顺序保持不变
+  # Sort by the order column to keep the original order unchanged
   gene_names <- gene_names[order(gene_names$order), ]
 }
 
-# 确保 gene_names 和 gene_ids 有相同的列
+# Make sure gene_names and gene_ids have the same columns
 missing_cols_in_gene_names <- setdiff(names(gene_ids), names(gene_names))
 missing_cols_in_gene_ids <- setdiff(names(gene_names), names(gene_ids))
 
-# 为 gene_names 添加缺失的列，并填充 NA
+# Add missing columns to gene_names and fill with NA
 if (length(missing_cols_in_gene_names) > 0) {
   gene_names[missing_cols_in_gene_names] <- NA
 }
 
-# 为 gene_ids 添加缺失的列，并填充 NA
+# Add missing columns to gene_ids and fill with NA
 if (length(missing_cols_in_gene_ids) > 0) {
   gene_ids[missing_cols_in_gene_ids] <- NA
 }
 
-# 合并 gene_names 和 gene_ids 的注释结果
+# Merge the annotation results of gene_names and gene_ids
 all_genes_annotated <- rbind(gene_names, gene_ids)
 
-# 按 order 列排序，确保原始顺序
+# Sort by the order column to ensure the original order
 all_genes_annotated <- all_genes_annotated[order(all_genes_annotated$order), ]
 
-# 将基因注释数据保存到 Seurat 对象的 misc slot 中
+# Save the gene annotation data in the misc slot of the Seurat object
 seurat_obj[["RNA"]]@misc$gene_annotation <- all_genes_annotated
 
-#截止到这里，是封装的命令
+#Up to here is the encapsulated command
 ##############################################################################################
 
 
@@ -136,12 +136,12 @@ seurat_obj[["RNA"]]@misc$gene_annotation <- all_genes_annotated
 
 ##############################################################################################
 ##############################################################################################
-# 查看基因注释数据的前几行————————由于是同一个实验的数据，所以基因行名一样，所以基因注释一样，不用担心
+# View the first few rows of the gene annotation data -- since the data come from the same experiment, the gene row names are identical, so the annotations are identical; no need to worry
 head(seurat_obj[["RNA"]]@misc$gene_annotation)
 
 
 
-# 准备导入到网页的数据
+# Prepare data for import into the web page
 
 
 

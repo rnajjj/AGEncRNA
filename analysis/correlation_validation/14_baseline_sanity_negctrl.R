@@ -1,21 +1,21 @@
-# 第14步：13号脚本baseline预测实验的结果R²中位数0.60、最高0.9997，跟此前单通路
-# 相关性(|r|中位数0.2-0.4，对应R²约0.04-0.16)差距过大，需要排查是不是artifact。
+# Step 14: the results of the script 13 baseline prediction experiment (median R² 0.60, maximum 0.9997) are far too different from the earlier single-pathway
+# correlations (median |r| 0.2-0.4, corresponding to R² of about 0.04-0.16); we need to check whether this is an artifact.
 #
-# 怀疑：50个Hallmark通路本身高度互相关，岭回归可能是在重建一个低维的"捐献者整体
-# 状态"共享因子(项目最早期就诊断过的"捐献者层面共享潜在因子"问题)，而不是学到了
-# mRNA→lncRNA的特异性关系。如果这是真的，随便挑一批普通mRNA基因当"伪目标"(从
-# 通路打分的mRNA背景池里剔除，保证不在X里出现，跟lncRNA目标基因的处理方式对齐)，
-# 用同一套岭回归+嵌套CV+置换检验流程，应该也会跑出类似离谱的高R²。
+# Suspicion: the 50 Hallmark pathways are themselves highly intercorrelated, and ridge regression may be reconstructing a low-dimensional shared factor of "overall donor
+# state" (the "donor-level shared latent factor" problem diagnosed at the very start of the project), rather than learning a specific
+# mRNA->lncRNA relationship. If this is true, then picking a random batch of ordinary mRNA genes as "fake targets" (removed from
+# the mRNA background pool used for pathway scoring, to guarantee they do not appear in X, aligned with how the lncRNA target genes are handled),
+# and running the same ridge + nested CV + permutation-test workflow should also yield similarly absurdly high R².
 #
-# 做法：4个跨样本量大小的单元(pDC n=18, cDC2 n=24, Naive CD4 T cell n=52,
-# Whole_PBMC n=58)，各随机抽30个mRNA基因当伪目标，从该单元的mRNA背景池里剔除
-# 后重新算通路打分(保证伪目标基因不在X里)，其表达残差当y，跑跟13号脚本完全
-# 相同的岭回归流程。若这些普通mRNA基因也跑出中位数R²>0.3-0.5这种量级，判定
-# 13号脚本结果是shared low-rank confound artifact，不是真实的基因特异性预测能力。
+# Procedure: 4 units spanning sample sizes (pDC n=18, cDC2 n=24, Naive CD4 T cell n=52,
+# Whole_PBMC n=58); in each, randomly draw 30 mRNA genes as fake targets, remove them from that unit's mRNA background pool,
+# then recompute the pathway scores (guaranteeing the fake target genes are not in X), use their expression residuals as y, and run exactly the same
+# ridge regression workflow as script 13. If these ordinary mRNA genes also yield a median R² on the order of >0.3-0.5, then
+# the script 13 results are judged to be a shared low-rank confound artifact, not real gene-specific predictive ability.
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 suppressPackageStartupMessages({
   library(msigdbr)
@@ -37,7 +37,7 @@ write_progress <- function(msg) {
       file = PROGRESS_FILE, append = TRUE)
 }
 cat("", file = PROGRESS_FILE)
-write_progress("脚本启动")
+write_progress("Script started")
 
 ridge_beta <- function(Xs, ys, lambda) {
   p <- ncol(Xs)
@@ -108,7 +108,7 @@ for (u in TEST_UNITS) {
 
   set.seed(20260903 + nchar(u))
   fake_targets <- sample(mrna_genes_full, N_FAKE_TARGET)
-  mrna_genes_bg <- setdiff(mrna_genes_full, fake_targets)  # 把伪目标从背景池剔除，保证不出现在X里
+  mrna_genes_bg <- setdiff(mrna_genes_full, fake_targets)  # remove fake targets from the background pool, guaranteeing they do not appear in X
 
   score_mat <- score_pathways(resid_mat, mrna_genes_bg, pathway_list)
   X <- t(score_mat)
@@ -131,19 +131,19 @@ for (u in TEST_UNITS) {
       real_r2 = real$r2, perm_r2_mean = mean(perm_r2), empirical_p = emp_p, fixed_lambda = real$fixed_lambda
     )
   }
-  write_progress(sprintf("完成单元: %s (%d个伪目标mRNA测完)", u, length(fake_targets)))
+  write_progress(sprintf("Finished unit: %s (%d fake-target mRNAs tested)", u, length(fake_targets)))
 }
 
 result_tbl <- do.call(rbind, all_results)
 result_tbl <- result_tbl[order(-result_tbl$real_r2), ]
 write.csv(result_tbl, file.path(out_dir, "sanity_negctrl_random_mRNA_results.csv"), row.names = FALSE)
-write_progress("全部完成")
+write_progress("All done")
 
 summary_txt <- file.path(out_dir, "sanity_negctrl_summary_readable.txt")
 sink(summary_txt, split = TRUE)
-cat("=== 负对照：用随机mRNA基因当伪目标，测同一套岭回归流程是否也跑出离谱高R² ===\n\n")
-cat("R²分布(随机mRNA伪目标):\n"); print(summary(result_tbl$real_r2))
-cat(sprintf("\nreal_r2 > 0.3 的比例: %.1f%%\n", 100*mean(result_tbl$real_r2 > 0.3)))
-cat("\n前15个:\n"); print(head(result_tbl, 15), row.names = FALSE)
-cat("\n完成。\n")
+cat("=== Negative control: using random mRNA genes as fake targets, test whether the same ridge workflow also yields absurdly high R² ===\n\n")
+cat("R² distribution (random mRNA fake targets):\n"); print(summary(result_tbl$real_r2))
+cat(sprintf("\nProportion with real_r2 > 0.3: %.1f%%\n", 100*mean(result_tbl$real_r2 > 0.3)))
+cat("\nTop 15:\n"); print(head(result_tbl, 15), row.names = FALSE)
+cat("\nDone.\n")
 sink()

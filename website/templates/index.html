@@ -35,92 +35,92 @@
 <body>
   <div class="wrapper ovh">
       
-    <!-- 主导航栏 -->
+    <!-- Main navigation bar -->
     <header class="header-nav nav-homepage-style stricky main-menu">
-      <!-- 导航栏的外部容器，包含导航相关的样式类 -->
+      <!-- Outer container of the navigation bar, with navigation-related style classes -->
       
-      <!-- 响应式菜单导航 -->
+      <!-- Responsive menu navigation -->
       <nav class="posr">
-        <!-- 导航容器 -->
+        <!-- Navigation container -->
         <div class="container-fluid posr menu_bdrt1 px30">
-          <!-- 使用 Bootstrap 的流式容器，确保导航在各个设备上自适应布局 -->
+          <!-- Bootstrap fluid container, so the navigation adapts to all devices -->
           <div class="row align-items-center justify-content-between">
-            <!-- 使用 Flexbox 布局，垂直居中，对齐左右两端 -->
+            <!-- Flexbox layout, vertically centered, aligned to both ends -->
             
-            <!-- 左侧部分：Logo 区域 -->
+            <!-- Left part: logo area -->
             <div class="col-auto px-0">
-              <!-- 自动根据内容调整宽度的列，无水平内边距 -->
+              <!-- Column that sizes itself to its content, with no horizontal padding -->
               <div class="d-flex align-items-center justify-content-between">
-                <!-- 使用 Flexbox 布局，垂直居中，左右对齐 -->
+                <!-- Flexbox layout, vertically centered, left-aligned -->
                 <div class="logos br-white-light pr30 pr5-xl">
-                  <!-- Logo 容器，包含自定义样式类 -->
+                  <!-- Logo container with custom style classes -->
                   <a class="btn-mega fw500" href="{% url 'index' %}">
-                    <!-- 链接到首页，使用 Django 的 URL 模板标签 -->
+                    <!-- Link to the home page, using the Django URL template tag -->
                     <img src="{% static '/image/bomb.png' %}" alt="" style="height: 20px;">
-                    <!-- 网站的 Logo 图片，使用 Django 的静态文件模板标签 -->
+                    <!-- Site logo image, using the Django static file template tag -->
                     <span class="title text-black">LYF</span>
-                    <!-- 网站标题，带有文本颜色样式 -->
+                    <!-- Site title with a text color style -->
                   </a>
                 </div>
               </div>
             </div>
-            <!-- 左侧 Logo 区域结束 -->
+            <!-- End of left logo area -->
             
-            <!-- 右侧部分：导航菜单 -->
+            <!-- Right part: navigation menu -->
             <div class="col-auto px-0">
-              <!-- 自动根据内容调整宽度的列，无水平内边距 -->
+              <!-- Column that sizes itself to its content, with no horizontal padding -->
               <div class="d-flex align-items-center">
-                <!-- 使用 Flexbox 布局，垂直居中 -->
+                <!-- Flexbox layout, vertically centered -->
                 
-                <!-- 响应式菜单结构 -->
+                <!-- Responsive menu structure -->
                 <ul id="respMenu" class="ace-responsive-menu" data-menu-style="horizontal">
-                  <!-- 菜单列表，使用自定义的响应式菜单类 -->
+                  <!-- Menu list, using the custom responsive menu class -->
                   
-                  <!-- 菜单项：Home -->
+                  <!-- Menu item: Home -->
                   <li class="visible_list">
                     <a class="list-item text-black" href="{% url 'index' %}">
-                      <!-- 链接到首页 -->
+                      <!-- Link to the home page -->
                       <span class="title">Home</span>
                     </a>
                   </li>
                   
-                  <!-- 菜单项：Browse -->
+                  <!-- Menu item: Browse -->
                   <li class="visible_list">
                     <a class="list-item text-black" href="/project/">
-                      <!-- 链接到浏览页面 -->
+                      <!-- Link to the browse page -->
                       <span class="title">Project</span>
                     </a>
                   </li>
                   
-                  <!-- 菜单项：Statistics -->
+                  <!-- Menu item: Statistics -->
                   <li class="visible_list">
                     <a class="list-item text-black" href="/sample/">
-                      <!-- 链接到统计页面 -->
+                      <!-- Link to the statistics page -->
                       <span class="title">Sample</span>
                     </a>
                   </li>
                   
-                  <!-- 菜单项：Contact -->
+                  <!-- Menu item: Contact -->
                   <li class="visible_list">
                     <a class="list-item text-black" href="page-contact.html">
-                      <!-- 链接到联系页面 -->
+                      <!-- Link to the contact page -->
                       Contact
                     </a>
                   </li>
                 </ul>
-                <!-- 响应式菜单结束 -->
+                <!-- End of responsive menu -->
               </div>
             </div>
-            <!-- 右侧导航菜单结束 -->
+            <!-- End of right navigation menu -->
             
           </div>
-          <!-- 行结束 -->
+          <!-- End of row -->
         </div>
-        <!-- 容器结束 -->
+        <!-- End of container -->
       </nav>
-      <!-- 导航栏结束 -->
+      <!-- End of navigation bar -->
     </header>
-    <!-- 主导航栏结束 -->
+    <!-- End of main navigation bar -->
 
 
 

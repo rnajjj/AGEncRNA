@@ -1,7 +1,7 @@
-# 快速收尾T桶簇7(gdT vs T_CD4)和簇13(NK vs Proliferating T)两个AddModuleScore小分歧。
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Quickly wrap up the two small AddModuleScore discrepancies: T bucket cluster 7 (gdT vs T_CD4) and cluster 13 (NK vs Proliferating T).
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 library(Seurat)
 

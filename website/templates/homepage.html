@@ -6,32 +6,32 @@
 
     <meta charset="utf-8" />
 
-    <!-- 强制IE使用最新渲染引擎 -->
+    <!-- Force IE to use the latest rendering engine -->
     <meta http-equiv="x-ua-compatible" content="ie=edge" />
 
-    <!-- 网页标签页的标题 -->
+    <!-- Title of the browser tab -->
     <title>AGEncRNA</title>
 
-    <!-- 页面描述，SEO优化用 -->
+    <!-- Page description, for SEO -->
     <meta name="description" content="" />
-    <!-- 响应式视口设置 -->
+    <!-- Responsive viewport settings -->
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <!-- 网页标签页的图标 -->
+    <!-- Browser tab icon -->
     <link rel="shortcut icon" type="image/x-icon" href="{% static '/image/logo.png' %}" />
 
     <!-- ========================= CSS here ========================= -->
-    <link rel="stylesheet" href="{% static 'vendor/bootstrap/5.2.0/dist/css/bootstrap.min.css' %}" />  <!-- Bootstrap框架核心样式 -->
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/5.2.0/dist/css/bootstrap.min.css' %}" />  <!-- Bootstrap core styles -->
 
-    <link rel="stylesheet" href="{% static 'vendor/lineicons/1.0.2/lineicons.css' %}" />  <!-- LineIcons图标库 -->
-    <link rel="stylesheet" href="{% static '/css/animate.css' %}" />  <!-- CSS动画库 -->
-    <link rel="stylesheet" href="{% static '/css/main.css' %}" />  <!-- 网站主样式表 -->
-
-
+    <link rel="stylesheet" href="{% static 'vendor/lineicons/1.0.2/lineicons.css' %}" />  <!-- LineIcons icon library -->
+    <link rel="stylesheet" href="{% static '/css/animate.css' %}" />  <!-- CSS animation library -->
+    <link rel="stylesheet" href="{% static '/css/main.css' %}" />  <!-- Main site stylesheet -->
 
 
 
-     <!-- 加载 static 模板标签库 -->
+
+
+     <!-- Load the static template tag library -->
 
 
     <!-- Bootstrap CSS -->
@@ -39,24 +39,24 @@
 
     <link rel="stylesheet" href="{% static 'vendor/font-awesome/4.7.0/css/font-awesome.min.css' %}">
 
-    <!-- jQuery (仅加载一次) -->
+    <!-- jQuery (loaded only once) -->
     <script src="{% static 'vendor/jquery/3.6.0/dist/jquery.min.js' %}"></script>
 
-    <!-- Bootstrap JS (确保在 jQuery 之后加载，且只加载一次) -->
+    <!-- Bootstrap JS (must load after jQuery, and only once) -->
     <script src="{% static 'vendor/bootstrap/5.2.0/dist/js/bootstrap.bundle.min.js' %}"></script>
     
     
 
-    <!-- 引入 ECharts 和其他相关库 -->
+    <!-- Include ECharts and other related libraries -->
 
-    <!-- 引入 Chroma.js -->
+    <!-- Include Chroma.js -->
 
     <!-- Plotly -->
 
-    <!-- DataTables CSS 和 JS (确保版本一致且加载一次) -->
+    <!-- DataTables CSS and JS (versions must match; loaded only once) -->
 
 
-    <!-- 引入 Bootstrap Autocomplete -->
+    <!-- Include Bootstrap Autocomplete -->
 
 
     <style>
@@ -75,12 +75,12 @@
             font-size: calc(1em + 0.5vw);
         }
 
-        /* 植物名称标题样式 */
+        /* Plant name heading style */
         h5{
             font-size:14px;
             font-weight: 600;
         }
-        /* 相关数据库链接图片样式 */
+        /* Related database link image style */
         #database-links img{
             height: 60px;
             /* width: 100%; */
@@ -89,7 +89,7 @@
             object-fit: contain;
         }
 
-        /* 自定义分割线标题 */
+        /* Custom divider heading */
         .divider-title {
             position: relative;
             padding-bottom: 1rem;
@@ -102,10 +102,10 @@
             left: 0;
             width: 60px;
             height: 2px;
-            background: #0d6efd; /* 使用Bootstrap主色 */
+            background: #0d6efd; /* Use the Bootstrap primary color */
         }
 
-        /* 统计卡片动效 */
+        /* Statistics card animation */
         .statistic-card {
             transition: all 0.3s ease;
         }
@@ -116,7 +116,7 @@
         }
 
 
-        /* 引用部分——————新增的自定义样式 */
+        /* Citation section - newly added custom styles */
         .citation-card::before {
             content: '';
             position: absolute;
@@ -139,17 +139,17 @@
 
 
         .table-info {
-            --bs-table-bg: #00A8A8 !important; /* 直接修改变量 */
+            --bs-table-bg: #00A8A8 !important; /* Modify the variable directly */
         }
 
-        /* 同时覆盖子元素背景色 */
+        /* Also override the background color of child elements */
         .table-info th {
             background-color: var(--bs-table-bg) !important;
         }
 
     </style>
 
-    <!-- 表格样式 -->
+    <!-- Table styles -->
     <style>
         table {
             width: 80%;
@@ -176,7 +176,7 @@
 </head>
 
 <body>
-<!-- 页面加载动画 -->
+<!-- Page loading animation -->
 <div class="preloader">
     <div class="preloader-inner">
         <div class="preloader-icon">
@@ -186,94 +186,94 @@
     </div>
 </div>
 
-<!-- 外部容器，使用 Bootstrap 的容器类 导航栏的框架！！！ -->
+<!-- Outer container, using the Bootstrap container class; the navigation bar frame!!! -->
 <div class="container-fluid p-0">
 
-    <!-- 导航栏，使用 Bootstrap 的导航栏组件，支持响应式布局 -->
+    <!-- Navigation bar, using the Bootstrap navbar component with responsive layout -->
     <nav class="navbar navbar-expand-md bg-light navbar-light"
-         style="background-color: #00A8A8 !important;  /* 浅粉色背景替代图片 */
-            height: 100px;              /* 设置导航栏高度 */
-            width: 100%;               /* 默认全宽度（可根据需要调整） */">
-        <!-- 设置导航栏背景图片，且背景不重复，固定并调整背景大小 -->
+         style="background-color: #00A8A8 !important;  /* light pink background instead of an image */
+            height: 100px;              /* set the navigation bar height */
+            width: 100%;               /* full width by default (adjust as needed) */">
+        <!-- Navigation bar background image: no repeat, fixed, resized -->
 
-        <!-- 网站品牌标识，通常为 Logo 或品牌名称 -->
+        <!-- Site brand, usually a logo or the site name -->
         <a class="navbar-brand" href="{% url 'homepage' %}">
             <img src="{% static '/image/logo.png' %}" style="max-height: 90px;">
-            <!-- 显示网站的 Logo 图片，设置最大高度为 90px -->
-            <!-- 添加标题，位于Logo右边 -->
+            <!-- Show the site logo image with a maximum height of 90px -->
+            <!-- Add a title to the right of the logo -->
             <span style="margin-left: 10px; font-size: 24px; font-weight: bold;">AGEncRNA:The Aging-ncRNA Database in PBMC</span>
         </a>
 
-        <!-- 响应式菜单的切换按钮，当屏幕较小时显示 -->
+        <!-- Toggle button for the responsive menu, shown on small screens -->
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#collapsibleNavbar" aria-label="Toggle navigation" aria-controls="collapsibleNavbar" aria-expanded="false">
             <span class="navbar-toggler-icon"></span>
-            <!-- 菜单图标按钮，Bootstrap 自动提供图标样式 -->
+            <!-- Menu icon button; Bootstrap provides the icon style automatically -->
         </button>
 
-        <!-- 折叠菜单，使用 Bootstrap 的 collapse 类，当点击按钮时会展开/折叠 -->
+        <!-- Collapsible menu using the Bootstrap collapse class; expands/collapses when the button is clicked -->
         <div class="collapse navbar-collapse" id="collapsibleNavbar">
-            <!-- 右侧菜单项，使用 ms-auto 类实现自动左边距，使菜单靠右对齐 -->
+            <!-- Right-side menu items; the ms-auto class gives an automatic left margin to align them right -->
             <ul class="navbar-nav ms-auto" style="margin-bottom: -20px;">
-                <!-- 使用 Bootstrap 的导航列表类，菜单项的底部内边距调整为 -20px -->
+                <!-- Bootstrap nav list class; bottom padding of menu items adjusted to -20px -->
 
-                <!-- 菜单项：Home -->
+                <!-- Menu item: Home -->
                 <li class="nav-item">
                     <a class="nav-link text-light" href="{% url 'homepage' %}">Home</a>
-                    <!-- 导航链接，指向 Home 页，文本颜色为亮色 (text-light) -->
+                    <!-- Navigation link to the Home page, light text color (text-light) -->
                 </li>
 
-                <!-- 菜单项：Result -->
+                <!-- Menu item: Result -->
                 <li class="nav-item">
                     <a class="nav-link text-light" href="{% url 'allcells' %}">Result</a>
-                    <!-- 导航链接，指向 atlas.html，文本颜色为亮色 -->
+                    <!-- Navigation link to atlas.html, light text color -->
                 </li>
 
-                <!-- 菜单项：Project  以下按钮待修改 -->
+                <!-- Menu item: Project  (the buttons below are to be revised) -->
                 <li class="nav-item">
                     <a class="nav-link text-light" href="{% url 'catalog' %}">Project</a>
-                    <!-- 导航链接，指向 project.html，文本颜色为亮色 -->
+                    <!-- Navigation link to project.html, light text color -->
                 </li>
 
-                <!-- 菜单项：Statistics -->
+                <!-- Menu item: Statistics -->
                 <!--<li class="nav-item">
                     <a class="nav-link text-light" >Statistics</a>
                 </li>  -->
 
-                <!-- 菜单项：Enrichment -->
+                <!-- Menu item: Enrichment -->
                 <li class="nav-item">
                     <a class="nav-link text-light" href="{% url 'aging_candidates' %}">Trend</a>
-                    <!-- 导航链接，指向 conservation/compare.html，文本颜色为亮色 -->
+                    <!-- Navigation link to conservation/compare.html, light text color -->
                 </li>
 
-                <!-- 菜单项：About -->
+                <!-- Menu item: About -->
                 <li class="nav-item">
                     <a class="nav-link text-light" href="{% url 'about' %}">About</a>
-                    <!-- 导航链接，指向 document.html，文本颜色为亮色 -->
+                    <!-- Navigation link to document.html, light text color -->
                 </li>
             </ul>
-            <!-- 导航菜单结束 -->
+            <!-- End of navigation menu -->
         </div>
-        <!-- 折叠导航菜单结束 -->
+        <!-- End of collapsible navigation menu -->
     </nav>
-    <!-- 导航栏结束 -->
+    <!-- End of navigation bar -->
 </div>
-<!-- 容器结束 -->
+<!-- End of container -->
 
 
 
 
-<!-- 首页主展示区域 -->
+<!-- Main home page display area -->
 <section id="home" class="hero-area" style="margin-top: 20px;">
     <div class="container">
         <div class="row align-items-center">
 
-            <!-- 文字介绍区块 -->
+            <!-- Text introduction block -->
             <div class="col-12 col-lg-4">
                 <div class="hero-content "  >
                     <h1 class="wow fadeInLeft " data-wow-delay=".4s">Overview</h1>
                     <p class="wow fadeInLeft mt-2" data-wow-delay=".6s">
 
-                        <!-- 数据库简介内容 -->
+                        <!-- Database introduction content -->
                         AGEncRNA (Aging-Associated Healthy Human Peripheral Blood Mononuclear Cell Non-Coding RNA Database)
                         supports exploration of age-associated non-coding RNA expression in human PBMCs.
                         The current atlas contains {{ atlas.cell_count }} cells from {{ atlas.donor_count }} donors
@@ -282,12 +282,12 @@
                         The candidate module contains {{ atlas.candidate_count }} gene-by-analysis-unit associations
                         representing {{ atlas.candidate_gene_count }} ncRNAs at source FDR &lt; 0.05.
                         Explore age trends, correlated mRNA partners, and functional enrichment results.</p>
-                    <!-- 连接“更多”到网站 -->
+                    <!-- Link "more" to the website -->
                     <a href="{% url 'about' %}" class="mt-3">Learn More...</a>
                 </div>
             </div>
 
-            <!-- 主展示图片区块 -->
+            <!-- Main display image block -->
             <div class="col-12 col-lg-8">
                 <div class="wow fadeInUp rounded p-4 shadow bg-white" data-wow-delay=".2s" style="" >
                     <h2 class="h4 mb-4">From PBMC data to age-associated ncRNAs</h2>
@@ -300,7 +300,7 @@
             </div>
             
 
-            <!-- 流程图图片区块 -->
+            <!-- Flowchart image block -->
             <div class="col-12" style="margin-top: 20px">
                 <div class="wow fadeInUp rounded p-4 shadow bg-white" data-wow-delay=".2s" style="" >
                     <img src="{% static 'image/atlas_2026-09-24.png' %}" alt="Final global UMAP of all 607079 retained cells, colored by L1 cell type and donor age" class="img-fluid" width="2250" height="870">
@@ -313,18 +313,18 @@
 <!-- End Hero Area -->
 
 
-<!-- 统计部分 -->
+<!-- Statistics section -->
 <div class="container">
     <div class="container-fluid mt-4 mb-5">
         <div class="row justify-content-center">
             <div class="col-12">
-                <!-- 标题部分 -->
+                <!-- Title section -->
                 <div class="d-flex align-items-center mb-4 divider-title">
                     <i class="lni lni-stats-up me-3 fs-3 text-primary"></i>
                     <h3 class="mb-0">Data Statistics</h3>
                 </div>
 
-                <!-- 统计卡片 -->
+                <!-- Statistics cards -->
                 <div class="row row-cols-2 row-cols-md-3 row-cols-lg-6 g-4 text-center">
                     <!-- Dataset -->
                     <div class="col">
@@ -412,9 +412,9 @@
 </div>
 
 
-<!-- 统计表格 -->
+<!-- Statistics table -->
 <div class="container">
-    <!-- 标题部分 -->
+    <!-- Title section -->
     <div class="d-flex align-items-center mb-4 divider-title">
         <i class="lni lni-stats-up me-3 fs-3 text-primary"></i>
         <h3 class="mb-0">Statistics of Aging-ncRNAs</h3>
@@ -437,8 +437,8 @@
     </div>
 </div>
 
-<!-- 引用部分 -->
-<!-- 引用部分 -->
+<!-- Citation section -->
+<!-- Citation section -->
 <section id="blog" class="blog-section section" style="background-color: #f8f9fa;margin-top: 20px;">
     <div class="container">
         <div class="row justify-content-center">

@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html dir="ltr" lang="en">
 <head>
-    {% load static %} <!-- 加载 static 模板标签库 -->
+    {% load static %} <!-- Load the static template tag library -->
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>LYF</title>
     <link rel="icon" type="image/png" href="{% static 'images/hema-favicon1.png' %}">
 
-    <!-- 外部资源引用保留 -->
+    <!-- External resource references kept -->
     <link rel="stylesheet" href="https://cdn.staticfile.org/twitter-bootstrap/4.3.1/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.staticfile.org/font-awesome/4.7.0/css/font-awesome.css">
     <script src="https://cdn.staticfile.org/jquery/3.2.1/jquery.min.js"></script>
@@ -19,18 +19,18 @@
     <script src="https://cdn.staticfile.org/twitter-bootstrap/4.3.1/js/bootstrap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/gh/xcash/bootstrap-autocomplete@v2.3.7/dist/latest/bootstrap-autocomplete.min.js"></script>
 
-    <!-- DataTables 的外部样式 -->
+    <!-- External styles for DataTables -->
     <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.25/css/jquery.dataTables.min.css">
     
-    <!-- DataTables 的外部脚本 -->
+    <!-- External scripts for DataTables -->
     <script src="https://cdn.datatables.net/1.10.25/js/jquery.dataTables.min.js"></script>
     
-    <!-- 本地静态资源引用 -->
+    <!-- Local static resource references -->
     <script src="{% static 'js/echarts.min.js' %}"></script>
     <script src="{% static 'js/dataTool.min.js' %}"></script>
     <script src="{% static 'js/bootstrap-autocomplete.min.js' %}"></script>
 
-    <!-- 额外的外部资源引用 -->
+    <!-- Additional external resource references -->
     <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css"/>
     <script type="text/javascript" src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script type="text/javascript" src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
@@ -79,214 +79,214 @@ thead, th {
 </style>
 
 <body>
-  <!-- 外部容器，使用 Bootstrap 的容器类 导航栏的框架！！！ -->
+  <!-- Outer container using the Bootstrap container class; the navigation bar frame!!! -->
   <div class="container-fluid">
     
-    <!-- 导航栏，使用 Bootstrap 的导航栏组件，支持响应式布局 -->
+    <!-- Navigation bar using the Bootstrap navbar component, with responsive layout -->
     <nav class="navbar navbar-expand-md bg-light navbar-light"
          style="background-image: url('{% static 'image/OIP-C (1).jpg' %}'); 
                 background-repeat: no-repeat; 
                 background-attachment: fixed; 
                 background-size: 100% 100px;">
-      <!-- 设置导航栏背景图片，且背景不重复，固定并调整背景大小 -->
+      <!-- Navigation bar background image: no repeat, fixed, resized -->
       
-      <!-- 网站品牌标识，通常为 Logo 或品牌名称 -->
+      <!-- Site brand, usually a logo or the site name -->
       <a class="navbar-brand" href="{% url 'index' %}">
         <img src="{% static '/image/OIP-C.jpg' %}" style="max-height: 90px;">
-        <!-- 显示网站的 Logo 图片，设置最大高度为 90px -->
-          <!-- 添加标题，位于Logo右边 -->
-            <span style="margin-left: 10px; font-size: 24px; font-weight: bold;">油</span>
+        <!-- Show the site logo image with a maximum height of 90px -->
+          <!-- Add a title to the right of the logo -->
+            <span style="margin-left: 10px; font-size: 24px; font-weight: bold;">Oil</span>
       </a>
 
-      <!-- 响应式菜单的切换按钮，当屏幕较小时显示 -->
+      <!-- Toggle button for the responsive menu, shown on small screens -->
       <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#collapsibleNavbar">
         <span class="navbar-toggler-icon"></span>
-        <!-- 菜单图标按钮，Bootstrap 自动提供图标样式 -->
+        <!-- Menu icon button; Bootstrap provides the icon style automatically -->
       </button>
 
-      <!-- 折叠菜单，使用 Bootstrap 的 collapse 类，当点击按钮时会展开/折叠 -->
+      <!-- Collapsible menu using the Bootstrap collapse class; expands/collapses when the button is clicked -->
       <div class="collapse navbar-collapse" id="collapsibleNavbar">
-        <!-- 右侧菜单项，使用 ml-auto 类实现自动左边距，使菜单靠右对齐 -->
+        <!-- Right-side menu items; the ml-auto class gives an automatic left margin to align them right -->
         <ul class="navbar-nav ml-auto" style="margin-bottom: -20px;">
-          <!-- 使用 Bootstrap 的导航列表类，菜单项的底部内边距调整为 -20px -->
+          <!-- Bootstrap nav list class; bottom padding of menu items adjusted to -20px -->
           
-          <!-- 菜单项：Home -->
+          <!-- Menu item: Home -->
           <li class="nav-item">
             <a class="nav-link text-light" href="{% url 'index' %}">Home</a>
-            <!-- 导航链接，指向 Home 页，文本颜色为亮色 (text-light) -->
+            <!-- Navigation link to the Home page, light text color (text-light) -->
           </li>
           
-          <!-- 菜单项：Sample -->
+          <!-- Menu item: Sample -->
           <li class="nav-item">
             <a class="nav-link text-light" href="{% url 'sample' %}">Sample</a>
-            <!-- 导航链接，指向 atlas.html，文本颜色为亮色 -->
+            <!-- Navigation link to atlas.html, light text color -->
           </li>
 
-          <!-- 菜单项：Project  以下按钮待修改 -->
+          <!-- Menu item: Project  (the buttons below are to be revised) -->
           <li class="nav-item">
             <a class="nav-link text-light" href="../project.html">Project</a>
-            <!-- 导航链接，指向 project.html，文本颜色为亮色 -->
+            <!-- Navigation link to project.html, light text color -->
           </li>
 
-          <!-- 菜单项：Sample -->
+          <!-- Menu item: Sample -->
           <li class="nav-item">
             <a class="nav-link text-light" href="../sample.html">Sample</a>
-            <!-- 导航链接，指向 sample.html，文本颜色为亮色 -->
+            <!-- Navigation link to sample.html, light text color -->
           </li>
 
-          <!-- 菜单项：Conservation -->
+          <!-- Menu item: Conservation -->
           <li class="nav-item">
             <a class="nav-link text-light" href="../conservation/compare.html">Conservation</a>
-            <!-- 导航链接，指向 conservation/compare.html，文本颜色为亮色 -->
+            <!-- Navigation link to conservation/compare.html, light text color -->
           </li> 
           
-          <!-- 菜单项：Document -->
+          <!-- Menu item: Document -->
           <li class="nav-item">
             <a class="nav-link text-light" href="../document.html">Document</a>
-            <!-- 导航链接，指向 document.html，文本颜色为亮色 -->
+            <!-- Navigation link to document.html, light text color -->
           </li>    
         </ul>
-        <!-- 导航菜单结束 -->
+        <!-- End of navigation menu -->
       </div>  
-      <!-- 折叠导航菜单结束 -->
+      <!-- End of collapsible navigation menu -->
     </nav>
-    <!-- 导航栏结束 -->
+    <!-- End of navigation bar -->
   </div>
-  <!-- 容器结束 -->
+  <!-- End of container -->
 
   
-<!-- 这是下面内容的整体框架 -->
+<!-- Overall frame of the content below -->
 <div class="container-fluid">
-    <!-- 创建一行，使用 flex 布局来确保两个列的布局相邻 -->
+    <!-- Create a row and use flex layout so the two columns sit side by side -->
     <div class="row" style="display: flex;">
-        <!-- 左侧列，占据页面宽度的 6/12，包含一个卡片 -->
+        <!-- Left column, taking 6/12 of the page width, containing a card -->
         <div class="col-md-7" style="padding-right: 5px;">
-            <!-- 卡片组件，顶部留有5px的外边距，高度为100% -->
+            <!-- Card component with a 5px top margin and 100% height -->
             <div class="card" style="margin-top: 5px; height: 100%;">
-                <!-- 卡片主体，内边距顶部为5px，底部为0px -->
+                <!-- Card body with 5px top padding and 0px bottom padding -->
                 <div class="card-body" style="padding-top: 5px;padding-bottom: 0px;">
 
                     <br>
                     <br>
-                    <!-- 包裹UMAP图的容器，宽度100%，高度620px -->
+                    <!-- Container wrapping the UMAP plot, width 100%, height 620px -->
                     <div class="row" id="plot-wrapper-umapplot" style="position: relative; width: 100%; height: 600px;">
-                        <!-- UMAP 图表的占位容器 -->
+                        <!-- Placeholder container for the UMAP chart -->
                         <div id="main" style="width: 100%;"></div>
-                        <!-- 加载时的覆盖层，显示一个旋转加载器 -->
+                        <!-- Overlay shown while loading, displaying a spinning loader -->
                         <div id="progress-overlay-umapplot" class="progress-overlay">
                           <div class="spinner-border text-danger" role="status">
                             <span class="sr-only">Loading...</span>
                           </div>
                         </div>
                         <script>
-                            // 使用Django的静态文件路径引用TSV文件
-                            const tsvFilePath = "{% static 'tsv/35_29.tsv' %}";  // 引用TSV文件路径
+                            // Use Django's static file path to reference the TSV file
+                            const tsvFilePath = "{% static 'tsv/35_29.tsv' %}";  // Path of the referenced TSV file
                         
-                            // 使用fetch函数来从服务器端异步读取TSV文件
+                            // Use fetch to asynchronously read the TSV file from the server
                             fetch(tsvFilePath)
                                 .then(response => {
-                                    // 检查HTTP响应状态
+                                    // Check the HTTP response status
                                     if (!response.ok) {
                                         throw new Error(`HTTP error! status: ${response.status}`);
                                     }
-                                    return response.text(); // 返回文件的文本内容
+                                    return response.text(); // Return the text content of the file
                                 })
                                 .then(tsvData => {
-                                    // 将TSV文件的内容按行分割成一个数组
+                                    // Split the TSV content into an array of lines
                                     const rows = tsvData.trim().split('\n');
                         
-                                    // 获取文件的表头信息（第一行）
-                                    const headers = rows[0].split('\t');  // headers 是列名称，比如 CellID, CellType, UMAP1, UMAP2
+                                    // Get the file header (first line)
+                                    const headers = rows[0].split('\t');  // headers are column names, e.g. CellID, CellType, UMAP1, UMAP2
                         
-                                    // 初始化数组来存储数据
-                                    const cellIds = [];   // 存储细胞ID
-                                    const cellTypes = []; // 存储细胞类型
-                                    const umap1 = [];     // 存储UMAP 1坐标
-                                    const umap2 = [];     // 存储UMAP 2坐标
+                                    // Initialize arrays to store the data
+                                    const cellIds = [];   // stores cell IDs
+                                    const cellTypes = []; // stores cell types
+                                    const umap1 = [];     // stores UMAP 1 coordinates
+                                    const umap2 = [];     // stores UMAP 2 coordinates
                         
-                                    // 遍历数据行，从第二行开始（跳过表头）
+                                    // Iterate over data rows, starting from the second row (skip the header)
                                     for (let i = 1; i < rows.length; i++) {
-                                        const row = rows[i].split('\t'); // 将每行数据按制表符分割
-                                        cellIds.push(row[0]);            // 将细胞ID添加到cellIds数组中
-                                        cellTypes.push(row[1]);          // 将细胞类型添加到cellTypes数组中
-                                        umap1.push(parseFloat(row[2]));  // 将UMAP 1坐标转换为浮点数
-                                        umap2.push(parseFloat(row[3]));  // 将UMAP 2坐标转换为浮点数
+                                        const row = rows[i].split('\t'); // split each row by tab
+                                        cellIds.push(row[0]);            // add the cell ID to the cellIds array
+                                        cellTypes.push(row[1]);          // add the cell type to the cellTypes array
+                                        umap1.push(parseFloat(row[2]));  // convert the UMAP 1 coordinate to a float
+                                        umap2.push(parseFloat(row[3]));  // convert the UMAP 2 coordinate to a float
                                     }
                                         
-                                    // 提取唯一的细胞类型，用于分配不同的颜色
+                                    // Extract unique cell types, used to assign different colors
                                     const uniqueCellTypes = [...new Set(cellTypes)];
                                     
-                                    // 使用 chroma.js 生成与 uniqueCellTypes 数量相同的颜色
+                                    // Use chroma.js to generate as many colors as there are uniqueCellTypes
                                     const colorPalette = chroma.scale('Set1').colors(uniqueCellTypes.length);  
-                                    // 'Set1' 是一种预定义的调色板，您可以替换成 'Set2', 'Set3', 或者自定义颜色区间。
+                                    // 'Set1' is a predefined palette; you can replace it with 'Set2', 'Set3', or a custom color range.
                                     
-                                    // 创建细胞类型与颜色的映射
+                                    // Create the mapping between cell types and colors
                                     const colorMapping = {};
                                     uniqueCellTypes.forEach((cellType, index) => {
-                                        // 为每个唯一的细胞类型分配颜色，确保颜色数量与细胞类型数量一致
+                                        // Assign a color to each unique cell type, making sure the number of colors matches the number of cell types
                                         colorMapping[cellType] = colorPalette[index];
                                     });
                     
                     
                         
-                                    // 准备 ECharts 数据：将细胞类型映射到颜色并生成散点图数据
+                                    // Prepare ECharts data: map cell types to colors and generate scatter plot data
                                     const seriesData = uniqueCellTypes.map(cellType => {
                                         return {
-                                            name: cellType,  // 系列名称，用于图例显示不同的细胞类型
-                                            type: 'scatter',  // 图表类型设置为 'scatter'（散点图）
-                                            symbolSize: 3,  // 设置散点图中每个点的大小为 5 像素
+                                            name: cellType,  // series name, used for the legend to show different cell types
+                                            type: 'scatter',  // chart type set to 'scatter'
+                                            symbolSize: 3,  // set the size of each point in the scatter plot to 5 pixels
                                             itemStyle: {
-                                                color: colorMapping[cellType]  // 使用之前生成的 colorMapping，根据细胞类型获取对应的颜色
+                                                color: colorMapping[cellType]  // use the previously generated colorMapping to get the color for the cell type
                                             },
-                                            // 使用 umap1 和 umap2 数据生成散点图的坐标数据
+                                            // Use the umap1 and umap2 data to generate the coordinate data for the scatter plot
                                             data: umap1.map((x, i) => {
-                                                // 如果当前细胞的类型与当前处理的 cellType 相同，返回其对应的 UMAP 坐标和细胞 ID
+                                                // If the type of the current cell equals the cellType being processed, return its UMAP coordinates and cell ID
                                                 if (cellTypes[i] === cellType) {
-                                                    return [x, umap2[i], cellTypes[i]];  // 返回一个数组 [UMAP 1, UMAP 2, 细胞ID]
+                                                    return [x, umap2[i], cellTypes[i]];  // return an array [UMAP 1, UMAP 2, cell ID]
                                                 }
-                                            }).filter(d => d)  // 过滤掉 undefined 项，只保留有效数据点
-                                            // 这里的 filter(d => d) 确保只有与当前 cellType 匹配的数据才会被包含在 series 数据中
+                                            }).filter(d => d)  // filter out undefined items, keeping only valid data points
+                                            // The filter(d => d) here ensures that only data matching the current cellType is included in the series data
                                         };
                                     });
                         
-                                    // 配置 ECharts 图表选项
+                                    // Configure the ECharts chart options
                                     const option = {
                                         title: {
-                                            text: 'Plot of cell annotation results for a single sample(only PBMC)',  // 图表标题设置为 "Single-cell UMAP Scatter Plot"
-                                            left: 'center'  // 将标题设置为居中
+                                            text: 'Plot of cell annotation results for a single sample(only PBMC)',  // chart title set to "Single-cell UMAP Scatter Plot"
+                                            left: 'center'  // center the title
                                         },
                                         tooltip: {
-                                            trigger: 'item',  // 悬停在某个数据点上时触发 tooltip
+                                            trigger: 'item',  // trigger the tooltip when hovering over a data point
                                             formatter: function (params) {
-                                                // 自定义 tooltip 的显示内容
-                                                // 显示细胞 ID、UMAP1 坐标和 UMAP2 坐标
+                                                // Customize the tooltip content
+                                                // Show the cell ID, UMAP1 coordinate and UMAP2 coordinate
                                                 return `Cell Types: ${params.data[2]}<br>UMAP1: ${params.data[0]}<br>UMAP2: ${params.data[1]}`;
                                             }
                                         },
                                         legend: {
-                                            data: uniqueCellTypes,  // 图例显示不同的细胞类型
-                                            orient: 'horizontal',   // 将图例设置为水平显示
-                                            bottom: 0,              // 将图例放置在图表的底部
-                                            left: 'center'          // 将图例居中
+                                            data: uniqueCellTypes,  // the legend shows the different cell types
+                                            orient: 'horizontal',   // display the legend horizontally
+                                            bottom: 0,              // place the legend at the bottom of the chart
+                                            left: 'center'          // center the legend
                                         },
                                         xAxis: {
-                                            name: 'UMAP 1',  // x轴的名称，显示 "UMAP 1"
-                                            type: 'value'  // x轴为数值轴，表示连续的数值
+                                            name: 'UMAP 1',  // name of the x axis, shows "UMAP 1"
+                                            type: 'value'  // x axis is a value axis, representing continuous values
                                         },
                                         yAxis: {
-                                            name: 'UMAP 2',  // y轴的名称，显示 "UMAP 2"
-                                            type: 'value'  // y轴为数值轴，表示连续的数值
+                                            name: 'UMAP 2',  // name of the y axis, shows "UMAP 2"
+                                            type: 'value'  // y axis is a value axis, representing continuous values
                                         },
-                                        series: seriesData  // 将生成的 series 数据传递给 ECharts 作为散点图的系列数据
+                                        series: seriesData  // pass the generated series data to ECharts as the scatter plot series
                                     };
                         
-                                    // 初始化并设置 ECharts 图表
+                                    // Initialize and set up the ECharts chart
                                     const chartDom = document.getElementById('main');
                                     const myChart = echarts.init(chartDom);
-                                    myChart.setOption(option);  // 渲染图表
+                                    myChart.setOption(option);  // render the chart
                                 })
                                 .catch(error => {
-                                    // 错误处理
+                                    // Error handling
                                     console.error('Error loading TSV file:', error);
                                     alert('Failed to load the TSV file. Please check the file path.');
                                 });
@@ -299,41 +299,41 @@ thead, th {
             </div>
         </div>
 
-        <!-- 右侧列，占据页面宽度的 6/12，包含一个卡片 -->
+        <!-- Right column, taking 6/12 of the page width, containing a card -->
         <div class="col-md-5" style="padding-left: 5px;">
-            <!-- 卡片组件，顶部外边距为5px，内容外边距和内边距为0px，高度100% -->
+            <!-- Card component with a 5px top margin, 0px content margin and padding, and 100% height -->
             <div class="card" style="margin-top: 5px; padding: 0px; height: 100%;">
-                <!-- 卡片主体，顶部内边距为5px，底部没有外边距 -->
+                <!-- Card body with 5px top padding and no bottom margin -->
                 <div class="card-body" style="margin-bottom: 0px; padding-top: 5px;">
-                  <!-- 导航标签列表，用于切换不同内容的选项卡 -->
+                  <!-- Nav tab list used to switch between tab contents -->
                   <ul class="nav nav-tabs" role="tablist" style="font-size: 10px;">
-                      <!-- "Overview" 标签 -->
+                      <!-- "Overview" tab -->
                       <li class="nav-item">
                           <a class="nav-link active" data-toggle="tab" href="#overview">Overview</a>
                       </li>
-                      <!-- "Marker Dots" 标签 -->
+                      <!-- "Marker Dots" tab -->
                       <li class="nav-item">
                           <a class="nav-link" data-toggle="tab" href="#markerdot">Marker Dots</a>
                       </li>
-                      <!-- "Gene Expression" 标签 -->
+                      <!-- "Gene Expression" tab -->
                       <li class="nav-item">
                           <a class="nav-link" data-toggle="tab" href="#expression">Gene Expression</a>
                       </li>
-                      <!-- "Enrichment" 标签 -->
+                      <!-- "Enrichment" tab -->
                       <li class="nav-item">
                           <a class="nav-link" data-toggle="tab" href="#enrichment">Enrichment</a>
                       </li>
                   </ul>
 
-                  <!-- 选项卡内容 -->
+                  <!-- Tab content -->
                   <div class="tab-content">
-                    <!-- "Overview" 选项卡，默认处于激活状态 -->
+                    <!-- "Overview" tab pane, active by default -->
                         <div id="overview" class="container tab-pane active"><br>
     
-                          <!-- 卡片，用于显示项目信息，内容可滚动 -->
+                          <!-- Card showing project information; content is scrollable -->
                           <div class="card border-0 overflow-auto" style="width: 100%; max-height: 600px; padding: 0px;">
                               <div class="card-body" style="padding: 0px;">
-                                <!-- 项目信息内容，后续要MySQL -->
+                                <!-- Project information content; MySQL to be used later -->
                                 <div id="projectInfo">
                                         <h5>Sample Information</h5>
                                         <ul>
@@ -350,7 +350,7 @@ thead, th {
     
                                 <hr>
     
-                                <!-- 细胞组成标题 ，这是细胞组成图选项-->
+                                <!-- Cell composition heading; this is the cell composition chart option-->
                                 <div class="card mb-2 overflow-auto" style="width: 100%; padding: 0px;">
                                     <div class="card-header bg-transparent" style="padding-left: 5px; padding-bottom: 0px;">
                                         <h5>Cell composition</h5>
@@ -358,12 +358,12 @@ thead, th {
                                     <div class="card-body">
         
                                         
-                                    <!-- 这是显示细胞比例图的容器 -->
+                                    <!-- Container for the cell proportion chart -->
                                     <div class="row" id="plot-wrapper-cellproportion" style="position: relative; width: 100%; height: 250px;">
-                                        <!-- ECharts 图表将渲染在这个 div 中 -->
+                                        <!-- The ECharts chart will be rendered in this div -->
                                         <div id="cell-proportion-plot" style="width: 100%;"></div>
                                     
-                                        <!-- 加载时的覆盖层，用于显示加载进度的动画，防止加载过程中的空白显示 -->
+                                        <!-- Loading overlay showing a progress animation, to avoid a blank display while loading -->
                                         <div id="progress-overlay-cellproportion" class="progress-overlay">
                                             <div class="spinner-border text-danger" role="status">
                                                 <span class="sr-only">Loading...</span>
@@ -372,51 +372,51 @@ thead, th {
                                     </div>
                                     
                                     <script type="text/javascript">
-                                        // 使用 Django 模板标签来获取静态文件 (TSV 文件) 的路径
-                                        // tsvFilePath这个变量不能重名，否则无法显示
+                                        // Use the Django template tag to get the path of the static file (TSV file)
+                                        // The tsvFilePath variable name must not be duplicated, otherwise nothing will be displayed
                                         const tsvFilePath2 = '{% static "tsv/selected_meta_data.tsv" %}';
                                         
-                                        // 使用 fetch API 异步加载 TSV 文件
+                                        // Use the fetch API to load the TSV file asynchronously
                                         fetch(tsvFilePath2)
                                             .then(response => {
 
-                                                return response.text();  // 将 TSV 文件的响应内容转为纯文本
+                                                return response.text();  // convert the TSV file response to plain text
                                             })
                                             .then(tsvText => {
 
                                     
-                                                // 去掉文本的首尾空白符，然后按行分割，将每一行作为数组的一个元素
+                                                // Trim leading/trailing whitespace, then split by line, making each line an array element
                                                 const lines = tsvText.trim().split('\n');
 
                                     
-                                                // 解析第一行（表头），并将列标题按制表符 '\t' 分割为数组
+                                                // Parse the first line (header) and split the column titles by the tab character '\t' into an array
                                                 const header = lines[0].split('\t');
 
                                     
-                                                // 找到 "CellType" 列的索引位置，方便后续提取该列的数据
+                                                // Find the index of the "CellType" column, to make extracting that column's data easier later
                                                 const cellTypeIndex = header.indexOf('Cell_Type');
                                                 
                                     
-                                                // 如果没有找到 "CellType" 列，输出错误信息，并终止后续操作
+                                                // If the "CellType" column is not found, output an error message and abort the following steps
                                                 if (cellTypeIndex === -1) {
                                                     
-                                                    return;  // 中止后续操作
+                                                    return;  // abort the following steps
                                                 }
                                     
-                                                // 初始化一个对象，用于统计每种细胞类型出现的次数（即数量）
+                                                // Initialize an object to count how many times each cell type occurs (i.e. its number)
                                                 const cellCountMap = {};
                                     
-                                                // 从第 2 行（数据行）开始，遍历每一行，跳过表头（第一行）
+                                                // Starting from line 2 (data rows), iterate over each line, skipping the header (first line)
                                                 for (let i = 1; i < lines.length; i++) {
-                                                    // 将当前行按制表符 '\t' 分割成列
+                                                    // Split the current line into columns by the tab character '\t'
                                                     const columns = lines[i].split('\t');
                                                     
                                     
-                                                    // 从当前行的 "CellType" 列中获取细胞类型的值
+                                                    // Get the cell type value from the "CellType" column of the current line
                                                     const cellType = columns[cellTypeIndex];
                                                     
                                     
-                                                    // 如果 cellType 已存在于 cellCountMap 对象中，数量加 1；否则初始化为 1
+                                                    // If cellType already exists in the cellCountMap object, add 1 to its count; otherwise initialize it to 1
                                                     if (cellType in cellCountMap) {
                                                         cellCountMap[cellType]++;
                                                     } else {
@@ -426,73 +426,73 @@ thead, th {
                                     
                                                 
                                     
-                                                // 将 cellCountMap 中的统计结果转换为 ECharts 饼图所需的数据格式：
-                                                // [{name: '细胞类型', value: 数量}, ...]
+                                                // Convert the counts in cellCountMap into the data format required by the ECharts pie chart:
+                                                // [{name: 'cell type', value: count}, ...]
                                                 const cellData = Object.keys(cellCountMap).map(cellType => {
                                                     return {
-                                                        name: cellType,  // 细胞类型名称
-                                                        value: cellCountMap[cellType]  // 对应的细胞数量
+                                                        name: cellType,  // cell type name
+                                                        value: cellCountMap[cellType]  // corresponding cell count
                                                     };
                                                 });
                                                 
                                     
-                                                // 计算所有细胞的总数量，用于后续计算比例显示
+                                                // Compute the total number of all cells, used later to compute the proportions shown
                                                 const totalValue = cellData.reduce((sum, item) => sum + item.value, 0);
                                                 
                                     
-                                                // 获取用于渲染 ECharts 图表的 DOM 元素，这个元素是图表的容器
+                                                // Get the DOM element used to render the ECharts chart; this element is the chart container
                                                 const chartDom = document.getElementById('cell-proportion-plot');
                                     
-                                                // 初始化 ECharts 图表实例，将图表渲染到 DOM 元素中
+                                                // Initialize the ECharts chart instance and render the chart into the DOM element
                                                 const myChart = echarts.init(chartDom);
                                     
-                                                // 定义 ECharts 图表的配置项
+                                                // Define the ECharts chart configuration
                                                 const option = {
-                                                    // 标题设置
+                                                    // Title settings
                                                     title: {
-                                                        text: 'Cell Composition',  // 图表的标题
-                                                        left: 'center'  // 标题居中显示
+                                                        text: 'Cell Composition',  // chart title
+                                                        left: 'center'  // center the title
                                                     },
-                                                    // 提示框设置，当鼠标悬浮在图表项上时会显示
+                                                    // Tooltip settings, shown when the mouse hovers over a chart item
                                                     tooltip: {
-                                                        trigger: 'item',  // 触发类型为 'item'，即鼠标移到每个图表项时触发
-                                                        formatter: function (params) {  // 自定义提示框内容
-                                                            const percentage = (params.value / totalValue * 100).toFixed(2) + '%';  // 计算百分比
-                                                            // 返回显示的内容，格式为：标记 细胞类型: 数量 (百分比)
+                                                        trigger: 'item',  // trigger type is 'item', i.e. triggered when the mouse moves onto each chart item
+                                                        formatter: function (params) {  // customize the tooltip content
+                                                            const percentage = (params.value / totalValue * 100).toFixed(2) + '%';  // compute the percentage
+                                                            // Return the displayed content, in the format: marker cell type: count (percentage)
                                                             return params.marker + ' ' + params.name + ': ' + params.value + ' (' + percentage + ')';
                                                         }
                                                     },
-                                                    // 图例设置
+                                                    // Legend settings
                                                     legend: {
-                                                        orient: 'vertical',  // 图例的方向是垂直排列
-                                                        left: 'left',  // 图例位于图表的左侧
-                                                        data: cellData.map(item => item.name),  // 图例的数据来源于 cellData 中的细胞类型名称
-                                                        show: false  // 设置为 false，隐藏图例,这张图似乎用不到
+                                                        orient: 'vertical',  // the legend is arranged vertically
+                                                        left: 'left',  // the legend is on the left of the chart
+                                                        data: cellData.map(item => item.name),  // the legend data comes from the cell type names in cellData
+                                                        show: false  // set to false to hide the legend; this chart does not seem to need it
                                                     },
-                                                    // 系列设置，用于描述图表中的数据内容
+                                                    // Series settings, describing the data content in the chart
                                                     series: [
                                                         {
-                                                            name: 'Cell Type',  // 系列名称
-                                                            type: 'pie',  // 图表类型为饼图
-                                                            radius: '50%',  // 饼图的半径，设置为容器宽度的 50%
-                                                            data: cellData,  // 饼图的数据，来源于解析后的 cellData
-                                                            emphasis: {  // 设置高亮时的样式
+                                                            name: 'Cell Type',  // series name
+                                                            type: 'pie',  // chart type is pie
+                                                            radius: '50%',  // radius of the pie, set to 50% of the container width
+                                                            data: cellData,  // pie data, from the parsed cellData
+                                                            emphasis: {  // style when highlighted
                                                                 itemStyle: {
-                                                                    shadowBlur: 10,  // 阴影模糊半径
-                                                                    shadowOffsetX: 0,  // 阴影在 X 方向的偏移量
-                                                                    shadowColor: 'rgba(0, 0, 0, 0.5)'  // 阴影颜色
+                                                                    shadowBlur: 10,  // shadow blur radius
+                                                                    shadowOffsetX: 0,  // shadow offset in the X direction
+                                                                    shadowColor: 'rgba(0, 0, 0, 0.5)'  // shadow color
                                                                 }
                                                             }
                                                         }
                                                     ]
                                                 };
                                     
-                                                // 将配置项设置到图表实例上，并渲染图表
+                                                // Set the configuration on the chart instance and render the chart
                                                 myChart.setOption(option);
                                             })
                                             .catch(error => {
-                                                // 捕捉并处理文件加载过程中的错误
-                                                console.error('文件加载失败', error);  // 打印错误信息
+                                                // Catch and handle errors during file loading
+                                                console.error('File load failed', error);  // print the error message
                                             });
                                     </script>
     
@@ -502,25 +502,25 @@ thead, th {
                                 </div>
     
                                   
-                              <!-- 卡片，用于显示细胞质量信息 -->
+                              <!-- Card showing cell quality information -->
                                 <div class="card mb-2 overflow-auto" style="width: 100%; padding: 0px;">
-                                    <!-- 卡片头部，显示标题 "Cell quality" -->
+                                    <!-- Card header showing the title "Cell quality" -->
                                     <div class="card-header bg-transparent" style="padding-left: 5px; padding-bottom: 0px;">
-                                        <h5>Cell quality</h5>  <!-- 标题 -->
+                                        <h5>Cell quality</h5>  <!-- Title -->
                                     </div>
                                     
-                                    <!-- 卡片主体，包含下拉菜单和质量控制图 -->
+                                    <!-- Card body containing the dropdown and the quality control plot -->
                                     <div class="card-body">
-                                        <!-- "Metric" 和 "Group by" 下拉选择框 -->
+                                        <!-- "Metric" and "Group by" dropdown select boxes -->
                                         <div class="row">
-                                            <!-- 下拉菜单标签，选择显示的指标类型 "Metric" -->
+                                            <!-- Dropdown label for choosing the metric type to display, "Metric" -->
                                             <label for="metric-select-qc">
                                                 <h6>Metric:</h6>
-                                            </label>&nbsp;  <!-- 使用 &nbsp; 添加空格 -->
+                                            </label>&nbsp;  <!-- Use &nbsp; to add a space -->
                                             
-                                            <!-- 下拉选择框，用于选择不同的指标，影响展示的图表 -->
+                                            <!-- Dropdown select for choosing different metrics, which affect the displayed chart -->
                                             <select class="form-control" id="meta-select-umap" style="width: 180px;">
-                                                <!-- 下拉选项包含4种不同的指标，用于控制显示的图表 -->
+                                                <!-- The dropdown contains 4 different metrics that control the displayed chart -->
                                                 <option value="nFeature_RNA">nFeature_RNA</option>
                                                 <option value="nCount_RNA">nCount_RNA</option>
                                                 <option value="percent.mt">percent.mt</option>
@@ -528,148 +528,148 @@ thead, th {
                                             </select>&nbsp;
                                         </div>
                                         
-                                        <!-- 图表容器，显示不同的质量控制图 -->
+                                        <!-- Chart container showing the different quality control plots -->
                                         <div class="row" id="qc-plot" style="width: 100%;height: 350px;">
-                                            <!-- 图表将在此 div 中呈现 -->
+                                            <!-- The chart will be rendered in this div -->
                                         </div>
                                     </div>
                                     
                                     <script>
-                                        // ECharts 图表初始化，获取用于绘制图表的 DOM 容器并创建 ECharts 实例
+                                        // ECharts chart initialization: get the DOM container used to draw the chart and create the ECharts instance
                                         var myChart = echarts.init(document.getElementById('qc-plot'));
                                     
-                                        // 从 Django 静态文件中加载 TSV 文件路径
+                                        // Load the TSV file path from Django static files
                                         const tsvFilePath3 = '{% static "tsv/selected_meta_data.tsv" %}';
                                     
-                                        // 存储解析出来的数据的对象，初始化为空
+                                        // Object storing the parsed data, initialized empty
                                         let rawData = {
                                             nCount_RNA: {},
                                             nFeature_RNA: {},
-                                            'percent.mt': {},   // 修改此处，使用方括号语法确保正确处理列名
+                                            'percent.mt': {},   // modified here: use bracket syntax to make sure the column name is handled correctly
                                             log10GenesPerUMI: {}
                                         };
                                     
-                                        // 使用 fetch API 从指定的文件路径加载 TSV 文件内容
+                                        // Use the fetch API to load the TSV file content from the given file path
                                         fetch(tsvFilePath3)
-                                            .then(response => response.text())  // 将响应转换为文本
+                                            .then(response => response.text())  // convert the response to text
                                             .then(tsvText => {
-                                                // 解析 TSV 文件，首先去掉首尾的空白符并按行分割
+                                                // Parse the TSV file: first trim leading/trailing whitespace and split by line
                                                 const lines = tsvText.trim().split('\n');
                                     
-                                                // 输出前5行内容以检查数据加载情况（包括表头）
+                                                // Output the first 5 lines to check the data loading (including the header)
                                                 console.log("First 5 lines of TSV file:", lines.slice(0, 5));
                                     
-                                                // 解析第一行（表头），获取列名并按制表符分割
+                                                // Parse the first line (header), get the column names and split by tab
                                                 const header = lines[0].split('\t');
-                                                console.log("Header (column names):", header);  // 输出表头
+                                                console.log("Header (column names):", header);  // output the header
                                     
-                                                // 获取每个指标的列索引，通过列名找到对应的数据列
+                                                // Get the column index of each metric, finding the data column by column name
                                                 const nCountIndex = header.indexOf('nCount_RNA');
                                                 const nFeatureIndex = header.indexOf('nFeature_RNA');
-                                                const percentMtIndex = header.indexOf('percent.mt');  // 获取 'percent.mt' 列索引
+                                                const percentMtIndex = header.indexOf('percent.mt');  // get the index of the 'percent.mt' column
                                                 const log10GenesPerUMIIndex = header.indexOf('log10GenesPerUMI');
                                                 const cellTypeIndex = header.indexOf('Cell_Type');
                                                 
-                                                // 输出列索引，确保获取正确
+                                                // Output the column indexes to make sure they were obtained correctly
                                                 console.log("Column indices - nCount_RNA:", nCountIndex, "nFeature_RNA:", nFeatureIndex, "percent.mt:", percentMtIndex, "log10GenesPerUMI:", log10GenesPerUMIIndex, "Cell_Type:", cellTypeIndex);
                                     
-                                                // 遍历数据行，根据不同的 Cell_Type 对数据进行分组
+                                                // Iterate over the data rows, grouping the data by Cell_Type
                                                 for (let i = 1; i < lines.length; i++) {
-                                                    const columns = lines[i].split('\t');  // 按制表符分割每一行
+                                                    const columns = lines[i].split('\t');  // split each line by tab
                                     
-                                                    // 获取cell_type名称
+                                                    // Get the cell_type name
                                                     const cellType = columns[cellTypeIndex];
                                     
-                                                    // 如果非空，开始逐步读取
+                                                    // If not empty, start reading step by step
                                                     if (!rawData.nCount_RNA[cellType]) {
                                                         rawData.nCount_RNA[cellType] = [];
                                                         rawData.nFeature_RNA[cellType] = [];
-                                                        rawData['percent.mt'][cellType] = [];  // 修改此处，正确处理 'percent.mt' 列
+                                                        rawData['percent.mt'][cellType] = [];  // modified here: handle the 'percent.mt' column correctly
                                                         rawData.log10GenesPerUMI[cellType] = [];
                                                     }
                                     
-                                                    // 将 nCount_RNA 数据解析为浮点数并按 Cell_Type 分组存入 rawData 对象的 nCount_RNA 属性中
+                                                    // Parse nCount_RNA data as floats and store it grouped by Cell_Type in the nCount_RNA property of the rawData object
                                                     rawData.nCount_RNA[cellType].push(parseFloat(columns[nCountIndex]));
                                     
-                                                    // 将 nFeature_RNA 数据解析为浮点数并按 Cell_Type 分组存入 rawData 对象的 nFeature_RNA 属性中
+                                                    // Parse nFeature_RNA data as floats and store it grouped by Cell_Type in the nFeature_RNA property of the rawData object
                                                     rawData.nFeature_RNA[cellType].push(parseFloat(columns[nFeatureIndex]));
                                     
-                                                    // 将 percent.mt 数据解析为浮点数并按 Cell_Type 分组存入 rawData 对象的 'percent.mt' 属性中
-                                                    rawData['percent.mt'][cellType].push(parseFloat(columns[percentMtIndex]));  // 修改此处
+                                                    // Parse percent.mt data as floats and store it grouped by Cell_Type in the 'percent.mt' property of the rawData object
+                                                    rawData['percent.mt'][cellType].push(parseFloat(columns[percentMtIndex]));  // modified here
                                     
-                                                    // 将 log10GenesPerUMI 数据解析为浮点数并按 Cell_Type 分组存入 rawData 对象的 log10GenesPerUMI 属性中
+                                                    // Parse log10GenesPerUMI data as floats and store it grouped by Cell_Type in the log10GenesPerUMI property of the rawData object
                                                     rawData.log10GenesPerUMI[cellType].push(parseFloat(columns[log10GenesPerUMIIndex]));
                                     
-                                                    // 仅输出前5行的数据以进行检查
+                                                    // Only output the data of the first 5 lines for checking
                                                     if (i <= 5) {
                                                         console.log(`Row ${i}:`, columns);
                                                     }
                                                 }
                                     
-                                                // 输出前几个 Cell_Type 对应的数据，进行检查
+                                                // Output the data for the first few Cell_Types for checking
                                                 console.log("Sample of parsed rawData (nCount_RNA):", Object.keys(rawData.nCount_RNA).slice(0, 3), Object.values(rawData.nCount_RNA).slice(0, 3));
                                     
-                                                // 默认显示第一个图表（nFeature_RNA）的箱线图
+                                                // Show the box plot of the first chart (nFeature_RNA) by default
                                                 updateBoxPlot('nFeature_RNA');
                                             })
-                                            .catch(error => console.error('Error loading TSV file:', error));  // 捕捉加载错误并输出到控制台
+                                            .catch(error => console.error('Error loading TSV file:', error));  // catch loading errors and output them to the console
                                     
-                                        // 监听下拉菜单的变化，当用户选择不同的指标时，更新图表
+                                        // Listen for dropdown changes; update the chart when the user selects a different metric
                                         document.getElementById('metric-select-qc').addEventListener('change', function () {
-                                            var selectedMetric = this.value;  // 获取用户选择的指标
-                                            console.log("Selected metric:", selectedMetric);  // 输出选中的指标，检查是否成功捕捉选择
-                                            updateBoxPlot(selectedMetric);    // 调用更新函数，显示对应的图表
+                                            var selectedMetric = this.value;  // get the metric selected by the user
+                                            console.log("Selected metric:", selectedMetric);  // output the selected metric to check the selection was captured
+                                            updateBoxPlot(selectedMetric);    // call the update function to show the corresponding chart
                                         });
                                     
-                                        // 更新箱线图的函数，根据选择的指标更新图表内容
+                                        // Function to update the box plot; updates the chart according to the selected metric
                                         function updateBoxPlot(metric) {
-                                            var selectedData = rawData[metric];  // 获取与所选指标对应的分组数据
-                                            console.log("Selected data for metric", metric, ":", Object.keys(selectedData).slice(0, 3));  // 输出选中的数据，确保数据被正确获取
+                                            var selectedData = rawData[metric];  // get the grouped data for the selected metric
+                                            console.log("Selected data for metric", metric, ":", Object.keys(selectedData).slice(0, 3));  // output the selected data to make sure it was obtained correctly
                                             
-                                            // 准备 ECharts 的箱线图数据
+                                            // Prepare the ECharts box plot data
                                             var boxplotData = echarts.dataTool.prepareBoxplotData(Object.values(selectedData));
-                                            console.log("Boxplot data (sample):", boxplotData.boxData.slice(0, 3));  // 输出处理后的部分箱线图数据
+                                            console.log("Boxplot data (sample):", boxplotData.boxData.slice(0, 3));  // output part of the processed box plot data
                                             
-                                            var categories = Object.keys(selectedData);  // 获取 Cell_Type 作为 X 轴的类别
-                                            console.log("Categories (Cell Types):", categories.slice(0, 5));  // 输出 X 轴的部分类别
+                                            var categories = Object.keys(selectedData);  // get Cell_Type as the X-axis categories
+                                            console.log("Categories (Cell Types):", categories.slice(0, 5));  // output some of the X-axis categories
                                             
                                             var option = {
                                                 title: {
-                                                    text: metric + ' Distribution by Cell Type',  // 设置图表标题为当前选中的指标名称
-                                                    left: 'center'  // 标题居中显示
+                                                    text: metric + ' Distribution by Cell Type',  // set the chart title to the selected metric name
+                                                    left: 'center'  // center the title
                                                 },
                                                 tooltip: {
-                                                    trigger: 'axis',     // 当鼠标悬停时触发提示
-                                                    confine: true        // 确保提示框不会超出图表区域
+                                                    trigger: 'axis',     // trigger the tooltip on mouse hover
+                                                    confine: true        // make sure the tooltip does not leave the chart area
                                                 },
                                                 grid: {
-                                                    left: 100,   // 增加左侧边距，确保 Y 轴有足够的空间显示
-                                                    bottom: 100  // 增加底部的间距，以便容纳旋转后的标签
+                                                    left: 100,   // increase the left margin so the Y axis has enough room
+                                                    bottom: 100  // increase the bottom margin to fit the rotated labels
                                                 },
                                                 xAxis: {
-                                                    type: 'category',    // X轴为分类类型
-                                                    name: '',   // X轴名称为细胞类型
-                                                    nameLocation: 'middle',  // X轴名称在中间位置显示
-                                                    nameGap: 30,         // X轴名称与轴线之间的间隔
-                                                    data: categories,     // X轴的数据，即所有的细胞类型
+                                                    type: 'category',    // X axis is a category axis
+                                                    name: '',   // X axis name would be the cell type
+                                                    nameLocation: 'middle',  // show the X axis name in the middle
+                                                    nameGap: 30,         // gap between the X axis name and the axis line
+                                                    data: categories,     // X axis data, i.e. all cell types
                                                     axisLabel: {
-                                                        rotate: 45,      // 标签旋转 45 度，以避免重叠
-                                                        interval: 0,     // 设置标签显示的间隔，0表示每个标签都显示
-                                                        fontSize: 10     // 设置字体大小
+                                                        rotate: 45,      // rotate labels by 45 degrees to avoid overlap
+                                                        interval: 0,     // label display interval; 0 shows every label
+                                                        fontSize: 10     // set the font size
                                                     }
                                                 },
                                                 yAxis: {
-                                                    type: 'value',  // Y轴为数值类型，用于显示箱线图的范围
-                                                    name: metric   // Y轴显示的名称
+                                                    type: 'value',  // Y axis is a value axis, showing the box plot range
+                                                    name: metric   // name shown on the Y axis
                                                 },
                                                 series: [{
-                                                    name: metric,  // 系列名称为当前指标名称
-                                                    type: 'boxplot',  // 设置图表类型为箱线图
-                                                    data: boxplotData.boxData  // 设置箱线图的数据
+                                                    name: metric,  // series name is the current metric name
+                                                    type: 'boxplot',  // set the chart type to box plot
+                                                    data: boxplotData.boxData  // set the box plot data
                                                 }]
                                             };
                                         
-                                            // 更新图表内容，重新渲染图表
+                                            // Update the chart content and re-render the chart
                                             myChart.setOption(option);
                                         }
                                     </script>
@@ -686,12 +686,12 @@ thead, th {
 
                       
                       
-                    <!-- "Marker Dots" 选项卡内容 -->
+                    <!-- "Marker Dots" tab content -->
                     <div id="markerdot" class="container tab-pane fade"><br>
-                      <!-- 卡片，显示 Marker Dots 的图表 -->
+                      <!-- Card showing the Marker Dots chart -->
                       <div class="card border-light overflow-auto" style="width: 100%; max-height: 600px; padding: 0px;">
                         <div class="card-body">
-                          <!-- 顶部基因选择下拉框 -->
+                          <!-- Gene selection dropdown at the top -->
                           <div class="row" style="display: flex; align-items: center;">
                             <label for="top-genes-select"><b>Select Top</b></label>
                             <select id="top-genes-select" class="form-control form-control-sm" style="width: 50px;">
@@ -705,24 +705,24 @@ thead, th {
                             <label>*It may take time for project with large celltype number.</label>
                           </div>
 
-                          <!-- 显示 Marker Dots 图的容器 -->
+                          <!-- Container showing the Marker Dots chart -->
                           <div class="row" id="dot-plot" style="width: 100%;"></div>
                         </div>
                       </div>
                     </div>
 
-                    <!-- "Gene Expression" 选项卡内容 -->
+                    <!-- "Gene Expression" tab content -->
                     <div id="expression" class="container tab-pane fade"><br>
-                      <!-- 卡片，显示基因表达特征图和小提琴图 -->
+                      <!-- Card showing the gene expression feature plot and violin plot -->
                       <div class="card border-light overflow-auto" style="width: 100%; max-height: 650px; padding: 0px; margin-top: -12px;">
                         <div class="card-body" style="padding: 0px;">
-                          <!-- 特征图部分 -->
+                          <!-- Feature plot section -->
                           <div class="card border-0 mb-2 overflow-auto" style="width: 100%; padding: 0px; margin: 0px;">
                             <div class="card-header bg-transparent" style="padding-left: 5px; padding-bottom: 0px; padding-top: 3px;">
                                 <h5>Feature plot <span style="font-size: 16px">(scroll down to see the violin plot)</span></h5>
                             </div>
                             <div class="card-body">
-                              <!-- 基因输入框和 "Split by" 下拉选择框 -->
+                              <!-- Gene input box and "Split by" dropdown select box -->
                               <div class="row" style="margin-top: -10px;">
                                 <label for="input-gene-featureplot">Input gene:</label>&nbsp;
                                 <input type="text" id="input-gene-featureplot" class="form-control form-control-sm basicAutoComplete" placeholder="" autocomplete="off" style="width: 180px;">&nbsp;
@@ -730,10 +730,10 @@ thead, th {
                                 <select class="form-control form-control-sm" id="split-select-featureplot" style="width: 180px;"></select>&nbsp;
                               </div>
 
-                              <!-- 特征图的容器 -->
+                              <!-- Container for the feature plot -->
                               <div class="row" id="plot-wrapper-featureplot" style="position: relative; width: 100%; height: 590px;">
                                 <div id="feature-plot" style="width: 100%; height: 100%;"></div>
-                                <!-- 加载时的覆盖层，显示加载进度 -->
+                                <!-- Loading overlay showing the loading progress -->
                                 <div id="progress-overlay-featureplot" class="progress-overlay">
                                     <div class="spinner-border text-danger" role="status">
                                         <span class="sr-only">Loading...</span>
@@ -743,13 +743,13 @@ thead, th {
                             </div>
                           </div>
 
-                          <!-- 小提琴图部分 -->
+                          <!-- Violin plot section -->
                           <div class="card border-light mb-2 overflow-auto" style="width: 100%; padding: 0px; margin: 0px;">
                             <div class="card-header bg-transparent" style="padding-left: 5px; padding-bottom: 0px;">
                                 <h5>Violin plot</h5>
                             </div>
                             <div class="card-body">
-                              <!-- 基因输入框和 "Split by" 下拉选择框 -->
+                              <!-- Gene input box and "Split by" dropdown select box -->
                               <div class="row">
                                 <label for="input-gene-violinplot">Input gene:</label>&nbsp;
                                 <input type="text" id="input-gene-violinplot" class="form-control form-control-sm basicAutoComplete" placeholder="" autocomplete="off" style="width: 180px;">&nbsp;
@@ -757,10 +757,10 @@ thead, th {
                                 <select class="form-control form-control-sm" id="split-select-violinplot" style="width: 180px;"></select>&nbsp;
                               </div>
 
-                              <!-- 小提琴图的容器 -->
+                              <!-- Container for the violin plot -->
                               <div class="row" id="plot-wrapper-violinplot" style="position: relative; width: 100%; height: 500px;">
                                 <div id="violin-plot" style="width: 100%; height: 100%;"></div>
-                                <!-- 加载时的覆盖层，显示加载进度 -->
+                                <!-- Loading overlay showing the loading progress -->
                                 <div id="progress-overlay-violinplot" class="progress-overlay">
                                     <div class="spinner-border text-danger" role="status">
                                         <span class="sr-only">Loading...</span>
@@ -774,12 +774,12 @@ thead, th {
                       </div>
                     </div>
 
-                    <!-- "Enrichment" 选项卡内容，显示 GO 和 KEGG 富集分析图 -->
+                    <!-- "Enrichment" tab content, showing the GO and KEGG enrichment plots -->
                     <div id="enrichment" class="container tab-pane fade"><br>
-                      <!-- 卡片，用于显示 GO 和 KEGG 分析结果 -->
+                      <!-- Card showing the GO and KEGG analysis results -->
                       <div class="card mb-2 overflow-auto" style="width: 100%; max-height: 650px; padding: 0px;">
                         <div class="card-header bg-transparent">
-                          <!-- "Cell Type" 和 "Select Top" 选择框 -->
+                          <!-- "Cell Type" and "Select Top" select boxes -->
                           <div class="row">
                             <label for="celltype-select-enrichment"><b>Cell Type:</b></label>&nbsp;
                             <select class="form-control form-control-sm" id="celltype-select-enrichment" style="width: 180px;"></select>&nbsp;
@@ -796,10 +796,10 @@ thead, th {
                             <label for="top-item-select-enrichment"><b>Items</b></label>
                           </div>
                         </div>
-                        <!-- GO 和 KEGG 分析图的容器 -->
+                        <!-- Container for the GO and KEGG plots -->
                         <div class="card-body">
-                            <div class="row" id="go-plot" style="width: 100%;"></div> <!-- GO 图 -->
-                            <div class="row" id="kegg-plot" style="width: 100%;"></div> <!-- KEGG 图 -->
+                            <div class="row" id="go-plot" style="width: 100%;"></div> <!-- GO plot -->
+                            <div class="row" id="kegg-plot" style="width: 100%;"></div> <!-- KEGG plot -->
                         </div>
                       </div>
                     </div>
@@ -811,22 +811,22 @@ thead, th {
 
     </div>
 
-    <!-- Cell_meta 表格部分 -->
+    <!-- Cell_meta table section -->
     <div class="row">
         <div class="col-md-12">
-            <!-- 卡片容器，包含多个标签，用于显示标记列表、细胞元数据和样本元数据 -->
+            <!-- Card container with multiple tabs, used to show the marker list, cell metadata and sample metadata -->
             <div class="card" style="height: 735px; margin-top: 20px; padding: 5px 15px 10px 15px;">
                 
-                <!-- 标题 -->
+                <!-- Title -->
                 <h2 style="text-align: center;">Cell Meta</h2>
                 
                 <hr style="border: 1px solid #ccc; margin: 20px 0;">
                 
-                    <!-- 初始化表格 -->
+                    <!-- Initialize the table -->
                     <table id="cell-meta-table" class="nowrap display responsive compact" style="width: 100%;">
                         <thead>
                             <tr>
-                                <!-- 定义表头（列标题） -->
+                                <!-- Define the table header (column titles) -->
                                 <th>Cell ID</th>
                                 <th>Cell Type</th>
                                 <th>Cluster</th>
@@ -835,49 +835,49 @@ thead, th {
                                 <th>Percent.mt</th>
                                 <th>log10GenesPerUMI</th>
                                 <th>CellType_SingleR</th>
-                                <!-- 可根据需要添加更多的表头 -->
+                                <!-- More headers can be added as needed -->
                             </tr>
                         </thead>
                     </table>
                 
-                    <!-- 使用 JavaScript 加载和解析 TSV 文件，并将数据填充到 DataTable 中 -->
+                    <!-- Use JavaScript to load and parse the TSV file and fill the data into the DataTable -->
                     <script>
                         $(document).ready(function() {
-                            // 使用 PapaParse 库解析 TSV 文件
+                            // Use the PapaParse library to parse the TSV file
                             Papa.parse("/static/tsv/selected_meta_data.tsv", {
-                                download: true,  // 允许下载文件
-                                header: true,    // 将文件的第一行作为列头
-                                complete: function(results) {  // 解析完成后的回调函数
-                                    console.log(results.data);  // 输出解析的数据到控制台，便于调试
+                                download: true,  // allow downloading the file
+                                header: true,    // use the first line of the file as the column header
+                                complete: function(results) {  // callback after parsing completes
+                                    console.log(results.data);  // output the parsed data to the console, for debugging
                                     
-                                    // 使用解析的数据初始化 DataTable,DataTable牛逼，表格功能强大
+                                    // Initialize the DataTable with the parsed data; DataTable is great, the table features are powerful
                                     $('#cell-meta-table').DataTable({
-                                        data: results.data,  // 使用解析的 TSV 数据作为表格数据
+                                        data: results.data,  // use the parsed TSV data as the table data
                                         columns: [
-                                            { data: 'Cell_ID' },          // 对应 TSV 文件中的 'Cell_ID' 列
-                                            { data: 'Cell_Type' },        // 对应 TSV 文件中的 'Cell_Type' 列
+                                            { data: 'Cell_ID' },          // corresponds to the 'Cell_ID' column in the TSV file
+                                            { data: 'Cell_Type' },        // corresponds to the 'Cell_Type' column in the TSV file
                                             {
                                                 data: function(row) {
-                                                    return row['integrated_snn_res.1'];  // 使用函数返回值方式获取数据
+                                                    return row['integrated_snn_res.1'];  // get the data by returning a function value
                                                 }
                                             },
-                                            { data: 'nFeature_RNA' },     // 对应 TSV 文件中的 'nFeature_RNA' 列
-                                            { data: 'nCount_RNA' },       // 对应 TSV 文件中的 'nCount_RNA' 列
+                                            { data: 'nFeature_RNA' },     // corresponds to the 'nFeature_RNA' column in the TSV file
+                                            { data: 'nCount_RNA' },       // corresponds to the 'nCount_RNA' column in the TSV file
                                             {
                                                 data: function(row) {
-                                                    return row['percent.mt'];  // 使用函数返回值方式获取数据
+                                                    return row['percent.mt'];  // get the data by returning a function value
                                                 }
                                             },
-                                            { data: 'log10GenesPerUMI' }, // 对应 TSV 文件中的 'log10GenesPerUMI' 列
-                                            { data: 'SingleR_labels' }    // 对应 TSV 文件中的 'SingleR_labels' 列
+                                            { data: 'log10GenesPerUMI' }, // corresponds to the 'log10GenesPerUMI' column in the TSV file
+                                            { data: 'SingleR_labels' }    // corresponds to the 'SingleR_labels' column in the TSV file
                                         ],
-                                        pageLength: 10,       // 每页显示的行数
-                                        lengthMenu: [10, 25, 50, 100], // 可选的每页显示行数选项
-                                        paging: true,         // 启用分页
-                                        searching: true,      // 启用搜索功能
-                                        ordering: true,       // 启用列排序
-                                        responsive: true,     // 响应式布局，支持不同屏幕尺寸
-                                        dom: 'lfrtip'         // 控件布局：'l' - 每页显示条数下拉框，'f' - 搜索框，'t' - 表格，'i' - 信息，'p' - 分页按钮
+                                        pageLength: 10,       // number of rows shown per page
+                                        lengthMenu: [10, 25, 50, 100], // selectable options for rows per page
+                                        paging: true,         // enable pagination
+                                        searching: true,      // enable search
+                                        ordering: true,       // enable column sorting
+                                        responsive: true,     // responsive layout, supporting different screen sizes
+                                        dom: 'lfrtip'         // control layout: 'l' - page length dropdown, 'f' - search box, 't' - table, 'i' - info, 'p' - pagination buttons
                                     });
                                 }
                             });
@@ -885,30 +885,30 @@ thead, th {
                     </script>
                 
             
-            </div> <!-- End of card 卡片容器 -->
+            </div> <!-- End of card container -->
     
-        </div> <!-- End of col-md-12 列容器 -->
-    </div> <!-- End of row 行容器 -->
+        </div> <!-- End of col-md-12 column container -->
+    </div> <!-- End of row container -->
 
 
 </div>
 
-<!-- 模态框，用于显示拆分视图 -->
+<!-- Modal used to show the split view -->
 <div class="modal fade" id="split-view-modal" tabindex="-1" role="dialog" aria-labelledby="split-view-modal-label" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable modal-xl" role="document">
         <div class="modal-content">
-            <!-- 模态框头部 -->
+            <!-- Modal header -->
             <div class="modal-header">
                 <h5 class="modal-title" id="split-view-modal-label">Split View</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <!-- 模态框主体，包含图表 -->
+            <!-- Modal body containing the charts -->
             <div class="modal-body">
                 <div id="split-view-plot"></div>
             </div>
-            <!-- 模态框底部，包含关闭按钮 -->
+            <!-- Modal footer containing the close button -->
             <div class="modal-footer">
               <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
           </div>

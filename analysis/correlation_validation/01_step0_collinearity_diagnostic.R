@@ -1,19 +1,19 @@
-# Step 0（阻塞性诊断，先跑这个再决定后续模型A/B对比是否还有意义）：
-# 检验batch(exp_names)与age的共线程度。背景：rerun/09_aging_ncRNA/31-34号脚本已发现
-# batch-age R²=0.956、且"保护age不被batch吸收"后age变成残差矩阵里的主导因子(PC1解释
-# 51.8%方差)。外部专家审阅后指出更尖锐的问题：既然batch解释了age 95.6%的方差，那么
-# removeBatchEffect去掉batch的那一刻，age的绝大部分变异已经跟着走了——"模型A(去age)
-# vs 模型B(保留age)"这个对照能不能立住，取决于批次内部到底还剩多少年龄变异可用。
-# 本脚本对每个细胞类型分析单元(合格捐献者子集不同，分别算)给出三个诊断数字：
-# 1. 去批次后age还剩多少有效变异：var(age) vs var(residuals(lm(age~exp_names)))
-# 2. 每个批次内部年龄跨度(min/max/range/sd/n)分布，重点看零跨度批次和单人批次占比
-# 3. age在~age_c+exp_names设计矩阵里的VIF(=1/(1-R²)，与第1点的R²是同一个数，
-#    但VIF是更标准的共线性判读指标，经验阈值VIF>10认为严重共线)，以及设计矩阵条件数
-#    (kappa()，经验阈值>30认为病态)
+# Step 0 (blocking diagnostic; run this first, then decide whether the later model A/B comparison is still meaningful):
+# Test the degree of collinearity between batch (exp_names) and age. Background: scripts 31-34 in rerun/09_aging_ncRNA already found
+# batch-age R²=0.956, and that after "protecting age from being absorbed by batch", age became the dominant factor in the residual matrix (PC1 explains
+# 51.8% of variance). An external expert review raised a sharper issue: since batch explains 95.6% of the variance of age, then
+# the moment removeBatchEffect removes batch, most of the variation in age goes with it -- whether the "model A (age removed)
+# vs model B (age retained)" comparison holds depends on how much age variation is actually left within batches.
+# For each cell-type analysis unit (the eligible donor subsets differ, so each is computed separately), this script gives three diagnostic numbers:
+# 1. How much effective age variation remains after batch removal: var(age) vs var(residuals(lm(age~exp_names)))
+# 2. Distribution of the age span within each batch (min/max/range/sd/n), focusing on the share of zero-span and single-donor batches
+# 3. The VIF of age in the ~age_c+exp_names design matrix (=1/(1-R²), the same number as the R² in point 1,
+#    but VIF is the more standard collinearity metric; rule-of-thumb threshold: VIF>10 means severe collinearity), plus the design matrix condition number
+#    (kappa(); rule-of-thumb threshold: >30 means ill-conditioned)
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 suppressPackageStartupMessages({
   library(dplyr)
@@ -42,20 +42,20 @@ for (u in units) {
   keep <- dm$gender %in% c("F", "M") & dm$n_cells >= MIN_CELLS_PER_DONOR
   dm2 <- dm[keep, ]
   if (nrow(dm2) < MIN_DONORS_PER_UNIT) {
-    cat(sprintf("[跳过] %s: 合格捐献者仅%d个(<%d阈值)\n", u, nrow(dm2), MIN_DONORS_PER_UNIT))
+    cat(sprintf("[skipped] %s: only %d eligible donors (< threshold %d)\n", u, nrow(dm2), MIN_DONORS_PER_UNIT))
     next
   }
   dm2$exp_names <- factor(dm2$exp_names)
   dm2$age_c <- dm2$age - mean(dm2$age)
 
-  # 1. 去批次后年龄还剩多少有效变异
+  # 1. Remaining effective age variation after batch removal
   var_age_total <- var(dm2$age)
   fit_age_batch <- lm(age ~ exp_names, data = dm2)
   r2_age_batch <- summary(fit_age_batch)$r.squared
   var_age_resid <- var(residuals(fit_age_batch))
   pct_age_remaining <- 100 * var_age_resid / var_age_total
 
-  # 2. 批次内部年龄跨度
+  # 2. Age span within batches
   batch_age_stats <- dm2 %>%
     group_by(exp_names) %>%
     summarise(n = n(), age_min = min(age), age_max = max(age),
@@ -67,8 +67,8 @@ for (u in units) {
   n_batches_zero_range <- sum(batch_age_stats$age_range == 0, na.rm = TRUE)
   n_batches_singleton <- sum(batch_age_stats$n == 1)
 
-  # 3. VIF(单个连续协变量对其余设计矩阵的VIF = 1/(1-R²)，R²即上面算出的r2_age_batch)
-  #    + 设计矩阵条件数
+  # 3. VIF (VIF of a single continuous covariate against the rest of the design matrix = 1/(1-R²), where R² is the r2_age_batch computed above)
+  #    + design matrix condition number
   vif_val <- 1 / (1 - r2_age_batch)
   X <- model.matrix(~ age_c + exp_names, data = dm2)
   cond_num <- kappa(X)
@@ -83,7 +83,7 @@ for (u in units) {
     age_VIF = round(vif_val, 2),
     design_matrix_condition_number = round(cond_num, 1)
   )
-  cat(sprintf("[完成] %s: n_donors=%d, batch数=%d(零跨度%d+单人%d, 占%.1f%%), batch解释age的R²=%.4f, 去批次后剩余age方差=%.2f%%, age的VIF=%.2f, 设计矩阵条件数=%.1f\n",
+  cat(sprintf("[done] %s: n_donors=%d, n_batches=%d (zero-span %d + single-donor %d, %.1f%%), R² of age explained by batch=%.4f, remaining age variance after batch removal=%.2f%%, VIF of age=%.2f, design matrix condition number=%.1f\n",
               u, nrow(dm2), n_batches, n_batches_zero_range, n_batches_singleton,
               100 * (n_batches_zero_range + n_batches_singleton) / n_batches,
               r2_age_batch, pct_age_remaining, vif_val, cond_num))
@@ -96,13 +96,13 @@ write.csv(summary_tbl, file.path(out_dir, "step0_collinearity_summary.csv"), row
 batch_detail_tbl <- do.call(rbind, batch_detail_rows)
 write.csv(batch_detail_tbl, file.path(batch_detail_dir, "batch_age_ranges_by_unit.csv"), row.names = FALSE)
 
-cat("\n=== Step0共线性诊断汇总(按age VIF降序) ===\n")
+cat("\n=== Step 0 collinearity diagnostic summary (sorted by age VIF, descending) ===\n")
 print(summary_tbl, row.names = FALSE)
 
-cat("\n=== 判读参考 ===\n")
-cat("VIF>10 通常认为严重共线；条件数>30 通常认为设计矩阵病态。\n")
-cat("若多数单元age的VIF很高、去批次后剩余age方差比例很低，说明'模型A(严格去age) vs\n")
-cat("模型B(保留age)'这个对照在本数据上区分度有限，模型A估计出的'去age后信号'主要靠\n")
-cat("批次内部所剩无几的年龄变异支撑，标准误会很大、结果不稳定，需要在报告结论时明确\n")
-cat("这一局限，而不是把模型A当作能完全'干净'剔除年龄效应的金标准。\n")
-cat("\n完成。\n")
+cat("\n=== Interpretation guide ===\n")
+cat("VIF>10 is usually considered severe collinearity; condition number >30 is usually considered an ill-conditioned design matrix.\n")
+cat("If most units have a very high age VIF and a very low share of remaining age variance after batch removal, this means the 'model A (strictly remove age) vs\n")
+cat("model B (retain age)' comparison has limited discriminating power on this data; the 'age-removed signal' estimated by model A rests mainly on the\n")
+cat("little age variation left within batches, so standard errors will be large and results unstable. This limitation must be stated explicitly when reporting conclusions,\n")
+cat("rather than treating model A as a gold standard that cleanly removes the age effect.\n")
+cat("\nDone.\n")

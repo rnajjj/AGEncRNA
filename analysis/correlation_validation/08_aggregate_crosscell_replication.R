@@ -1,17 +1,17 @@
-# MVP方案后续第一步：汇总07号脚本11个单元的通路层面结果，做跨细胞类型复现检验。
-# 背景：没有外部队列可以交叉验证，跨细胞类型复现(同一lncRNA-通路关系在多个免疫细胞
-# 类型里方向一致、显著)是当前能拿到的最强内部验证——比单个细胞类型内部的统计显著性
-# 更能排除"某个细胞类型特有的技术噪音/巧合"这种可能性。
+# MVP plan, next step 1: aggregate the pathway-level results of script 07 across the 11 units and run a cross-cell-type replication test.
+# Background: there is no external cohort for cross-validation; cross-cell-type replication (the same lncRNA-pathway relationship being consistent in direction and significant in several immune cell
+# types) is the strongest internal validation currently available -- better than statistical significance within a single cell type at
+# ruling out the possibility of "technical noise/coincidence specific to one cell type".
 #
-# 做法：
-# 1. 汇总全部11个单元的real_lncRNA_pathway.csv(FDR<0.05的行)
-# 2. 按(lncRNA_gene, pathway)分组，统计：在多少个细胞类型里FDR<0.05、方向(正/负)是否一致、
-#    平均效应量、具体是哪些细胞类型
-# 3. 按复现细胞类型数排序，输出候选清单，重点看复现数>=2且方向一致的组合
+# Approach:
+# 1. Pool the real_lncRNA_pathway.csv of all 11 units (rows with FDR<0.05)
+# 2. Group by (lncRNA_gene, pathway) and count: in how many cell types FDR<0.05, whether the direction (positive/negative) is consistent,
+#    the mean effect size, and which cell types specifically
+# 3. Sort by number of replicating cell types and output the candidate list, focusing on combinations replicated in >=2 cell types with consistent direction
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 suppressPackageStartupMessages({
   library(dplyr)
@@ -21,19 +21,19 @@ pathway_dir <- file.path(PROJECT_ROOT, "corre_test/results/pathway_correlation")
 out_dir <- pathway_dir
 
 real_files <- list.files(pathway_dir, pattern = "_real_lncRNA_pathway\\.csv$", full.names = TRUE)
-cat(sprintf("找到%d个单元的真实分析结果文件\n", length(real_files)))
+cat(sprintf("Found real analysis result files for %d units\n", length(real_files)))
 
 all_real <- do.call(rbind, lapply(real_files, function(f) {
   df <- read.csv(f)
   df$sign <- sign(df$spearman_r)
   df
 }))
-cat(sprintf("汇总后总行数(全部lncRNA x 通路 x 细胞类型组合): %d\n", nrow(all_real)))
+cat(sprintf("Total rows after pooling (all lncRNA x pathway x cell type combinations): %d\n", nrow(all_real)))
 
 sig <- all_real[all_real$FDR < 0.05, ]
-cat(sprintf("FDR<0.05的行数: %d (%.1f%%)\n\n", nrow(sig), 100 * nrow(sig) / nrow(all_real)))
+cat(sprintf("Rows with FDR<0.05: %d (%.1f%%)\n\n", nrow(sig), 100 * nrow(sig) / nrow(all_real)))
 
-# 按(lncRNA, pathway)聚合
+# Aggregate by (lncRNA, pathway)
 agg <- sig %>%
   group_by(lncRNA_gene, pathway) %>%
   summarise(
@@ -49,25 +49,25 @@ agg <- sig %>%
 
 write.csv(agg, file.path(out_dir, "crosscell_replication_summary.csv"), row.names = FALSE)
 
-cat("=== 复现次数分布(在多少个细胞类型里FDR<0.05) ===\n")
+cat("=== Replication count distribution (in how many cell types FDR<0.05) ===\n")
 print(table(agg$n_celltypes_significant))
 
-cat("\n=== 复现>=2个细胞类型、且方向一致的候选数 ===\n")
+cat("\n=== Number of candidates replicated in >=2 cell types with consistent direction ===\n")
 robust <- agg[agg$n_celltypes_significant >= 2 & agg$sign_consistent, ]
-cat(sprintf("%d个lncRNA-通路组合\n", nrow(robust)))
+cat(sprintf("%d lncRNA-pathway combinations\n", nrow(robust)))
 write.csv(robust, file.path(out_dir, "crosscell_replication_robust_candidates.csv"), row.names = FALSE)
 
-cat("\n=== 复现程度最高的前20个组合 ===\n")
+cat("\n=== Top 20 combinations with the highest degree of replication ===\n")
 print(head(agg, 20), row.names = FALSE)
 
-# 额外视角：哪些lncRNA本身跨多个通路都稳定复现(可能是"多面手"调控因子)
+# Extra view: which lncRNAs replicate stably across many pathways (possibly "generalist" regulators)
 lnc_summary <- robust %>%
   group_by(lncRNA_gene) %>%
   summarise(n_pathways_robust = n(), max_celltypes = max(n_celltypes_significant), .groups = "drop") %>%
   arrange(desc(n_pathways_robust), desc(max_celltypes))
 write.csv(lnc_summary, file.path(out_dir, "crosscell_replication_by_lncRNA.csv"), row.names = FALSE)
 
-cat("\n=== 跨细胞类型稳定复现的lncRNA排行(前20) ===\n")
+cat("\n=== Ranking of lncRNAs replicating stably across cell types (top 20) ===\n")
 print(head(lnc_summary, 20), row.names = FALSE)
 
-cat("\n完成。\n")
+cat("\nDone.\n")

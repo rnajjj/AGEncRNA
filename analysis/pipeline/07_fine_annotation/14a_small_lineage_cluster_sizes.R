@@ -1,9 +1,9 @@
-# 补充：重新跑一次同样的小类聚类(参数、种子跟10号脚本完全一致，得到相同的簇划分)，
-# 这次把每个子簇的细胞数也存下来，供解读污染信号的实际影响权重用。
+# Supplement: re-run the same small-lineage clustering (parameters and seed identical to script 10, giving the same cluster partition),
+# this time also saving the cell count of each sub-cluster, for weighting the actual impact of the contamination signals when interpreting.
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 library(Seurat)
 library(harmony)

@@ -59,7 +59,7 @@ def main():
     assert cell.age_group.tolist() == expected_age
     source_map = read(OUT / "mappings/sample_sources.csv").set_index("exp_names").sample_source.to_dict()
     assert cell.sample_source.tolist() == md.exp_names.map(source_map).tolist()
-    legacy_text = (ROOT / "Rscript/导出数据到数据库.R").read_text(encoding="utf-8-sig")
+    legacy_text = (ROOT / "Rscript/\u5bfc\u51fa\u6570\u636e\u5230\u6570\u636e\u5e93.R").read_text(encoding="utf-8-sig")
     legacy_map = dict(re.findall(r'"(\d+)"\s*=\s*"(PRJ[A-Z]+\d+|10x_Genomics)"', legacy_text))
     assert len(legacy_map) == 19 and all(source_map[key] == value for key, value in legacy_map.items())
     for code, run in [("105", "SRR29319770"), ("109", "SRR21728294")]:
@@ -87,18 +87,18 @@ def main():
     assert side.loc[side.index.difference(fine.index), "fine_origin_cluster"].eq("").all()
     audit("Cell read-back passed: all607079 barcodes, copied fields, global UMAP, QC formula, age bins, final labels, raw predictions and historical fine origins agree with sources.")
     cand = read(OUT / "tables/aging_ncrna_candidates.csv")
-    original_cand = read(FINAL / "FDR0.05_ncRNA基因清单.csv").set_index(["细胞类型", "ncRNA基因"])
+    original_cand = read(FINAL / "FDR0.05_ncRNA\u57fa\u56e0\u6e05\u5355.csv").set_index(["\u7ec6\u80de\u7c7b\u578b", "ncRNA\u57fa\u56e0"])
     assert len(cand) == 19 and cand.id.is_unique and cand.candidate_key.is_unique and cand.gene.nunique() == 16
     assert set(cand.analysis_unit) <= set(cell.cell_type) | {"Whole_PBMC"}
     for row in cand.itertuples():
         origin = original_cand.loc[(row.analysis_unit, row.gene)]
         assert math.isclose(float(row.fdr_ncrna_subset), float(origin["FDR"]), rel_tol=1e-14)
-        assert float(row.logfc_per_year) == float(origin["logFC_per岁"])
+        assert float(row.logfc_per_year) == float(origin["logFC_per\u5c81"])
         assert (row.direction == "up") == (float(row.logfc_per_year) > 0)
         assert row.confidence_tier == "high_confidence" and 0 <= float(row.fdr_ncrna_subset) < 0.05
     parents = cand.set_index("id")
     partners = read(OUT / "tables/ncrna_partner_genes.csv")
-    original_partners = read(FINAL / "FDR0.05_ncRNA相关mRNA基因明细.csv").set_index(["细胞类型", "ncRNA基因", "相关mRNA基因"])
+    original_partners = read(FINAL / "FDR0.05_ncRNA\u76f8\u5173mRNA\u57fa\u56e0\u660e\u7ec6.csv").set_index(["\u7ec6\u80de\u7c7b\u578b", "ncRNA\u57fa\u56e0", "\u76f8\u5173mRNA\u57fa\u56e0"])
     assert len(partners) == 3800 and partners.id.is_unique and set(partners.candidate_id) == set(cand.id)
     for cid, group in partners.groupby("candidate_id"):
         assert sorted(group["rank"].astype(int)) == list(range(1, 201))
@@ -106,8 +106,8 @@ def main():
         parent = parents.loc[cid]
         for row in group.itertuples():
             origin = original_partners.loc[(parent.analysis_unit, parent.gene, row.mrna_gene)]
-            assert float(row.spearman_r) == float(origin["Spearman相关系数"])
-            assert row.rank == origin["相关性排名(1-200)"]
+            assert float(row.spearman_r) == float(origin["Spearman\u76f8\u5173\u7cfb\u6570"])
+            assert row.rank == origin["\u76f8\u5173\u6027\u6392\u540d(1-200)"]
     terms = read(OUT / "tables/ncrna_enrichment_terms.csv")
     assert len(terms) == 53006 and terms.id.is_unique
     assert set(terms.candidate_id) <= set(cand.id)

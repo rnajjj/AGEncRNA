@@ -1,15 +1,15 @@
-# 阶段8 ncRNA专项分析第3步(c)：以细胞类型为单位的合并富集分析(用户要求，作为28号脚本
-# "逐个ncRNA单独富集"的补充视角，而非替代)。
-# 做法：每个细胞类型内，把FDR<0.05(高置信候选)的全部ncRNA各自的Top200伙伴mRNA取并集
-# (去重)，再对这个合并基因集做一次GO(BP)/KEGG富集。背景基因池、ID映射、报告阈值(FDR<0.25)
-# 均与28号脚本保持一致，方便两种视角(逐ncRNA vs 按细胞类型合并)直接对比。
-# 注意(需向用户说明的方法论限制)：如果同一细胞类型里多个高置信ncRNA的伙伴基因高度重叠
-# (共享同一批共表达基因)，"合并"实际上并不代表多条独立证据线，而是同一个共表达模块被
-# 重复计入——脚本会输出合并前后的基因数对比，供判断重叠程度。
+# Stage 8 ncRNA-focused analysis, step 3(c): pooled enrichment analysis per cell type (requested by the user, as a supplement to script 28's
+# "per-ncRNA separate enrichment", not a replacement).
+# Method: within each cell type, take the union of the Top200 partner mRNAs of all ncRNAs with FDR<0.05 (high-confidence candidates)
+# (deduplicated), then run GO(BP)/KEGG enrichment once on this pooled gene set. The background gene pool, ID mapping, and reporting threshold (FDR<0.25)
+# are all kept consistent with script 28, so the two views (per ncRNA vs pooled by cell type) can be compared directly.
+# Note (methodological limitation to explain to the user): if the partner genes of several high-confidence ncRNAs in the same cell type overlap heavily
+# (sharing the same set of co-expressed genes), "pooling" does not actually represent multiple independent lines of evidence but one co-expression module being
+# counted repeatedly; the script outputs a comparison of gene counts before and after pooling to help judge the degree of overlap.
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 suppressPackageStartupMessages({
   library(edgeR)
@@ -51,7 +51,7 @@ for (f in partner_files) {
   hc <- ptbl[ptbl$tier == "high_confidence", ]
   n_hc_ncrna <- length(unique(hc$ncRNA_gene))
   if (n_hc_ncrna == 0) {
-    cat(sprintf("[跳过] %s: 无FDR<0.05高置信候选ncRNA\n", u))
+    cat(sprintf("[skipped] %s: no FDR<0.05 high-confidence candidate ncRNA\n", u))
     next
   }
 
@@ -92,7 +92,7 @@ for (f in partner_files) {
     write.csv(ekegg@result, file.path(out_dir, paste0(unit_tag, "_celltype_pooled_KEGG_full.csv")), row.names = FALSE)
   }
 
-  cat(sprintf("[完成] %s: 高置信候选ncRNA=%d个, 合并前伙伴基因条目=%d, 去重后基因数=%d(重叠率%.1f%%), GO命中(FDR<0.25)=%s, KEGG命中=%s\n",
+  cat(sprintf("[done] %s: high-confidence candidate ncRNAs=%d, partner gene entries before pooling=%d, genes after deduplication=%d (overlap rate %.1f%%), GO hits (FDR<0.25)=%s, KEGG hits=%s\n",
               u, n_hc_ncrna, n_before_dedup, n_after_dedup,
               100 * (1 - n_after_dedup / n_before_dedup),
               ifelse(is.na(n_go_sig), "NA", n_go_sig), ifelse(is.na(n_kegg_sig), "NA", n_kegg_sig)))
@@ -107,6 +107,6 @@ for (f in partner_files) {
 master_tbl <- do.call(rbind, master_rows)
 write.csv(master_tbl, file.path(out_dir, "celltype_pooled_enrichment_summary.csv"), row.names = FALSE)
 
-cat("\n=== 按细胞类型合并(FDR<0.05高置信候选)富集汇总 ===\n")
+cat("\n=== Pooled enrichment summary by cell type (FDR<0.05 high-confidence candidates) ===\n")
 print(master_tbl, row.names = FALSE)
-cat("\n完成。\n")
+cat("\nDone.\n")

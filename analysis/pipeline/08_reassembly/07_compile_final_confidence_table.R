@@ -1,8 +1,8 @@
-# 第五步：汇总最终注释表，加入annotation_confidence列(三级置信度体系)。
+# Step 5: compile the final annotation table and add the annotation_confidence column (three-tier confidence system).
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 library(dplyr)
 
@@ -12,7 +12,7 @@ counts <- counts[counts$n_cells > 0, ]
 
 vote <- read.csv(file.path(PROJECT_ROOT, "rerun/07_fine_annotation/results/all_lineages_L2_primary_final.csv"))
 
-# 用Sub_cell_type跟celltypist_majority_L2匹配，拿到对应的众数占比作为置信度依据
+# Match Sub_cell_type to celltypist_majority_L2 to get the corresponding majority fraction as the basis for confidence
 vote_lookup <- vote %>%
   group_by(celltypist_majority_L2) %>%
   summarise(max_frac = max(celltypist_majority_L2_frac))
@@ -20,16 +20,16 @@ vote_lookup <- vote %>%
 counts <- merge(counts, vote_lookup, by.x = "Sub_cell_type", by.y = "celltypist_majority_L2", all.x = TRUE)
 
 counts$annotation_confidence <- case_when(
-  counts$Cell_Type_L1 == "Unclassified_technical" ~ "N/A(技术性/建议下游分析剔除)",
-  counts$Sub_cell_type %in% c("cDC1", "cDC2", "ASDC") ~ "High(marker DotPlot独立验证:XCR1/CLEC9A/BATF3, CD1C/CLEC10A, THBD/CLEC10A)",
-  grepl("TEMRA|Cytotoxic|GZMK\\+ effector", counts$Sub_cell_type) ~ "High(marker DotPlot独立验证:CD8A/B,KLRG1,GZMK,GZMB/PRF1,FCGR3A/KLRD1)",
+  counts$Cell_Type_L1 == "Unclassified_technical" ~ "N/A(technical/recommended for exclusion from downstream analysis)",
+  counts$Sub_cell_type %in% c("cDC1", "cDC2", "ASDC") ~ "High(marker DotPlot independent validation:XCR1/CLEC9A/BATF3, CD1C/CLEC10A, THBD/CLEC10A)",
+  grepl("TEMRA|Cytotoxic|GZMK\\+ effector", counts$Sub_cell_type) ~ "High(marker DotPlot independent validation:CD8A/B,KLRG1,GZMK,GZMB/PRF1,FCGR3A/KLRD1)",
   counts$Sub_cell_type %in% c("Naive CD8 T cell", "Naive CD4 T cell", "Memory CD4 T cell") &
-    counts$Cell_Type_L1 == "T cell" ~ "High(marker DotPlot独立验证,NK桶簇0/3/5来源:CD3高NK marker低)",
-  !is.na(counts$max_frac) & counts$max_frac >= 0.70 ~ paste0("High(CellTypist L2众数占比", round(counts$max_frac*100,1), "%)"),
-  !is.na(counts$max_frac) & counts$max_frac >= 0.50 ~ paste0("Medium(CellTypist L2众数占比", round(counts$max_frac*100,1), "%)"),
-  !is.na(counts$max_frac) ~ paste0("Medium-低(CellTypist L2众数占比", round(counts$max_frac*100,1), "%,已用AddModuleScore/marker交叉核实非误判)"),
-  counts$Cell_Type_L1 %in% c("pDC", "Platelet", "Progenitor cell", "RBC/Erythroid") ~ "Medium(小类未做精细聚类,已排除doublet子簇,整体marker核实)",
-  TRUE ~ "未标注"
+    counts$Cell_Type_L1 == "T cell" ~ "High(marker DotPlot independent validation,NK-bucket cluster 0/3/5 origin:CD3 high NK marker low)",
+  !is.na(counts$max_frac) & counts$max_frac >= 0.70 ~ paste0("High(CellTypist L2 majority fraction", round(counts$max_frac*100,1), "%)"),
+  !is.na(counts$max_frac) & counts$max_frac >= 0.50 ~ paste0("Medium(CellTypist L2 majority fraction", round(counts$max_frac*100,1), "%)"),
+  !is.na(counts$max_frac) ~ paste0("Medium-low(CellTypist L2 majority fraction", round(counts$max_frac*100,1), "%,cross-checked with AddModuleScore/marker, not misclassified)"),
+  counts$Cell_Type_L1 %in% c("pDC", "Platelet", "Progenitor cell", "RBC/Erythroid") ~ "Medium(small lineage not sub-clustered,doublet subclusters excluded,overall marker verified)",
+  TRUE ~ "Unannotated"
 )
 
 counts <- counts[order(counts$Cell_Type_L1, -counts$n_cells), ]
@@ -37,8 +37,8 @@ counts$max_frac <- NULL
 
 write.csv(counts, file.path(PROJECT_ROOT, "rerun/08_reassembly/results/FINAL_annotation_table_with_confidence.csv"), row.names = FALSE)
 
-cat("=== 最终注释表(含置信度) ===\n")
+cat("=== Final annotation table (with confidence) ===\n")
 print(counts, row.names = FALSE)
 
-cat("\n\n=== 各Cell_Type_L1总数 ===\n")
+cat("\n\n=== Total per Cell_Type_L1 ===\n")
 print(counts %>% group_by(Cell_Type_L1) %>% summarise(total = sum(n_cells)))

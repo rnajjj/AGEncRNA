@@ -11905,7 +11905,7 @@ hr {
   }
 
   .modal-body {
-    word-wrap: break-word; /* 长单词或URL会被换行 */
+    word-wrap: break-word; /* long words or URLs will be wrapped */
   }
 
 

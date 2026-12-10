@@ -1,6 +1,6 @@
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 library(Seurat)
 library(dplyr)
@@ -12,7 +12,7 @@ meta$cluster <- as.character(meta$cluster)
 
 for (cl in c("8", "10", "11", "12")) {
   sub <- meta[meta$cluster == cl, ]
-  cat("\n簇", cl, "(n=", nrow(sub), ") 批次构成(前5):\n")
+  cat("\nCluster", cl, "(n=", nrow(sub), ") batch composition (top 5):\n")
   print(head(sort(table(sub$batch), decreasing = TRUE), 5))
-  cat("percent.mt=0的细胞占比:", round(100*mean(sub$percent.mt == 0), 1), "%\n")
+  cat("Fraction of cells with percent.mt=0:", round(100*mean(sub$percent.mt == 0), 1), "%\n")
 }

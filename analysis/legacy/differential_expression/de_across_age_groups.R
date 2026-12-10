@@ -1,87 +1,87 @@
 
-# 针对不同细胞群体，进行跨年龄段的差异表达分析
+# Differential expression analysis across age groups for different cell populations
 
-# 1. 加载必要的包
-# 加载需要的包
+# 1. Load required packages
+# Load the packages needed
 library(Seurat)
 library(ggplot2)
 library(Matrix)
 library(dplyr)
 library(ggplot2)
 
-#自动注释细胞类型工具
+#Tool for automatic cell type annotation
 library(SingleR)
 library(celldex)
 
-#注释基因类型，标注非编码RNA
+#Annotate gene types, labeling non-coding RNAs
 library(biomaRt)
-#去除双细胞
+#Remove doublets
 library(DoubletFinder)
 
-# 进度条
+# Progress bar
 library(progressr)
-# 数据整合
+# Data integration
 library(harmony)
 
 library(svglite)
 
-# 加载必要的R包
+# Load required R packages
 library(limma)
 library(edgeR)
 library(clusterProfiler)
 # T Wu, E Hu, S Xu, M Chen, P Guo, Z Dai, T Feng, L Zhou, W Tang, L Zhan, X Fu, S Liu, X Bo, and G Yu. clusterProfiler 4.0: A universal enrichment tool for interpreting omics data. The Innovation. 2021, 2(3):100141
 
 library(org.Hs.eg.db)
-library(multcomp)       # 多重比较支持
+library(multcomp)       # multiple comparison support
 
-# 2. 加载需要处理的数据集
-# 从RDS文件读取Seurat对象（数据来源：用户本地路径）
+# 2. Load the dataset to be processed
+# Read the Seurat object from an RDS file (data source: user's local path)
 seurat_obj <- readRDS("/root/union2/tezheng/objzhushiwanbi_geneanno1_50new.rds")
 
-# 3. 按细胞类型提取子集（功能来源：Seurat包）
-# 操作数据：seurat_obj的meta.data中的celltype2列
+# 3. Extract a subset by cell type (function source: Seurat package)
+# Data operated on: the celltype2 column in the meta.data of seurat_obj
 seurat_obj <- subset(seurat_obj, subset = celltype2 == "CD4+ T cell")
 
-# 4. 提取表达矩阵（功能来源：Seurat包）
-# 操作数据：seurat_obj的"RNA" Assay中的原始计数
+# 4. Extract the expression matrix (function source: Seurat package)
+# Data operated on: raw counts in the "RNA" Assay of seurat_obj
 counts_matrix <- GetAssayData(seurat_obj, layer = "counts")
 
-# 获取样本年龄分组信息（数据来源：seurat_obj的meta.data）
+# Get sample age group information (data source: meta.data of seurat_obj)
 agegroup <- seurat_obj@meta.data$agegroup
-agegroup <- as.factor(agegroup)  # 转换为因子类型（base R功能）
+agegroup <- as.factor(agegroup)  # convert to factor (base R function)
 
-# 创建DGEList对象（功能来源：edgeR包）
-# 操作数据：counts_matrix和agegroup
+# Create the DGEList object (function source: edgeR package)
+# Data operated on: counts_matrix and agegroup
 dge <- DGEList(counts = counts_matrix, group = agegroup)
 
-# 按列过滤样本（功能来源：edgeR包）
-# 操作数据：dge对象的counts矩阵（过滤低表达样本）
+# Filter samples by column (function source: edgeR package)
+# Data operated on: counts matrix of the dge object (filter low-expression samples)
 filtered_columns <- colSums(dge$counts) >= 1000
 dge <- dge[, filtered_columns]
 agegroup_filtered <- agegroup[filtered_columns]
 
-# 按行过滤基因（功能来源：edgeR包）
-# 操作数据：dge对象的counts矩阵（过滤低表达基因）
+# Filter genes by row (function source: edgeR package)
+# Data operated on: counts matrix of the dge object (filter low-expression genes)
 filtered_rows <- rowSums(dge$counts) >= 3
 dge <- dge[filtered_rows, ]
 
-# 归一化（功能来源：edgeR包）
-# 操作数据：dge对象（计算TMM归一化因子）
+# Normalization (function source: edgeR package)
+# Data operated on: dge object (compute TMM normalization factors)
 dge <- calcNormFactors(dge)
 
-# 构建设计矩阵（功能来源：stats包，model.matrix）
-# 操作数据：agegroup_filtered（构建线性模型设计矩阵）
+# Build the design matrix (function source: stats package, model.matrix)
+# Data operated on: agegroup_filtered (build the linear model design matrix)
 design <- model.matrix(~ agegroup_filtered - 1)
 
-# 估计离散度（功能来源：edgeR包）
-# 操作数据：dge对象和design矩阵
+# Estimate dispersion (function source: edgeR package)
+# Data operated on: dge object and design matrix
 dge <- estimateDisp(dge, design)
 
-# 拟合GLM模型（功能来源：edgeR包）
-# 操作数据：dge对象和design矩阵（准似然模型）
+# Fit the GLM (function source: edgeR package)
+# Data operated on: dge object and design matrix (quasi-likelihood model)
 fit <- glmQLFit(dge, design, robust = TRUE)
 
-# 9. 定义对比矩阵（保留原始分组前缀）
+# 9. Define the contrast matrix (keeping the original group prefixes)
 # -----------------------------------------------------------
 contrasts <- makeContrasts(
   Age2_vs_Age1 = agegroup_filteredagegroup2 - agegroup_filteredagegroup1,
@@ -98,7 +98,7 @@ contrasts <- makeContrasts(
 )
 
 
-# 11. 执行差异分析
+# 11. Run differential analysis
 # -----------------------------------------------------------
 all_results <- list()
 for (i in 1:ncol(contrasts)) {
@@ -107,14 +107,14 @@ for (i in 1:ncol(contrasts)) {
   all_results[[contrast_name]] <- topTags(fit_test, n = Inf, adjust.method = "BH")$table
 }
 
-# 12. 筛选显著基因
+# 12. Select significant genes
 # -----------------------------------------------------------
 sig_genes_list <- lapply(all_results, function(df) {
   df <- df[df$FDR < 0.05 & abs(df$logFC) > 1, ]
   rownames(df)
 })
 
-# 13. 准备背景基因集
+# 13. Prepare the background gene set
 # -----------------------------------------------------------
 universe_genes <- rownames(dge)
 universe_entrez <- mapIds(
@@ -125,13 +125,13 @@ universe_entrez <- mapIds(
   multiVals = "first"
 ) %>% na.omit()
 
-# 14. 遍历所有对比进行富集分析
+# 14. Iterate over all contrasts for enrichment analysis
 # -----------------------------------------------------------
 for (contrast_name in names(sig_genes_list)) {
-  # 跳过空结果
+  # Skip empty results
   if (length(sig_genes_list[[contrast_name]]) == 0) next
   
-  # 基因ID转换
+  # Gene ID conversion
   sig_entrez <- mapIds(
     org.Hs.eg.db,
     keys = sig_genes_list[[contrast_name]],
@@ -140,7 +140,7 @@ for (contrast_name in names(sig_genes_list)) {
     multiVals = "first"
   ) %>% na.omit()
   
-  # GO富集分析
+  # GO enrichment analysis
   go_enrich <- enrichGO(
     gene = sig_entrez,
     universe = universe_entrez,
@@ -150,14 +150,14 @@ for (contrast_name in names(sig_genes_list)) {
     qvalueCutoff = 0.05
   )
   
-  # 可视化GO结果
+  # Visualize GO results
   if (nrow(go_enrich) > 0) {
     print(dotplot(go_enrich, 
                   showCategory = 10, 
                   title = paste("GO Enrichment -", contrast_name)))
   }
   
-  # KEGG富集分析
+  # KEGG enrichment analysis
   kegg_enrich <- enrichKEGG(
     gene = sig_entrez,
     universe = universe_entrez,
@@ -166,7 +166,7 @@ for (contrast_name in names(sig_genes_list)) {
     qvalueCutoff = 0.05
   )
   
-  # 可视化KEGG结果
+  # Visualize KEGG results
   if (nrow(kegg_enrich) > 0) {
     print(dotplot(kegg_enrich, 
                   showCategory = 10, 
@@ -174,16 +174,16 @@ for (contrast_name in names(sig_genes_list)) {
   }
 }
 
-# 15. 可选：GSEA分析（需单独处理每个对比）
+# 15. Optional: GSEA analysis (each contrast must be handled separately)
 # -----------------------------------------------------------
 for (contrast_name in names(all_results)) {
-  # 准备排序基因列表
+  # Prepare the ranked gene list
   gene_rank <- all_results[[contrast_name]] %>% 
     dplyr::select(logFC) %>%
     deframe() %>%
     sort(decreasing = TRUE)
   
-  # 转换ENTREZID
+  # Convert to ENTREZID
   rank_entrez <- mapIds(
     org.Hs.eg.db,
     keys = names(gene_rank),
@@ -194,7 +194,7 @@ for (contrast_name in names(all_results)) {
   
   names(gene_rank) <- rank_entrez
   
-  # 执行GSEA
+  # Run GSEA
   gsea_result <- gseKEGG(
     geneList = gene_rank,
     organism = "hsa",
@@ -205,7 +205,7 @@ for (contrast_name in names(all_results)) {
     verbose = FALSE
   )
   
-  # 可视化前3个通路
+  # Visualize the top 3 pathways
   if (nrow(gsea_result) > 0) {
     print(gseaplot2(gsea_result, 
                     geneSetID = 1:3, 

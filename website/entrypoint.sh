@@ -3,18 +3,18 @@
 
 echo "Waiting for MySQL to be ready..."
 
-# 循环检查MySQL服务是否在3306端口开放
+# Loop until the MySQL service is listening on port 3306
 while ! nc -z db 3306; do
-  sleep 1 # 每隔1秒重试
+  sleep 1 # retry every 1 second
 done
 
 echo "MySQL is up - running migrations..."
-# 确保数据库就绪后，再执行Django数据库迁移
+# Run Django database migrations only after the database is ready
 python manage.py migrate --no-input
 
 echo "Collecting static files..."
 python manage.py collectstatic --no-input
 
 echo "Starting Django Server..."
-# 替换当前的shell进程为Django服务器进程
+# Replace the current shell process with the Django server process
 exec "$@"

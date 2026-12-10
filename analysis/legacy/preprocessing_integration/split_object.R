@@ -1,28 +1,28 @@
-# 数据拆分
+# Split data
 
-# 1. 按 sample_names 属性拆分 Seurat 对象
+# 1. Split the Seurat object by the sample_names attribute
 seurat_list <- SplitObject(seurat_obj, split.by = "sample_names")
 
-# 2. 查看拆分后的 Seurat 对象列表
+# 2. Inspect the list of split Seurat objects
 names(seurat_list)
 
 
-# 逐个保存每个 Seurat 对象
+# Save each Seurat object one by one
 for (sample_name in names(seurat_list)) {
-  # 定义动态保存路径，文件名中包含样本名
+  # Define a dynamic save path; the file name includes the sample name
   save_path <- file.path("/root/persondatabase/SRR3/", paste0(sample_name, ".rds"))
   
-  # 保存 Seurat 对象
+  # Save the Seurat object
   saveRDS(seurat_list[[sample_name]], file = save_path)
   
-  # 打印保存信息
+  # Print save information
   cat("Saved:", sample_name, "to", save_path, "\n")
 }
 
 
-#改名并移动
+#Rename and move
 
-# 第1批次的修改代码
+# Modified code for batch 1
 mv /root/persondatabase/SRR1/SRR13911909.rds /root/persondatabase/No1_Group4_exp2_09_67F.rds
 mv /root/persondatabase/SRR1/SRR13911910.rds /root/persondatabase/No2_Group4_exp2_10_73F.rds
 mv /root/persondatabase/SRR1/SRR28637332.rds /root/persondatabase/No3_Group4_exp21_32_73M.rds
@@ -46,7 +46,7 @@ mv /root/persondatabase/SRR1/SRR24783231.rds /root/persondatabase/No20_Group4_ex
 mv /root/persondatabase/SRR1/SRR24783228.rds /root/persondatabase/No21_Group5_exp26_28_80F.rds
 mv /root/persondatabase/SRR1/SRR24783217.rds /root/persondatabase/No22_Group4_exp26_17_71F.rds
 
-# 第2批次修改代码
+# Modified code for batch 2
 mv /root/persondatabase/SRR2/SRR27227508.rds /root/persondatabase/No23_Group1_exp27_08_24M.rds
 mv /root/persondatabase/SRR2/SRR27227506.rds /root/persondatabase/No24_Group2_exp27_06_26M.rds
 mv /root/persondatabase/SRR2/SRR27227504.rds /root/persondatabase/No25_Group1_exp27_04_24M.rds
@@ -71,41 +71,41 @@ mv /root/persondatabase/SRR2/SRR21935028.rds /root/persondatabase/No43_Group1_ex
 mv /root/persondatabase/SRR2/SRR21935029.rds /root/persondatabase/No44_Group1_exp53_29_9N.rds
 mv /root/persondatabase/SRR2/SRR21935031.rds /root/persondatabase/No45_Group1_exp53_31_9N.rds
 
-# 第3批次修改代码
+# Modified code for batch 3
 mv /root/persondatabase/SRR2/SRR.rds /root/persondatabase/No23_Group1_exp27_08_24M.rds
 
 
 
-# 根据 sample_name 提取指定样本
+# Extract the specified sample by sample_name
 subset_obj <- subset(seurat_obj, subset = sample_names %in% c("SRR29342298","SRR29342299","SRR29342300"))
 
-# 保存为 R 对象
+# Save as an R object
 saveRDS(subset_obj, file = "/root/persondatabase/No62_Group2_exp104_00_28F.rds")
 
 
 
 
-n_cells <- ncol(seurat_obj)  # 列数即为细胞数量
+n_cells <- ncol(seurat_obj)  # Number of columns equals the number of cells
 print(n_cells)
 
-# 过滤掉 nFeature_RNA <= 200 的细胞
+# Filter out cells with nFeature_RNA <= 200
 seurat_obj <- subset(seurat_obj, subset = nFeature_RNA > 200)
 
-n_cells <- ncol(seurat_obj)  # 列数即为细胞数量
+n_cells <- ncol(seurat_obj)  # Number of columns equals the number of cells
 print(n_cells)
 
 
 
-# 保存 Seurat 对象为 RDS 文件
+# Save the Seurat object as an RDS file
 saveRDS(seurat_obj, file = "/root/persondatabase/No47_Group2_exp62_71_27F.rds")
 
 
-#  46——57  需要过滤
+#  46-57  need filtering
 
 seurat_obj <- readRDS("/root/persondatabase/No46_Group2_exp60_0102_27M.rds")
 
 
-# 保存 Seurat 对象为 RDS 文件
+# Save the Seurat object as an RDS file
 saveRDS(seurat_obj, file = "/root/union/seurat_objfor4new.rds")
 
 

@@ -1,9 +1,9 @@
-# 目的：验证"技术噪音簇"是否表现出低质量细胞的QC特征(nCount/nFeature/percent.mt偏低或偏高)，
-# 以及样本/批次构成是否集中在已知batch109/110异常样本，作为12号脚本(排序假象排查)的补充证据。
+# Purpose: verify whether the "technical-noise clusters" show QC features of low-quality cells (nCount/nFeature/percent.mt low or high),
+# and whether the sample/batch composition is concentrated in the known abnormal batch109/110 samples, as supplementary evidence for script 12 (checking the ranking artifact).
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 library(Seurat)
 library(dplyr)
@@ -17,7 +17,7 @@ lineages <- list(
 
 for (lin in lineages) {
   cat("\n============================================================\n")
-  cat("大类:", lin$tag, "\n")
+  cat("Major class:", lin$tag, "\n")
   in_path <- paste0(file.path(PROJECT_ROOT, "rerun/02_clisi_theta_select/results/fine_clustering/"), lin$tag, "/", lin$prefix, "_clustered.rds")
   seurat_obj <- readRDS(in_path)
   res_col <- paste0("RNA_snn_res.", lin$res)

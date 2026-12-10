@@ -1,9 +1,9 @@
-# 方案B：只保留"批次内部年龄跨度>=阈值"的批次，多阈值扫描(5/10/15岁)，
-# 每个阈值下重跑同一套edgeR TMM+glmQLFT流程，检验结果对阈值选择是否稳健。
+# Option B: keep only batches whose within-batch age range is >= threshold; scan multiple thresholds (5/10/15 years),
+# rerun the same edgeR TMM+glmQLFT pipeline at each threshold to test whether results are robust to the threshold choice.
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 library(edgeR)
 library(dplyr)
@@ -44,7 +44,7 @@ all_summary <- list()
 
 for (th in THRESHOLDS) {
   good_batches <- batch_detail$exp_names[batch_detail$age_range >= th]
-  cat(sprintf("\n===== 阈值>=%d岁: %d个批次符合条件 (%s) =====\n", th, length(good_batches), paste(good_batches, collapse=",")))
+  cat(sprintf("\n===== Threshold >=%d years: %d batches qualify (%s) =====\n", th, length(good_batches), paste(good_batches, collapse=",")))
   th_dir <- file.path(out_dir, paste0("threshold_", th))
 
   for (u in names(pseudobulk_list)) {
@@ -53,14 +53,14 @@ for (th in THRESHOLDS) {
     keep <- dm$gender %in% c("F", "M") & dm$n_cells >= MIN_CELLS_PER_DONOR & dm$exp_names %in% good_batches
     dm2 <- dm[keep, ]
     if (nrow(dm2) < MIN_DONORS || length(unique(dm2$age)) < 3) {
-      cat(sprintf("[跳过,阈值%d] %s: 合格捐献者%d个\n", th, u, nrow(dm2)))
+      cat(sprintf("[Skipped,threshold %d] %s: %d qualifying donors\n", th, u, nrow(dm2)))
       next
     }
     res <- tryCatch(run_unit(pb, dm2, gsub("[^A-Za-z0-9]+", "_", u), th_dir), error = function(e) {
-      cat(sprintf("[出错,阈值%d] %s: %s\n", th, u, conditionMessage(e))); NULL
+      cat(sprintf("[Error,threshold %d] %s: %s\n", th, u, conditionMessage(e))); NULL
     })
     if (!is.null(res)) {
-      cat(sprintf("[完成,阈值%d] %s: %d个捐献者, %d个基因, Age显著=%d\n", th, u, res$n_donors, res$n_genes_tested, res$n_sig_age_fdr05))
+      cat(sprintf("[Done,threshold %d] %s: %d donors, %d genes, Age significant=%d\n", th, u, res$n_donors, res$n_genes_tested, res$n_sig_age_fdr05))
       all_summary[[paste(th, u)]] <- cbind(threshold = th, analysis_unit = u, res[, c("n_donors","n_genes_tested","n_sig_age_fdr05")])
     }
   }
@@ -68,6 +68,6 @@ for (th in THRESHOLDS) {
 
 summary_tbl <- do.call(rbind, all_summary)
 write.csv(summary_tbl, file.path(out_dir, "optionB_summary_all_thresholds.csv"), row.names = FALSE)
-cat("\n=== 方案B多阈值汇总 ===\n")
+cat("\n=== Option B multi-threshold summary ===\n")
 print(summary_tbl, row.names = FALSE)
-cat("\n完成。\n")
+cat("\nDone.\n")

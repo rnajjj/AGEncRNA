@@ -1,10 +1,10 @@
-# 不看FDR校正后的结果，直接看原始PValue分布：每个亚型有多少基因p<0.1、p<0.05。
-# 同时给出"若完全无真实信号(纯零假设)理论上应有的比例"作为对照(p<0.1约10%,p<0.05约5%)，
-# 判断观察到的数量是否明显超出随机噪音水平。
+# Without looking at FDR-corrected results, look directly at the raw PValue distribution: number of genes with p<0.1 and p<0.05 per subtype.
+# Also give the proportion expected under a pure null (no true signal) as a reference (p<0.1 about 10%, p<0.05 about 5%),
+# to judge whether the observed counts clearly exceed random noise.
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 dir_path <- file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/DE_fixedeffect_batch")
 files <- list.files(dir_path, pattern = "_Age_results\\.csv$", full.names = TRUE)

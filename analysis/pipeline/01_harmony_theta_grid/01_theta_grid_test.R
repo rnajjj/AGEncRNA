@@ -1,20 +1,20 @@
-# 目的：在阶段0的checkpoint(20250106harmony_decompressed.rds)上，测试一组Harmony theta值，
-# 用批次混合程度这一个量化指标挑出最合适的theta，供阶段2(全局粗聚类)使用。
+# Purpose: on the Stage 0 checkpoint (20250106harmony_decompressed.rds), test a set of Harmony theta values,
+# and use a single quantitative batch-mixing metric to pick the most suitable theta for Stage 2 (global coarse clustering).
 #
-# 设计说明：
-# - 只对比"批次混合程度"，不在这里做完整聚类+UMAP(每个theta做一次UMAP成本太高)。
-#   等选定theta后，在阶段2里对这一个theta做完整聚类+UMAP。
-# - 批次混合指标：对每个细胞，取它在Harmony embedding空间里最近的k个近邻，
-#   计算这k个近邻的批次(batch)标签的Shannon熵，熵越高说明这个细胞周围的批次越混合，
-#   全体细胞熵的均值/中位数作为该theta的整体评分。这是LISI(Harmony原论文里评估
-#   批次整合效果的指标)的简化版思路，不需要额外安装lisi/kBET这类包。
-# - 复现性：RunHarmony有随机初始化，跑之前固定随机种子；最终选定的theta会在
-#   下一步单独做一次同参数双跑对比(按协作规则6要求)，这里先不对每个候选theta都双跑，
-#   避免成本翻倍。
+# Design notes:
+# - Only compare "batch mixing"; no full clustering + UMAP here (one UMAP per theta is too costly).
+#   Once theta is chosen, run the full clustering + UMAP for that single theta in Stage 2.
+# - Batch-mixing metric: for each cell, take its k nearest neighbors in the Harmony embedding space,
+#   and compute the Shannon entropy of the batch labels of those k neighbors; higher entropy means better batch mixing around the cell.
+#   The mean/median entropy over all cells is the overall score for that theta. This is a simplified version of LISI (the metric used in the original Harmony paper to evaluate
+#   batch integration), and needs no extra packages such as lisi/kBET.
+# - Reproducibility: RunHarmony has random initialization, so fix the random seed before running; the final chosen theta will be
+#   run twice with identical parameters in the next step for comparison (as required by collaboration rule 6); not every candidate theta is run twice here,
+#   to avoid doubling the cost.
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 library(Seurat)
 library(harmony)
@@ -26,24 +26,24 @@ set.seed(42)
 in_path  <- file.path(PROJECT_ROOT, "20250106harmony_decompressed.rds")
 out_dir  <- file.path(PROJECT_ROOT, "rerun/01_theta_grid/results")
 
-theta_candidates <- c(0, 1, 2, 3, 4, 5)  # Harmony默认是2
+theta_candidates <- c(0, 1, 2, 3, 4, 5)  # Harmony default is 2
 
 t0 <- Sys.time()
-cat("开始读取:", format(t0), "\n")
+cat("Start reading:", format(t0), "\n")
 seurat_obj <- readRDS(in_path)
-cat("读取完成，用时:", format(Sys.time() - t0), "\n")
-cat("现有 reductions:", paste(names(seurat_obj@reductions), collapse = ", "), "\n")
+cat("Reading finished, elapsed:", format(Sys.time() - t0), "\n")
+cat("Existing reductions:", paste(names(seurat_obj@reductions), collapse = ", "), "\n")
 if (!"pca" %in% names(seurat_obj@reductions)) {
-  stop("pca reduction不存在，无法测试theta，需要检查上游步骤")
+  stop("pca reduction does not exist; cannot test theta, check the upstream steps")
 }
 
 batch_labels <- seurat_obj$batch
 
-# 计算一个embedding下的批次混合熵
+# Compute the batch-mixing entropy for one embedding
 compute_batch_mixing_entropy <- function(embedding, batch_vec, k = 30) {
   nn <- Seurat:::NNHelper(
     data = embedding,
-    k = k + 1,           # 包含自己，之后不特别剔除，k+1一起算
+    k = k + 1,           # includes the cell itself; it is not removed afterwards, so k+1 is used throughout
     method = "annoy"
   )
   idx <- nn@nn.idx
@@ -85,13 +85,13 @@ for (theta in theta_candidates) {
   )
   results_summary[[as.character(theta)]] <- summary_row
 
-  # 保存这个theta的embedding矩阵(体积小)，供之后需要时复用，不保存整个Seurat对象
+  # Save this theta's embedding matrix (small) for reuse later if needed; the whole Seurat object is not saved
   saveRDS(embedding, file.path(out_dir, paste0("embedding_theta", theta, ".rds")))
 
-  cat("theta =", theta, "完成，用时:", format(Sys.time() - t_theta), "\n")
+  cat("theta =", theta, "done, elapsed:", format(Sys.time() - t_theta), "\n")
   cat("  mean_entropy =", summary_row$mean_entropy, "\n")
 
-  # 算完一个theta的embedding就从对象里移除，控制内存占用
+  # Remove this theta's embedding from the object once computed, to limit memory use
   seurat_obj@reductions[[reduction_name]] <- NULL
   gc()
 }
@@ -100,14 +100,14 @@ final_summary <- do.call(rbind, results_summary)
 rownames(final_summary) <- NULL
 write.csv(final_summary, file.path(out_dir, "theta_grid_summary.csv"), row.names = FALSE)
 
-cat("\n=== 全部theta测试完成 ===\n")
+cat("\n=== All theta tests finished ===\n")
 print(final_summary)
 
 p <- ggplot(final_summary, aes(x = theta, y = mean_entropy)) +
   geom_line() + geom_point(size = 3) +
   geom_errorbar(aes(ymin = q25_entropy, ymax = q75_entropy), width = 0.1) +
   theme_minimal() +
-  labs(title = "批次混合熵 vs Harmony theta", x = "theta", y = "mean batch-mixing entropy (越高越混合)")
+  labs(title = "Batch-mixing entropy vs Harmony theta", x = "theta", y = "mean batch-mixing entropy (higher = better mixed)")
 ggsave(file.path(out_dir, "theta_vs_batch_mixing_entropy.png"), p, width = 8, height = 6, dpi = 300)
 
-cat("\n全部完成，总用时:", format(Sys.time() - t0), "\n")
+cat("\nAll done, total elapsed:", format(Sys.time() - t0), "\n")

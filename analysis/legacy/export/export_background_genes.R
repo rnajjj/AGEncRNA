@@ -1,46 +1,46 @@
-# 加载必要的 R 包
+# Load required R packages
 library(Seurat)
 library(biomaRt)
 
-# 1. 读取数据
+# 1. Read data
 seurat_obj <- readRDS("/root/union2/tezheng/objzhushiwanbi_geneanno1_50new.rds")
 
-# 2. 过滤 B cell 数据
+# 2. Filter B cell data
 seurat_obj <- subset(seurat_obj, subset = celltype2 == "B cell")
 
-# 3. 提取检测到的全部基因名
+# 3. Extract all detected gene names
 gene_names <- rownames(seurat_obj)
 
-# 4. 使用 biomaRt 将基因名转换为 ENSG ID（保留 ENSG ID）
-# 初始化生物信息学数据库
+# 4. Convert gene names to ENSG IDs with biomaRt (keep existing ENSG IDs)
+# Initialize the bioinformatics database
 mart <- useMart("ensembl", dataset = "hsapiens_gene_ensembl")
 
-# 获取基因名对应的 ENSG ID
+# Get the ENSG ID for each gene name
 conversion <- getBM(
-  attributes = c("ensembl_gene_id", "hgnc_symbol"),  # 获取 ENSG ID 和基因名
-  filters = "hgnc_symbol",                          # 基因名为查询条件
-  values = gene_names,                              # 输入基因名
+  attributes = c("ensembl_gene_id", "hgnc_symbol"),  # get ENSG ID and gene name
+  filters = "hgnc_symbol",                          # gene name is the query filter
+  values = gene_names,                              # input gene names
   mart = mart
 )
 
-# 创建一个基因名到 ENSG ID 的映射表
+# Create a mapping table from gene name to ENSG ID
 gene_map <- setNames(conversion$ensembl_gene_id, conversion$hgnc_symbol)
 
-# 遍历 gene_names，将基因名转换为 ENSG ID，保留已有的 ENSG ID
+# Iterate over gene_names, convert gene names to ENSG IDs, and keep existing ENSG IDs
 converted_genes <- sapply(gene_names, function(gene) {
   if (startsWith(gene, "ENSG")) {
-    return(gene)  # 如果是 ENSG ID，直接保留
+    return(gene)  # If it is already an ENSG ID, keep it as is
   } else if (gene %in% names(gene_map)) {
-    return(gene_map[gene])  # 如果是基因名，转换为 ENSG ID
+    return(gene_map[gene])  # If it is a gene name, convert it to an ENSG ID
   } else {
-    return(NA)  # 如果找不到对应的 ENSG ID，标记为 NA
+    return(NA)  # If no matching ENSG ID is found, mark as NA
   }
 })
 
-# 去掉 NA 值
+# Remove NA values
 converted_genes <- na.omit(converted_genes)
 
-# 5. 导出数据，每行一个 ENSG ID
+# 5. Export the data, one ENSG ID per line
 writeLines(converted_genes, con = "/root/union2/cellmarker/B/B_cell_ENSG_ids.txt")
 
 

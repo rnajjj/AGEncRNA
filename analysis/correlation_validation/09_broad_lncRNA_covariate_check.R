@@ -1,24 +1,24 @@
-# 第9步：诊断头部lncRNA(ZFAS1/SNHG6/SNHG7/DANCR/GAS5/NEAT1)跨通路的"广谱显著"
-# 是否被总UMI数/检出基因数这类全局文库复杂度协变量绑架，还是真实的broad regulator。
+# Step 9: diagnose whether the "broad significance" across pathways of the top lncRNAs (ZFAS1/SNHG6/SNHG7/DANCR/GAS5/NEAT1)
+# is hijacked by global library-complexity covariates such as total UMI count/number of detected genes, or is a genuine broad regulator.
 #
-# 背景：08号脚本汇总发现，按"跨多少个通路稳定复现"排名时，头部lncRNA横跨44-48/50个
-# Hallmark通路都"显著"，跨度过广不像特异性调控，怀疑是文库复杂度这类全局协变量的
-# 代理。这类争议(类似trans-eQTL hotspot)文献里没有公认的干净解法，只能用本数据做
-# 具体诊断：把总UMI数、检出基因数当协变量回归掉，看这几个头部lncRNA跨通路的广谱
-# 显著性是消失/大幅萎缩，还是基本不变。
+# Background: the summary of script 08 found that, when ranking by "how many pathways replicate stably", the top lncRNAs span 44-48 of 50
+# Hallmark pathways as "significant"; such a wide span does not look like specific regulation, and we suspect it is a proxy for global covariates such as library
+# complexity. Such disputes (similar to trans-eQTL hotspots) have no widely accepted clean solution in the literature; the only option is to run a
+# concrete diagnosis with this data: regress out total UMI count and number of detected genes as covariates, and see whether the broad
+# significance of these top lncRNAs across pathways vanishes/shrinks substantially, or stays basically unchanged.
 #
-# 方法：对每个分析单元，从原始pseudobulk counts算出每个捐献者的总UMI数(library size)
-# 和检出基因数(count>0的基因数)作为协变量。对目标lncRNA的表达残差和每个通路打分，
-# 各自单独对这两个协变量做线性回归取residuals，再用两边的残差重新做Spearman相关，
-# 跟未控制协变量的原始结果对比FDR<0.05比例的变化。
+# Method: for each analysis unit, compute each donor's total UMI count (library size) from the raw pseudobulk counts
+# and number of detected genes (genes with count>0) as covariates. For the expression residuals of the target lncRNA and for each pathway score,
+# separately regress on these two covariates and take the residuals, then redo the Spearman correlation with the residuals on both sides,
+# and compare the change in the FDR<0.05 fraction against the original result without covariate control.
 #
-# 若控制后FDR<0.05比例大幅萎缩：广谱显著是协变量代理，不是真实broad regulator，
-#   应从"头部排名"里摘除，不影响已验证的通路特异性强的那批结论(ZFAS1-OXPHOS等)
-# 若控制后依然广泛显著：可能是真实broad regulator，但要更谨慎排查协变量是否控干净
+# If the FDR<0.05 fraction shrinks substantially after control: the broad significance is a covariate proxy, not a genuine broad regulator,
+#   and should be removed from the "top ranking", without affecting the validated conclusions with strong pathway specificity (ZFAS1-OXPHOS etc.)
+# If it remains broadly significant after control: it may be a genuine broad regulator, but more careful checking is needed on whether the covariates were controlled thoroughly
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 suppressPackageStartupMessages({
   library(msigdbr)
@@ -34,11 +34,11 @@ write_progress <- function(msg) {
       file = PROGRESS_FILE, append = TRUE)
 }
 cat("", file = PROGRESS_FILE)
-write_progress("脚本启动")
+write_progress("Script started")
 
 hallmark <- msigdbr(species = "Homo sapiens", collection = "H")
 pathway_list <- split(hallmark$gene_symbol, hallmark$gs_name)
-write_progress(sprintf("Hallmark通路集加载完成，共%d个通路", length(pathway_list)))
+write_progress(sprintf("Hallmark pathway sets loaded, %d pathways in total", length(pathway_list)))
 
 res_dir <- file.path(PROJECT_ROOT, "corre_test/results/clean_residuals")
 out_dir <- file.path(PROJECT_ROOT, "corre_test/results/covariate_check")
@@ -79,7 +79,7 @@ for (u_i in seq_along(units)) {
   lncrna_genes <- gl$lncrna_genes
   targets_here <- intersect(TARGET_LNCRNA, lncrna_genes)
   if (length(targets_here) == 0) {
-    write_progress(sprintf("%s: 目标lncRNA都不在此单元，跳过", u))
+    write_progress(sprintf("%s: none of the target lncRNAs is in this unit, skipping", u))
     next
   }
 
@@ -96,7 +96,7 @@ for (u_i in seq_along(units)) {
 
   score_mat <- score_pathways(resid_mat, mrna_genes, pathway_list)
   if (nrow(score_mat) < 5) {
-    write_progress(sprintf("%s: 通路数太少，跳过", u))
+    write_progress(sprintf("%s: too few pathways, skipping", u))
     next
   }
 
@@ -119,7 +119,7 @@ for (u_i in seq_along(units)) {
       )
     }
   }
-  write_progress(sprintf("完成单元 %d/%d: %s (目标lncRNA: %s)",
+  write_progress(sprintf("Finished unit %d/%d: %s (target lncRNA: %s)",
                           u_i, length(units), u, paste(targets_here, collapse = ",")))
 }
 
@@ -142,11 +142,11 @@ summary_tbl <- res_tbl %>%
   arrange(desc(pct_FDR_raw_sig))
 
 write.csv(summary_tbl, file.path(out_dir, "broad_lncRNA_covariate_check_summary.csv"), row.names = FALSE)
-write_progress("全部完成")
+write_progress("All done")
 
 summary_txt <- file.path(out_dir, "summary_readable.txt")
 sink(summary_txt, split = TRUE)
-cat("=== 头部lncRNA 协变量(总UMI数+检出基因数)控制前后对比 ===\n")
+cat("=== Top lncRNAs: comparison before vs after controlling covariates (total UMI count + number of detected genes) ===\n")
 print(summary_tbl, row.names = FALSE)
-cat("\n完成。\n")
+cat("\nDone.\n")
 sink()

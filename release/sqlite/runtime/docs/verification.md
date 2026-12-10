@@ -1,34 +1,34 @@
-# 数据与验证说明
+# Data and verification notes
 
-这是独立的 SQLite 浏览发布包，原有 MySQL 网站未修改。数据库通过只读连接打开，运行时不需要 MySQL、R、原始分析目录或联网安装依赖。
+This is a standalone SQLite browsing release package; the original MySQL website was not modified. The database is opened through a read-only connection, and at run time it needs no MySQL, R, original analysis directory or network installation of dependencies.
 
-| 数据 | 记录数 |
+| Data | Records |
 |---|---:|
-| 细胞元数据 | 607,079 |
-| 最终细胞群marker | 26,634 |
-| ncRNA候选关联 | 19（16个基因、6个分析单元） |
-| 共表达mRNA搭档 | 3,800 |
-| GO/KEGG富集结果 | 53,006 |
-| 原始候选图片 | 38 |
+| Cell metadata | 607,079 |
+| Final cell-group markers | 26,634 |
+| ncRNA candidate associations | 19 (16 genes, 6 analysis units) |
+| Co-expressed mRNA partners | 3,800 |
+| GO/KEGG enrichment results | 53,006 |
+| Original candidate images | 38 |
 
-全量CSV字段和SQLite逐条回读一致，数据库完整性及外键检查通过。独立MySQL/SQLite对照中，数据、筛选、分页及已测试排序结果一致。SQLite marker文字排序显式使用NOCASE，以兼容现有ASCII细胞类型名称的大小写排序。
+The full CSV fields agree with the SQLite row-by-row readback, and the database integrity and foreign-key checks passed. In the independent MySQL/SQLite comparison, the data, filtering, pagination and the tested sort results agree. SQLite marker text sorting explicitly uses NOCASE, to be compatible with the case ordering of the existing ASCII cell-type names.
 
-原站15项页面/API回归测试在临时SQLite库通过。Edge的桌面及手机检查通过，覆盖UMAP、marker、候选筛选/翻页/CSV、图片和供者页面，测试期间阻止外部资源请求。Chrome在本机受到强制浏览器配置目录策略限制，无法启动隔离测试，未计为通过。
+The 15 page/API regression tests of the original site passed on a temporary SQLite database. Edge desktop and mobile checks passed, covering UMAP, markers, candidate filtering/paging/CSV, images and the donor page, with external resource requests blocked during testing. Chrome on this machine is restricted by a forced browser profile directory policy and could not start an isolated test, so it is not counted as passed.
 
-实际压缩包已在Windows和WSL Ubuntu的Python3.12.3下离线启动。Windows还完成中文/空格路径搬迁及环境重建；Ubuntu首次解压启动使用SQLite3.45.1，Windows构建使用SQLite3.53.3。迁移建议使用完整ZIP重新解压，避免携带旧位置的`.runtime/`；Python3.13属于启动器接受范围，未作为本次实测环境。
+The actual archive was started offline on Windows and on WSL Ubuntu under Python 3.12.3. Windows also completed relocation to paths containing Chinese characters/spaces and environment rebuilding; the first extraction and start on Ubuntu used SQLite 3.45.1, and the Windows build used SQLite 3.53.3. For migration, re-extracting the complete ZIP is recommended, avoiding carrying the `.runtime/` of the old location; Python 3.13 is within the range accepted by the launcher but was not an environment actually tested this time.
 
-## 本机速度对照
+## Local speed comparison
 
-以下是一次预热后5次测量的中位数，同一解释器、Django5.1.7、相同查询代码，两个后端均关闭DEBUG查询日志。后台负载及缓存会影响结果，不代表公网性能。
+The following are the medians of 5 measurements after one warm-up, with the same interpreter, Django 5.1.7 and identical query code, with DEBUG query logging off for both backends. Background load and caching affect the results, and they do not represent public-internet performance.
 
-| 后端操作 | MySQL | SQLite |
+| Backend operation | MySQL | SQLite |
 |---|---:|---:|
-| 全体统计查询 | 1,319毫秒 | 1,568毫秒 |
-| 项目目录统计 | 1,323毫秒 | 1,582毫秒 |
-| 供者60统计 | 171毫秒 | 50毫秒 |
-| 候选查询 | 1.02毫秒 | 0.72毫秒 |
-| marker检索分页 | 31.52毫秒 | 10.00毫秒 |
+| Whole-cohort statistics query | 1,319 ms | 1,568 ms |
+| Project catalog statistics | 1,323 ms | 1,582 ms |
+| Donor 60 statistics | 171 ms | 50 ms |
+| Candidate query | 1.02 ms | 0.72 ms |
+| Marker search pagination | 31.52 ms | 10.00 ms |
 
-SQLite在此数据集的供者和marker查询较快，全体统计略慢；迁移便利不等于所有查询均提速。HTTP响应另行测量，包含原站开发服务器与本包Waitress差异，不能直接当作数据库性能比较。自动化浏览器首次导航还观察到请求开始前等待，因此不宣称首屏已达到公网性能标准。
+On this dataset SQLite is faster for donor and marker queries and slightly slower for whole-cohort statistics; migration convenience does not mean every query is faster. HTTP responses were measured separately and include the differences between the original site development server and the Waitress server of this package, so they cannot be taken directly as a database performance comparison. The automated browser's first navigation also showed waiting before the request started, so first-screen performance meeting public-internet standards is not claimed.
 
-逐细胞表达三元组仍未提供，页面保留表达查询不可用提示。更新分析结果时应重新构建完整版本，不直接改动已校验的数据库、代码或静态资源。
+The per-cell expression triplets are still not provided, and the pages keep the expression-query-unavailable notice. When analysis results are updated, a complete new version should be rebuilt, rather than directly modifying the verified database, code or static resources.

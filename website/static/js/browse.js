@@ -1,49 +1,49 @@
 $('#mytab').bootstrapTable({
     title: 'Coexpression Information',
-    pagination: true,//是否分页
+    pagination: true,//whether to paginate
     sidePagination: "client",
     pageNumber:1, 
-    pageSize: 20,//单页记录数
-    pageList: [20, 30, 50],//分页步进值
+    pageSize: 20,//records per page
+    pageList: [20, 30, 50],//page size options
     onClickRow: function(row, $element, field) {
-      // 详情页面URL是 '/detail/' 加上 row 的 id
-      // 行数据中有一个 'id' 字段
+      // The detail page URL is '/detail/' plus the row id
+      // The row data has an 'id' field
       window.location.href = '/detail/' + row.id;
     },
     columns: [
           {
               title: "Name",
               field: "protein_name",
-              align: "center",//水平
-              valign: "middle",//垂直
+              align: "center",//horizontal
+              valign: "middle",//vertical
               sortable: true
           },
           {
               title: "Bacteria Protein ID",
               field: "uniprot",
-              align: "center",//水平
-              valign: "middle",//垂直
+              align: "center",//horizontal
+              valign: "middle",//vertical
               sortable: true,
               formatter: function(value, row, index) {
-                // 如果'uniprot'字段存在且值不为空，则使用'uniprot'字段的值
+                // If the 'uniprot' field exists and is not empty, use its value
                 if (row.uniprot) {
                     return row.uniprot;
                 }
-                // 如果'uniprot'字段不存在或值为空，使用另一个字段的值，例如'alternative_field'
+                // If the 'uniprot' field does not exist or is empty, use another field, e.g. 'alternative_field'
                 else {
-                    return row.ncbi; // 替换'alternative_field'为实际的字段名
+                    return row.ncbi; // Replace 'alternative_field' with the actual field name
                 }
             }
           },
           {
               title: "Species",
               field: "species",
-              align: "center",//水平
-              valign: "middle",//垂直
+              align: "center",//horizontal
+              valign: "middle",//vertical
               sortable: true,
               cellStyle: function(value, row, index, field) {
                 return {
-                    css: {"font-style": "italic"} // 设置字体为斜体
+                    css: {"font-style": "italic"} // Set the font to italic
                 };
             }
           },
@@ -51,9 +51,9 @@ $('#mytab').bootstrapTable({
               title: "Interaction Pair",
               field: "human_proteins",
               sortable: true,
-              order: "desc",//默认排序方式
-              align: "center",//水平
-              valign: "middle"//垂直
+              order: "desc",//default sort order
+              align: "center",//horizontal
+              valign: "middle"//vertical
           },
           {
             title:"Method",
@@ -72,14 +72,14 @@ var species_checkedValues;
 var type_checkedValues
 
 $('document').ready(function(){
-    // 列表数据
+    // List data
     $.getJSON("/browse_data/",function(data){
         $('#mytab').bootstrapTable('load',data.rows);
         $('#count').text(data.count);
     });
 
     $('#showless').hide();
-    //侧边栏数据
+    //Sidebar data
     $.getJSON("/browse_filter/", function(data) {
         initCheckboxes(data.species, 'species', 5);
         initCheckboxes(data.types, 'types', 8); // Assuming you have a similar 'types' data structure
@@ -234,7 +234,7 @@ $('document').ready(function(){
         $(".slider-range").slider("values", 1, $(this).val());
     });
 
-    // 如果存在'type'参数，则勾选对应的checkbox
+    // If the 'type' parameter exists, check the corresponding checkbox
     function checkTheCheckbox() {
       var urlParams = new URLSearchParams(window.location.search);
       var typeToCheck = urlParams.get('type');

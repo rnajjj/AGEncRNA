@@ -29,7 +29,7 @@ def main():
     # Chinese characters with question marks in the initial metadata-only pass.
     audit_csv = OUT / "audits/marker_source_audit.csv"
     rows = pd.read_csv(audit_csv, dtype=str, keep_default_na=False, encoding="utf-8")
-    rows.loc[rows.kind.isin(["dot_mean", "dot_fraction"]), "producer"] = "Rscript/导出网站所需表达数据.R"
+    rows.loc[rows.kind.isin(["dot_mean", "dot_fraction"]), "producer"] = "Rscript/\u5bfc\u51fa\u7f51\u7ad9\u6240\u9700\u8868\u8fbe\u6570\u636e.R"
     for path in rows.source_path:
         if not (ROOT / path).is_file():
             raise FileNotFoundError(path)

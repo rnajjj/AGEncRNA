@@ -1,17 +1,17 @@
-# 给FDR<0.05的19条(候选ncRNA x 细胞类型)记录，各画一张"该ncRNA跟全部背景mRNA基因的
-# Spearman相关系数分布直方图"，用于目视判断有没有自然的分界点，替代人为设定Top200或
-# 固定|r|阈值这类武断做法。
-# 计算流程(残差化/背景基因定义)与27号脚本最终版完全一致：
-#   removeBatchEffect(batch=exp_names, batch2=Sex, design=~age_c)保护年龄信号，
-#   背景基因=protein_coding，剔除XIST+chrY。
-# 图上标两条参考线：
-#   黑色虚线=27号脚本算出的Top200截断值(该ncRNA排名第200的|r|)
-#   红色虚线=置换检验零分布的中位数截断值(该ncRNA打乱标签1000次后，排名第200的|r|中位数)
-#   两条线之间的差距，直观反映"真实相关性排名第200的强度"比"纯噪声排名第200的强度"高多少。
+# For each of the 19 (candidate ncRNA x cell type) records with FDR<0.05, draw one "histogram of the distribution of
+# Spearman correlation coefficients between that ncRNA and all background mRNA genes", used to visually judge whether there is a natural cutoff, replacing the arbitrary setting of Top200 or
+# a fixed |r| threshold.
+# The computation (residualization / background gene definition) is exactly the same as the final version of script 27:
+#   removeBatchEffect(batch=exp_names, batch2=Sex, design=~age_c) protects the age signal,
+#   background genes = protein_coding, excluding XIST+chrY.
+# Two reference lines are marked on the plot:
+#   black dashed line = Top200 cutoff computed by script 27 (for that ncRNA, the 200th-largest |r|)
+#   red dashed line = median cutoff of the permutation null distribution (median of the |r| ranked 200th after shuffling labels 1000 times for that ncRNA)
+#   The gap between the two lines intuitively shows how much stronger the "200th-ranked true correlation" is than the "200th-ranked pure noise".
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 suppressPackageStartupMessages({
   library(edgeR)
@@ -28,7 +28,7 @@ out_dir <- file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/final_ncRNA_can
 hist_dir <- file.path(out_dir, "FDR0.05_correlation_histograms")
 dir.create(hist_dir, recursive = TRUE, showWarnings = FALSE)
 
-cand005 <- read.csv(file.path(out_dir, "FDR0.05_ncRNA基因清单.csv"), check.names = FALSE, fileEncoding = "UTF-8")
+cand005 <- read.csv(file.path(out_dir, "FDR0.05_ncRNA\u57fa\u56e0\u6e05\u5355.csv"), check.names = FALSE, fileEncoding = "UTF-8")
 
 annot <- read.csv(file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/ncRNA_annotation/gene_biotype_annotation_full.csv"))
 protein_coding_genes <- unique(annot$query_gene[annot$gene_biotype == "protein_coding"])
@@ -40,7 +40,7 @@ raw <- readRDS(file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/pseudobulk/
 pseudobulk_list <- raw$pseudobulk
 donor_meta_list <- raw$donor_meta
 
-units <- unique(cand005[["细胞类型"]])
+units <- unique(cand005[["\u7ec6\u80de\u7c7b\u578b"]])
 all_full_corr <- list()
 
 for (u in units) {
@@ -67,7 +67,7 @@ for (u in units) {
   X <- t(logcpm_resid[mrna_bg, , drop = FALSE])
 
   unit_tag <- gsub("[^A-Za-z0-9]+", "_", u)
-  genes_this_unit <- cand005[["ncRNA基因"]][cand005[["细胞类型"]] == u]
+  genes_this_unit <- cand005[["ncRNA\u57fa\u56e0"]][cand005[["\u7ec6\u80de\u7c7b\u578b"]] == u]
 
   for (g in genes_this_unit) {
     if (!(g %in% rownames(logcpm_resid))) next
@@ -75,10 +75,10 @@ for (u in units) {
     r_vec <- as.numeric(cor(X, y_vec, method = "spearman", use = "pairwise.complete.obs"))
     r_vec <- r_vec[!is.na(r_vec)]
 
-    row <- cand005[cand005[["细胞类型"]] == u & cand005[["ncRNA基因"]] == g, ]
+    row <- cand005[cand005[["\u7ec6\u80de\u7c7b\u578b"]] == u & cand005[["ncRNA\u57fa\u56e0"]] == g, ]
     fdr_val <- row[["FDR"]][1]
-    top200_cutoff <- row[["Top200相关系数截断值(观测)"]][1]
-    null_cutoff <- row[["置换检验零分布中位数截断值"]][1]
+    top200_cutoff <- row[["Top200\u76f8\u5173\u7cfb\u6570\u622a\u65ad\u503c(\u89c2\u6d4b)"]][1]
+    null_cutoff <- row[["\u7f6e\u6362\u68c0\u9a8c\u96f6\u5206\u5e03\u4e2d\u4f4d\u6570\u622a\u65ad\u503c"]][1]
 
     all_full_corr[[paste(u, g)]] <- data.frame(analysis_unit = u, ncRNA_gene = g, spearman_r = r_vec)
 
@@ -87,20 +87,20 @@ for (u in units) {
       geom_histogram(bins = 60, fill = "grey70", color = "grey40", linewidth = 0.2) +
       geom_vline(xintercept = c(top200_cutoff, -top200_cutoff), color = "black", linetype = "dashed", linewidth = 0.6) +
       geom_vline(xintercept = c(null_cutoff, -null_cutoff), color = "firebrick", linetype = "dashed", linewidth = 0.6) +
-      labs(title = paste0(g, "  (", u, ")  —  与", length(mrna_bg), "个背景mRNA基因的相关系数分布"),
+      labs(title = paste0(g, "  (", u, ")  —  correlation distribution with ", length(mrna_bg), " background mRNA genes"),
            subtitle = paste0("FDR=", signif(fdr_val, 3),
-                              "   黑虚线=Top200截断值(±", round(top200_cutoff, 3), ")",
-                              "   红虚线=置换零分布中位数截断值(±", round(null_cutoff, 3), ")"),
-           x = "Spearman相关系数 r", y = "基因数") +
+                              "   black dashed=Top200 cutoff (±", round(top200_cutoff, 3), ")",
+                              "   red dashed=median cutoff of permutation null (±", round(null_cutoff, 3), ")"),
+           x = "Spearman correlation coefficient r", y = "Number of genes") +
       theme(plot.subtitle = element_text(size = 8, color = "grey30"))
 
     fname <- paste0(unit_tag, "_", gsub("[^A-Za-z0-9.-]+", "_", g), "_corr_histogram.png")
     ggsave(file.path(hist_dir, fname), p, width = 7, height = 5, dpi = 150, device = ragg::agg_png)
-    cat("已保存:", fname, "\n")
+    cat("Saved:", fname, "\n")
   }
 }
 
 full_corr_tbl <- do.call(rbind, all_full_corr)
-write.csv(full_corr_tbl, file.path(out_dir, "FDR0.05_ncRNA完整相关系数分布.csv"), row.names = FALSE, fileEncoding = "UTF-8")
+write.csv(full_corr_tbl, file.path(out_dir, "FDR0.05_ncRNA\u5b8c\u6574\u76f8\u5173\u7cfb\u6570\u5206\u5e03.csv"), row.names = FALSE, fileEncoding = "UTF-8")
 
-cat("\n完整相关系数数据已存至FDR0.05_ncRNA完整相关系数分布.csv，直方图存至", hist_dir, "\n完成。\n")
+cat("\nFull correlation data saved to FDR0.05_ncRNA\u5b8c\u6574\u76f8\u5173\u7cfb\u6570\u5206\u5e03.csv, histograms saved to", hist_dir, "\nDone.\n")

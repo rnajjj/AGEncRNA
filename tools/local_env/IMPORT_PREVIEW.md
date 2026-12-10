@@ -1,57 +1,57 @@
-# 本地预览导入
+# Local preview import
 
-> 历史记录：本文件描述最初的2,621细胞预览阶段。后续已完成全量导入和页面接入；当前状态、命令及证据请阅读 [CURRENT_RELEASE.md](CURRENT_RELEASE.md)。不要用本页旧预览核对脚本检查全量库。
+ Historical record: this file describes the initial preview stage with 2,621 cells. The full import and page integration were completed later; for the current status, commands and evidence, read [CURRENT_RELEASE.md](CURRENT_RELEASE.md). Do not use the old preview verification scripts to check the full database.
 
-完成日期：2026-09-24。目标库为本地 `127.0.0.1:3307/ncrna_local`，不是正式网站数据库。
+Completion date: 2026-09-24. The target database is the local `127.0.0.1:3307/ncrna_local`, not the official website database.
 
-## 已完成
+## Completed
 
-- 新增三张表：`aging_ncrna_candidate`、`ncrna_partner_gene`、`ncrna_enrichment_term`，对应 app02 的三个新模型，迁移文件 `0009_aging_ncrna_tables.py`。
-- 实际导入：2,621个预览细胞、19条候选关联（16个基因）、3,800条搭档、53,006条富集记录。
-- 每候选200条搭档；保留1,584条负相关；富集报告阈值 `p_adjust<0.25` 命中114条，与候选的FDR<0.05分开。
-- 重复执行同一导入，四类记录新增数均为0；没有删除或覆盖现有值。
-- 12项独立MySQL测试通过，包括NULL转换、约束、事务失败回滚及提交后回执/日志错误的状态报告。实际数据本身没有空q值，不能将测试的NULL案例误称为源数据中的缺失数量。
+- Three new tables were added: `aging_ncrna_candidate`, `ncrna_partner_gene`, `ncrna_enrichment_term`, corresponding to three new models of app02, with migration file `0009_aging_ncrna_tables.py`.
+- Actually imported: 2,621 preview cells, 19 candidate associations (16 genes), 3,800 partners, 53,006 enrichment records.
+- 200 partners per candidate; 1,584 negative correlations retained; the enrichment reporting threshold `p_adjust<0.25` is hit by 114 rows, separate from the candidate FDR<0.05.
+- Running the same import again added 0 new records of all four types; no existing values were deleted or overwritten.
+- 12 independent MySQL tests passed, including NULL conversion, constraints, transaction-failure rollback and status reporting of receipt/log errors after commit. The actual data have no empty q values, so the tested NULL cases must not be mistaken for the number of missing values in the source data.
 
-## 命令
+## Commands
 
-在工作区根目录运行。默认只校验，只有 `--apply` 会写入：
+Run at the workspace root. By default it only validates; only `--apply` writes:
 
 ```powershell
 .\local_env\.venv\Scripts\python.exe .\local_env\manage.py import_website_package .\data\website_exports\2026-09-23_v1 --dry-run
 .\local_env\.venv\Scripts\python.exe .\local_env\manage.py import_website_package .\data\website_exports\2026-09-23_v1 --apply
 
-# 独立SQL/CSV逐字段复核（读取数据库，不写入）
+# Independent SQL/CSV field-by-field check (reads the database, does not write)
 .\local_env\.venv\Scripts\python.exe .\local_env\verify_preview_import.py
 
-# 隔离测试；使用test_ncrna_local，不修改预览库业务数据
+# Isolated test; uses test_ncrna_local, does not modify the business data of the preview database
 .\local_env\.venv\Scripts\python.exe .\local_env\manage.py test app02.tests_import --noinput
 ```
 
-该命令没有全量导入选项，固定读取 `preview/single_cell_data_preview.csv`，且限制预览最多10,000行。607,079个细胞的全量导入需要后续单独实施。
+This command has no full-import option; it reads `preview/single_cell_data_preview.csv` in a fixed way and limits the preview to at most 10,000 rows. The full import of 607,079 cells requires separate later implementation.
 
-## 数据关系与重复执行
+## Data relationships and repeated execution
 
-- CSV中的候选id只在数据包内部有效。导入器通过 `candidate_key` 找到/创建父记录，再将所有子记录映射到真实数据库主键，不假定CSV id等于数据库id。
-- 模型属性 `ncrna_biotype` 对应CSV及数据库列 `ncRNA_biotype`；导入时显式映射。`source_release` 记录发布版本。
-- 既有同键记录若字段一致则跳过；若不一致、存在额外的候选关联子记录或版本冲突则报错，事务内新增记录回滚。不提供隐式覆盖或删除功能。
-- `q_value` 等可空数值按空CSV字段转换为NULL，布尔值只接受0/1，数值必须有限；验证概率范围、排名、符号、外键及图片映射。
-- 在事务外报告/日志写入失败时，命令会明确说明数据库写入已经完成，不假称回滚。相同包可以安全重试以恢复回执。
+- The candidate id in the CSV is valid only inside the data package. The importer finds/creates the parent record through `candidate_key` and then maps all child records to the real database primary keys, without assuming the CSV id equals the database id.
+- The model attribute `ncrna_biotype` corresponds to the CSV and database column `ncRNA_biotype`; the mapping is explicit at import. `source_release` records the release version.
+- An existing record with the same key is skipped if its fields are identical; if they differ, or extra child records of the candidate association exist, or there is a version conflict, an error is raised and records added within the transaction are rolled back. No implicit overwrite or deletion is provided.
+- Nullable numeric values such as `q_value` are converted to NULL from empty CSV fields, booleans accept only 0/1, numbers must be finite; probability ranges, ranks, signs, foreign keys and image mappings are validated.
+- When writing the report/log outside the transaction fails, the command states explicitly that the database write has been completed and does not falsely claim a rollback. The same package can be safely retried to restore the receipt.
 
-## 范围限制
+## Scope limits
 
-- 导入入口只在 `local_settings` 显式启用；校验数据库名、本机地址、端口及MySQL实际数据目录，普通部署settings不会自动获得导入权限。
-- 同一数据库的导入使用命名锁，所有数据写入放入一个事务；源文件先经过封存校验。
-- 源数据包保持逐字节不变。其中 `prepared_not_imported` 和旧验证报告的状态是2026-09-23封存时的历史记录，当前导入状态以本目录回执为准。
-- 增加模型是有意的源码变化。因此校验的是封存包本身，不拿它记录的旧models.py指纹去要求当前源码不变。
-- 四张旧marker/表达矩阵业务表保持空：processed_cluster_markers、gene、cellid、expression。旧静态marker结果没有被包装成新结果。
-- 38张候选图片的文件与映射已校验，但仍在数据包中，尚未复制到网站static。候选列表/详情页面尚未开发。
-- 网页模板未修改；现有细胞API现在读取的是2,621条预览记录。旧网页硬编码统计和静态分析内容尚未全面接入新数据，不能把当前页面理解为完整新数据库发布。
+- The import entry is explicitly enabled only in `local_settings`; the database name, local address, port and the actual MySQL data directory are checked, so ordinary deployment settings do not automatically gain import permission.
+- Imports into the same database use a named lock, and all data writes are placed in one transaction; the source files first pass sealed-file verification.
+- The source data package stays byte-identical. The states of `prepared_not_imported` and the old verification reports in it are historical records from the 2026-09-23 sealing; the current import status is determined by the receipts in this directory.
+- Adding the models is an intentional source change. Therefore what is verified is the sealed package itself, and the old models.py fingerprint recorded in it is not used to require that the current source be unchanged.
+- The four old business tables for marker/expression matrices remain empty: processed_cluster_markers, gene, cellid, expression. The old static marker results were not repackaged as new results.
+- The files and mappings of the 38 candidate images have been verified, but they are still in the data package and have not yet been copied into the website static directory. The candidate list/detail pages have not yet been developed.
+- The web templates were not modified; the existing cell API now reads the 2,621 preview records. The old hard-coded page statistics and static analysis content have not been fully connected to the new data, so the current pages must not be understood as a complete release of the new database.
 
-## 证据
+## Evidence
 
 - `reports/website-import-dry_run-20260924-092702-639044.json`
 - `reports/website-import-apply-20260924-092745-449739.json`
-- `reports/website-import-apply-20260924-092844-647730.json`（重复导入，新增0）
-- `reports/preview-import-validation-20260924.json`（独立逐字段回读）
-- `logs/import-tests-final-20260924.log`（12项MySQL测试通过）
-- 工作区根目录 `change.log`（全过程记录）
+- `reports/website-import-apply-20260924-092844-647730.json` (repeated import, 0 added)
+- `reports/preview-import-validation-20260924.json` (independent field-by-field readback)
+- `logs/import-tests-final-20260924.log` (12 MySQL tests passed)
+- `change.log` in the workspace root (record of the whole process)

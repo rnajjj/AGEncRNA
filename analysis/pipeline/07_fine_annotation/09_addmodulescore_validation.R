@@ -1,12 +1,12 @@
-# 第四步：AddModuleScore第三方独立验证(不依赖CellTypist，纯marker基因打分)。
-# 对T_cell/Monocyte/NK_cell/B_cell四个大类的全部精细簇(用原始fine-clustering结果，覆盖所有簇，
-# 包括已经过深度验证的簇1(T)/簇6(NK)，作为交叉一致性检查；重点是覆盖此前从未单独核查过的
-# 其余簇，比如T细胞里有没有藏着未被识别的Treg/MAIT/gdT)，计算多组经典marker模块打分，
-# 按簇聚合后跟CellTypist L2众数标签比对。
+# Step 4: independent third-party validation with AddModuleScore (independent of CellTypist, pure marker-gene scoring).
+# For all fine clusters of the four major lineages T_cell/Monocyte/NK_cell/B_cell (using the original fine-clustering results, covering all clusters,
+# including clusters 1 (T)/6 (NK) that have already been deeply validated, as a cross-consistency check; the focus is on covering the
+# remaining clusters never individually checked before, e.g. whether unrecognized Treg/MAIT/gdT are hidden among T cells), compute module scores for several sets of classic markers,
+# aggregate by cluster and compare with the CellTypist L2 majority label.
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 library(Seurat)
 library(dplyr)
@@ -48,18 +48,18 @@ all_cluster_scores <- list()
 
 for (lin in lineages) {
   cat("============================================================\n")
-  cat("大类:", lin$tag, "\n")
+  cat("Major lineage:", lin$tag, "\n")
   t1 <- Sys.time()
   obj <- readRDS(lin$path)
-  cat("细胞数:", ncol(obj), "，用时:", format(Sys.time() - t1), "\n")
+  cat("Cell count:", ncol(obj), ", elapsed:", format(Sys.time() - t1), "\n")
 
   present_modules <- lapply(modules, function(g) intersect(g, rownames(obj)))
   present_modules <- present_modules[sapply(present_modules, length) > 0]
-  cat("可用模块数:", length(present_modules), "/", length(modules), "\n")
+  cat("Number of usable modules:", length(present_modules), "/", length(modules), "\n")
 
   obj <- AddModuleScore(obj, features = present_modules, name = "MS_", seed = 42)
   score_cols <- grep("^MS_[0-9]+$", colnames(obj@meta.data), value = TRUE)
-  # AddModuleScore按顺序命名MS_1,MS_2,...，映射回模块名
+  # AddModuleScore names modules MS_1,MS_2,... in order; map back to module names
   names(score_cols) <- names(present_modules)[as.numeric(gsub("MS_", "", score_cols))]
 
   cluster_ids <- obj@meta.data[[lin$res_col]]
@@ -70,21 +70,21 @@ for (lin in lineages) {
   cluster_mean <- score_df %>% group_by(cluster) %>% summarise(across(everything(), mean), n_cells = n())
   cluster_mean$lineage <- lin$tag
 
-  # 每个簇AddModuleScore排名第一的模块
+  # Top-ranked module by AddModuleScore for each cluster
   module_names <- setdiff(colnames(cluster_mean), c("cluster", "n_cells", "lineage"))
   cluster_mean$top_module <- apply(cluster_mean[, module_names], 1, function(x) module_names[which.max(x)])
 
   write.csv(cluster_mean, file.path(out_dir, paste0(lin$tag, "_AddModuleScore_by_cluster.csv")), row.names = FALSE)
   all_cluster_scores[[lin$tag]] <- cluster_mean
 
-  cat("\n每个簇AddModuleScore排名第一的模块:\n")
+  cat("\nTop-ranked module by AddModuleScore for each cluster:\n")
   print(as.data.frame(cluster_mean[, c("cluster", "n_cells", "top_module")]))
 
   rm(obj); gc()
-  cat("本大类用时:", format(Sys.time() - t1), "\n")
+  cat("Elapsed for this lineage:", format(Sys.time() - t1), "\n")
 }
 
-# 汇总，跟CellTypist L2众数标签比对
+# Summarize and compare with the CellTypist L2 majority label
 combined <- do.call(bind_rows, all_cluster_scores)
 combined_compare <- merge(combined[, c("lineage", "cluster", "n_cells", "top_module")],
                            vote_table[, c("lineage", "cluster", "celltypist_majority_L2", "celltypist_majority_L2_frac")],
@@ -92,7 +92,7 @@ combined_compare <- merge(combined[, c("lineage", "cluster", "n_cells", "top_mod
 write.csv(combined_compare, file.path(out_dir, "AddModuleScore_vs_CellTypist_comparison.csv"), row.names = FALSE)
 
 cat("\n============================================================\n")
-cat("=== AddModuleScore top module vs CellTypist L2众数标签 对照表 ===\n")
+cat("=== AddModuleScore top module vs CellTypist L2 majority label comparison table ===\n")
 print(as.data.frame(combined_compare))
 
-cat("\n全部完成，总用时:", format(Sys.time() - t0), "\n")
+cat("\nAll done, total elapsed:", format(Sys.time() - t0), "\n")

@@ -1,20 +1,20 @@
-# 阶段7：合并回总表 + 执行阶段6确定的reassign方案。
+# Stage 7: merge back into the master table + execute the reassign plan decided in Stage 6.
 #
-# 依据：rerun/07_fine_annotation/results/all_lineages_L2_primary_final.csv（每个精细簇的
-# CellTypist L2众数标签+是否跨谱系污染的判定，2026-08-20与用户确认标准并批准执行）。
+# Basis: rerun/07_fine_annotation/results/all_lineages_L2_primary_final.csv (for each fine cluster, the
+# CellTypist L2 majority label + cross-lineage contamination call; standard confirmed with the user and execution approved on 2026-08-20).
 #
-# 处理规则：
-# - T_cell桶 簇1(60,848细胞) -> 改判NK cell（CellTypist L2众数=CD56dim NK cell）
-# - T_cell桶 簇8/10/11/12(合计22,065细胞) -> 改判Monocyte（CellTypist L2众数=CD14 monocyte）
-# - NK_cell桶 簇0/3/5/6(合计38,320细胞) -> 改判T cell（CellTypist L2众数=Naive/Memory CD4 T cell）
-# - 其余簇（T/Monocyte/NK/B四个大类里CellTypist L2众数谱系与原桶一致的）：Cell_Type_L1不变，
-#   Sub_cell_type记为该簇的CellTypist L2众数标签（阶段6精细注释）
-# - pDC/Platelet/Progenitor cell/RBC/Erythroid（未做精细聚类的小类）：Cell_Type_L1不变，
-#   Sub_cell_type留空(未细分)
+# Processing rules:
+# - T_cell bucket cluster 1 (60,848 cells) -> reassign to NK cell (CellTypist L2 majority = CD56dim NK cell)
+# - T_cell bucket clusters 8/10/11/12 (22,065 cells in total) -> reassign to Monocyte (CellTypist L2 majority = CD14 monocyte)
+# - NK_cell bucket clusters 0/3/5/6 (38,320 cells in total) -> reassign to T cell (CellTypist L2 majority = Naive/Memory CD4 T cell)
+# - Remaining clusters (those in the T/Monocyte/NK/B lineages whose CellTypist L2 majority lineage matches the original bucket): Cell_Type_L1 unchanged,
+#   Sub_cell_type set to the cluster's CellTypist L2 majority label (Stage 6 fine annotation)
+# - pDC/Platelet/Progenitor cell/RBC/Erythroid (small lineages without fine clustering): Cell_Type_L1 unchanged,
+#   Sub_cell_type left empty (not subdivided)
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 library(Seurat)
 library(dplyr)
@@ -37,7 +37,7 @@ fine_sources <- list(
 
 cell_updates <- list()
 for (src in fine_sources) {
-  cat("读取", src$bucket, "精细聚类meta...\n")
+  cat("Reading", src$bucket, "fine-clustering meta...\n")
   obj <- readRDS(src$path)
   cluster_meta <- data.frame(
     barcode = rownames(obj@meta.data),
@@ -57,16 +57,16 @@ for (src in fine_sources) {
     lineage_target_map[src$bucket]
   )
   cell_updates[[src$bucket]] <- merged[, c("barcode", "bucket", "cluster", "Sub_cell_type", "Cell_Type_L1_new", "cross_lineage_contamination")]
-  cat(src$bucket, "处理完成，细胞数:", nrow(merged), "，跨谱系改判:", sum(merged$cross_lineage_contamination), "\n")
+  cat(src$bucket, "processing complete, cell count:", nrow(merged), ", cross-lineage reassignments:", sum(merged$cross_lineage_contamination), "\n")
 }
 
 all_updates <- do.call(rbind, cell_updates)
-cat("\n合计带精细标签的细胞数:", nrow(all_updates), "\n")
+cat("\nTotal cells with fine labels:", nrow(all_updates), "\n")
 write.csv(all_updates, file.path(PROJECT_ROOT, "rerun/08_reassembly/results/per_cell_reassign_table.csv"), row.names = FALSE)
 
-cat("\n读取阶段3粗注释对象(全体630,979细胞)...\n")
+cat("\nReading Stage 3 coarse annotation object (all 630,979 cells)...\n")
 obj <- readRDS(file.path(PROJECT_ROOT, "rerun/04_coarse_annotation/results/coarse_annotated.rds"))
-cat("读取完成，用时:", format(Sys.time() - t0), "\n")
+cat("Read complete, elapsed:", format(Sys.time() - t0), "\n")
 
 obj$Cell_Type_L1_before_reassign <- obj$Cell_Type_L1
 obj$Sub_cell_type <- NA_character_
@@ -76,20 +76,20 @@ has_update <- !is.na(idx)
 obj$Cell_Type_L1[has_update] <- all_updates$Cell_Type_L1_new[idx[has_update]]
 obj$Sub_cell_type[has_update] <- all_updates$Sub_cell_type[idx[has_update]]
 
-cat("\n=== reassign前后Cell_Type_L1对照 ===\n")
+cat("\n=== Cell_Type_L1 before vs after reassign ===\n")
 print(table(obj$Cell_Type_L1_before_reassign, obj$Cell_Type_L1, useNA = "ifany"))
 
-cat("\n=== 最终Cell_Type_L1分布 ===\n")
+cat("\n=== Final Cell_Type_L1 distribution ===\n")
 print(table(obj$Cell_Type_L1))
 
-cat("\n=== 精细注释覆盖情况(Sub_cell_type非空的细胞数，按最终Cell_Type_L1分组) ===\n")
+cat("\n=== Fine annotation coverage (cells with non-empty Sub_cell_type, grouped by final Cell_Type_L1) ===\n")
 print(table(obj$Cell_Type_L1, is.na(obj$Sub_cell_type)))
 
 out_path <- file.path(PROJECT_ROOT, "rerun/08_reassembly/results/final_annotated_obj.rds")
 saveRDS(obj, out_path)
-cat("\n已保存:", out_path, "\n")
+cat("\nSaved:", out_path, "\n")
 
 write.csv(as.data.frame(table(obj$Cell_Type_L1, obj$Sub_cell_type, useNA = "ifany")),
           file.path(PROJECT_ROOT, "rerun/08_reassembly/results/final_Cell_Type_L1_Sub_cell_type_counts.csv"), row.names = FALSE)
 
-cat("\n全部完成，总用时:", format(Sys.time() - t0), "\n")
+cat("\nAll done, total elapsed:", format(Sys.time() - t0), "\n")

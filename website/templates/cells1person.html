@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html dir="ltr" lang="en">
 <head>
-    {% load static %} <!-- 加载 static 模板标签库 -->
+    {% load static %} <!-- Load the static template tag library -->
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,34 +12,34 @@
     <link rel="stylesheet" href="{% static 'vendor/bootstrap/4.3.1/dist/css/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'vendor/font-awesome/4.7.0/css/font-awesome.min.css' %}">
 
-    <!-- jQuery (仅加载一次) -->
+    <!-- jQuery (loaded only once) -->
     <script src="{% static 'vendor/jquery/3.6.0/dist/jquery.min.js' %}"></script>
 
-    <!-- Bootstrap JS (确保在 jQuery 之后加载，且只加载一次) -->
+    <!-- Bootstrap JS (must load after jQuery, and only once) -->
     
 
     
     
     <script src="{% static 'vendor/bootstrap/4.3.1/dist/js/bootstrap.bundle.min.js' %}"></script>
 
-    <!-- 引入 ECharts 和其他相关库 -->
+    <!-- Include ECharts and other related libraries -->
     <script src="{% static 'vendor/echarts/5.5.0/dist/echarts.min.js' %}"></script>
     <script src="{% static 'vendor/echarts/5.5.0/dist/extension/dataTool.min.js' %}"></script>
 
-    <!-- 引入 Chroma.js -->
+    <!-- Include Chroma.js -->
     <script src="{% static 'vendor/chroma-js/2.4.2/chroma.min.js' %}"></script>
 
     <!-- Plotly -->
     <script src="{% static 'vendor/plotly.js-dist-min/1.58.5/plotly.min.js' %}"></script>
 
-    <!-- DataTables CSS 和 JS (确保版本一致且加载一次) -->
+    <!-- DataTables CSS and JS (versions must match; loaded only once) -->
     <link rel="stylesheet" type="text/css" href="{% static 'vendor/datatables.net-dt/1.11.5/css/jquery.dataTables.min.css' %}"/>
     <script type="text/javascript" src="{% static 'vendor/datatables.net/1.11.5/js/jquery.dataTables.min.js' %}"></script>
 
-    <!-- PapaParse (用于解析 CSV/TSV 文件) -->
+    <!-- PapaParse (used to parse CSV/TSV files) -->
     <script src="{% static 'vendor/papaparse/5.3.0/papaparse.min.js' %}"></script>
 
-    <!-- 引入 Bootstrap Autocomplete -->
+    <!-- Include Bootstrap Autocomplete -->
     <script src="{% static 'vendor/bootstrap-autocomplete/2.3.7/dist/latest/bootstrap-autocomplete.min.js' %}"></script>
 
 <link rel="stylesheet" href="{% static 'css/atlas_layout.css' %}">
@@ -90,115 +90,115 @@
 <body>
 {{ atlas|json_script:"atlas-summary" }}
 <script>const atlasSummary = JSON.parse(document.getElementById("atlas-summary").textContent);</script>
-<!-- 外部容器，使用 Bootstrap 的容器类 导航栏的框架！！！ -->
+<!-- Outer container using the Bootstrap container class; the navigation bar frame!!! -->
 
 
-<!-- 可以直接使用{{ person_id }}来调用传入的参数 -->
+<!-- {{ person_id }} can be used directly to access the passed-in parameter -->
 
 
-<!-- 外部容器，使用 Bootstrap 的容器类 导航栏的框架！！！ -->
+<!-- Outer container using the Bootstrap container class; the navigation bar frame!!! -->
 <div class="container-fluid p-0">
 
-    <!-- 导航栏，使用 Bootstrap 的导航栏组件，支持响应式布局 -->
+    <!-- Navigation bar using the Bootstrap navbar component, with responsive layout -->
     <nav class="navbar navbar-expand-md bg-light navbar-light"
-         style="background-color: #00A8A8 !important;  /* 浅粉色背景替代图片 */
-            height: 100px;              /* 设置导航栏高度 */
-            width: 100%;               /* 默认全宽度（可根据需要调整） */">
-        <!-- 设置导航栏背景图片，且背景不重复，固定并调整背景大小 -->
+         style="background-color: #00A8A8 !important;  /* light pink background instead of an image */
+            height: 100px;              /* set the navigation bar height */
+            width: 100%;               /* full width by default (adjust as needed) */">
+        <!-- Navigation bar background image: no repeat, fixed, resized -->
 
-        <!-- 网站品牌标识，通常为 Logo 或品牌名称 -->
+        <!-- Site brand, usually a logo or the site name -->
         <a class="navbar-brand" href="{% url 'homepage' %}">
             <img src="{% static '/image/logo.png' %}" style="max-height: 90px;">
-            <!-- 显示网站的 Logo 图片，设置最大高度为 90px -->
-            <!-- 添加标题，位于Logo右边 -->
+            <!-- Show the site logo image with a maximum height of 90px -->
+            <!-- Add a title to the right of the logo -->
             <span style="margin-left: 10px; font-size: 24px; font-weight: bold;">AGEncRNA:The Aging ncRNA Database in PBMC</span>
         </a>
 
-        <!-- 响应式菜单的切换按钮，当屏幕较小时显示 -->
+        <!-- Toggle button for the responsive menu, shown on small screens -->
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#collapsibleNavbar">
             <span class="navbar-toggler-icon"></span>
-            <!-- 菜单图标按钮，Bootstrap 自动提供图标样式 -->
+            <!-- Menu icon button; Bootstrap provides the icon style automatically -->
         </button>
 
-        <!-- 折叠菜单，使用 Bootstrap 的 collapse 类，当点击按钮时会展开/折叠 -->
+        <!-- Collapsible menu using the Bootstrap collapse class; expands/collapses when the button is clicked -->
         <div class="collapse navbar-collapse" id="collapsibleNavbar">
-            <!-- 右侧菜单项，使用 ml-auto 类实现自动左边距，使菜单靠右对齐 -->
+            <!-- Right-side menu items; the ml-auto class gives an automatic left margin to align them right -->
             <ul class="navbar-nav ml-auto" style="margin-bottom: -20px;">
-                <!-- 使用 Bootstrap 的导航列表类，菜单项的底部内边距调整为 -20px -->
+                <!-- Bootstrap nav list class; bottom padding of menu items adjusted to -20px -->
 
-                <!-- 菜单项：Home -->
+                <!-- Menu item: Home -->
                 <li class="nav-item">
                     <a class="nav-link text-light" href="{% url 'homepage' %}">Home</a>
-                    <!-- 导航链接，指向 Home 页，文本颜色为亮色 (text-light) -->
+                    <!-- Navigation link to the Home page, light text color (text-light) -->
                 </li>
 
-                <!-- 菜单项：Result -->
+                <!-- Menu item: Result -->
                 <li class="nav-item">
                     <a class="nav-link text-light" href="{% url 'allcells' %}">Result</a>
-                    <!-- 导航链接，指向 atlas.html，文本颜色为亮色 -->
+                    <!-- Navigation link to atlas.html, light text color -->
                 </li>
 
-                <!-- 菜单项：Project  以下按钮待修改 -->
+                <!-- Menu item: Project  (the buttons below are to be revised) -->
                 <li class="nav-item">
                     <a class="nav-link text-light" href="{% url 'catalog' %}">Project</a>
-                    <!-- 导航链接，指向 project.html，文本颜色为亮色 -->
+                    <!-- Navigation link to project.html, light text color -->
                 </li>
 
-                <!-- 菜单项：Statistics -->
+                <!-- Menu item: Statistics -->
                 <!--<li class="nav-item">
                     <a class="nav-link text-light" >Statistics</a>
                 </li>  -->
 
-                <!-- 菜单项：Enrichment -->
+                <!-- Menu item: Enrichment -->
                 <li class="nav-item">
                     <a class="nav-link text-light" href="{% url 'aging_candidates' %}">Trend</a>
-                    <!-- 导航链接，指向 conservation/compare.html，文本颜色为亮色 -->
+                    <!-- Navigation link to conservation/compare.html, light text color -->
                 </li>
 
-                <!-- 菜单项：About -->
+                <!-- Menu item: About -->
                 <li class="nav-item">
                     <a class="nav-link text-light" href="{% url 'about' %}">About</a>
-                    <!-- 导航链接，指向 document.html，文本颜色为亮色 -->
+                    <!-- Navigation link to document.html, light text color -->
                 </li>
             </ul>
-            <!-- 导航菜单结束 -->
+            <!-- End of navigation menu -->
         </div>
-        <!-- 折叠导航菜单结束 -->
+        <!-- End of collapsible navigation menu -->
     </nav>
-    <!-- 导航栏结束 -->
+    <!-- End of navigation bar -->
 </div>
-<!-- 容器结束 -->
+<!-- End of container -->
 
 
-<!-- 这是下面内容的整体框架 -->
+<!-- Overall frame of the content below -->
 <div class="container-fluid">
     <p class="small mt-2">UMAP, QC, counts and composition show all {{ atlas.cell_count }} cells from this donor.</p>
-    <!-- 创建一行，使用 flex 布局来确保两个列的布局相邻 -->
+    <!-- Create a row and use flex layout so the two columns sit side by side -->
     <div class="row" style="display: flex;">
-        <!-- 左侧列，占据页面宽度的 7/12，包含一个卡片 -->
+        <!-- Left column, taking 7/12 of the page width, containing a card -->
         <div class="col-md-7" style="padding-right: 5px;">
-            <!-- 卡片组件，顶部留有5px的外边距，高度为100% -->
+            <!-- Card component with a 5px top margin and 100% height -->
             <div class="card" style="margin-top: 5px; height: 100%;">
-                <!-- 卡片主体，内边距顶部为5px，底部为0px -->
+                <!-- Card body with 5px top padding and 0px bottom padding -->
                 <div class="card-body" style="padding-top: 5px;padding-bottom: 0px;">
 
-                    <p> <!-- 之后要想办法提升运行速度  -->
+                    <p> <!-- TODO: find a way to improve the running speed  -->
                         *The process of loading may take a few minutes.
                     </p>
                     <div class="row" style="padding-left: 15px;">
-                        <!-- 这里选择展现什么信息的图片 -->
+                        <!-- Choose which kind of plot to show here -->
                         <label for="meta-select-umap"><b>Group by:</b></label>&nbsp;
                         <select class="form-control form-control-sm" id="metric-select-qc" style="width: 180px;">
-                            <!-- 下拉选项包含4种不同的指标，用于控制显示的图表 -->
+                            <!-- The dropdown contains 4 different metrics that control the displayed chart -->
                             <option value="cell_type">cell_type</option>
                             <option value="seurat_cluster">seurat_cluster</option>
                         </select>&nbsp;
 
 
-                        <!-- 这里选择按照什么指标分别展示图片,似乎需要配合模态框 -->
+                        <!-- Choose the metric used to split the plots; this seems to need a modal -->
                         <label for="split-select-umap"><b>Split by:</b></label>&nbsp;
                         <select class="form-control" id="split-select-umap" style="width: 210px;">
-                            <option value="" selected disabled>Select splitting criteria</option> <!-- 默认提示选项 -->
+                            <option value="" selected disabled>Select splitting criteria</option> <!-- Default prompt option -->
                             <option value="cell_type">cell_type</option>
                             <option value="seurat_cluster">seurat_cluster</option>
                         </select>&nbsp;
@@ -206,11 +206,11 @@
 
                     <br>
                     <br>
-                    <!-- 包裹UMAP图的容器，宽度100%，高度620px -->
+                    <!-- Container wrapping the UMAP plot, width 100%, height 620px -->
                     <div class="row" id="plot-wrapper-umapplot" style="position: relative; width: 100%; height: 600px;">
-                        <!-- UMAP 图表的占位容器 -->
+                        <!-- Placeholder container for the UMAP chart -->
                         <div id="umap" style="width: 100%;"></div>
-                        <!-- 加载时的覆盖层，显示一个旋转加载器 -->
+                        <!-- Overlay shown while loading, displaying a spinning loader -->
                         <div id="progress-overlay-umapplot" class="progress-overlay">
                             <div class="spinner-border text-danger" role="status">
                                 <span class="sr-only">Loading...</span>
@@ -218,27 +218,27 @@
                         </div>
                         <script>
 
-                            // 从 Django 模板变量获取 person_id
+                            // Get person_id from the Django template variable
                             const PERSON_ID = "{{ person_id }}";
 
-                            // 全局数据集存储对象，便于其它图表调用
-                            let fullDataset;   // 这是单细胞数据
+                            // Global dataset storage object, so other charts can use it
+                            let fullDataset;   // this is the single-cell data
 
-                            // 数据结构转换————这是质量图，为了方便，将其防止于此
+                            // Data structure conversion - this is the quality plot; placed here for convenience
                             const rawData = {
                                 nCount_RNA: {},
                                 nFeature_RNA: {},
                                 'percent.mt': {},
                                 log10GenesPerUMI: {}
                             };
-                            // 新增QC绘图初始化函数（放置在与loadFullDataset同级的代码区域）
+                            // New QC plot initialization function (placed in the same code area as loadFullDataset)
                             function initializeQCPlot() {
 
-                                // 遍历全量数据集
+                                // Iterate over the full dataset
                                 for (let i = 0; i < fullDataset.cell_type.length; i++) {
                                     const cellType = fullDataset.cell_type[i];
 
-                                    // 初始化细胞类型存储结构
+                                    // Initialize the cell type storage structure
                                     if (!rawData.nCount_RNA[cellType]) {
                                         rawData.nCount_RNA[cellType] = [];
                                         rawData.nFeature_RNA[cellType] = [];
@@ -246,163 +246,163 @@
                                         rawData.log10GenesPerUMI[cellType] = [];
                                     }
 
-                                    // 字段映射（注意保持数据类型一致）
+                                    // Field mapping (keep data types consistent)
                                     rawData.nCount_RNA[cellType].push(Number(fullDataset.ncount_rna[i]));
                                     rawData.nFeature_RNA[cellType].push(Number(fullDataset.nfeature_rna[i]));
                                     rawData['percent.mt'][cellType].push(Number(fullDataset.percent_mt[i]));
                                     rawData.log10GenesPerUMI[cellType].push(Number(fullDataset.log10_genes_per_umi[i]));
                                 }
 
-                                // 触发默认绘图（保持原有逻辑）
+                                // Trigger the default plot (keep the original logic)
                                 updateBoxPlot('nFeature_RNA');
                             }
-                            // 更新箱线图的函数，根据选择的指标更新图表内容
+                            // Function to update the box plot; updates the chart according to the selected metric
                             function updateBoxPlot(metric) {
-                                var selectedData = rawData[metric];  // 获取与所选指标对应的分组数据
+                                var selectedData = rawData[metric];  // get the grouped data for the selected metric
 
-                                // 准备 ECharts 的箱线图数据
+                                // Prepare the ECharts box plot data
                                 var boxplotData = echarts.dataTool.prepareBoxplotData(Object.values(selectedData));
 
-                                var categories = Object.keys(selectedData);  // 获取 Cell_Type 作为 X 轴的类别
+                                var categories = Object.keys(selectedData);  // get Cell_Type as the X-axis categories
 
                                 var option = {
                                     title: {
-                                        text: metric + ' Distribution by Cell Type',  // 设置图表标题为当前选中的指标名称
-                                        left: 'center'  // 标题居中显示
+                                        text: metric + ' Distribution by Cell Type',  // set the chart title to the selected metric name
+                                        left: 'center'  // center the title
                                     },
                                     tooltip: {
-                                        trigger: 'axis',     // 当鼠标悬停时触发提示
-                                        confine: true        // 确保提示框不会超出图表区域
+                                        trigger: 'axis',     // trigger the tooltip on mouse hover
+                                        confine: true        // make sure the tooltip does not leave the chart area
                                     },
                                     grid: {
-                                        left: 100,   // 增加左侧边距，确保 Y 轴有足够的空间显示
-                                        bottom: 100  // 增加底部的间距，以便容纳旋转后的标签
+                                        left: 100,   // increase the left margin so the Y axis has enough room
+                                        bottom: 100  // increase the bottom margin to fit the rotated labels
                                     },
                                     xAxis: {
-                                        type: 'category',    // X轴为分类类型
-                                        name: '',   // X轴名称为细胞类型
-                                        nameLocation: 'middle',  // X轴名称在中间位置显示
-                                        nameGap: 30,         // X轴名称与轴线之间的间隔
-                                        data: categories,     // X轴的数据，即所有的细胞类型
+                                        type: 'category',    // X axis is a category axis
+                                        name: '',   // X axis name would be the cell type
+                                        nameLocation: 'middle',  // show the X axis name in the middle
+                                        nameGap: 30,         // gap between the X axis name and the axis line
+                                        data: categories,     // X axis data, i.e. all cell types
                                         axisLabel: {
-                                            rotate: 45,      // 标签旋转 45 度，以避免重叠
-                                            interval: 0,     // 设置标签显示的间隔，0表示每个标签都显示
-                                            fontSize: 10     // 设置字体大小
+                                            rotate: 45,      // rotate labels by 45 degrees to avoid overlap
+                                            interval: 0,     // label display interval; 0 shows every label
+                                            fontSize: 10     // set the font size
                                         }
                                     },
                                     yAxis: {
-                                        type: 'value',  // Y轴为数值类型，用于显示箱线图的范围
-                                        name: metric   // Y轴显示的名称
+                                        type: 'value',  // Y axis is a value axis, showing the box plot range
+                                        name: metric   // name shown on the Y axis
                                     },
                                     series: [{
-                                        name: metric,  // 系列名称为当前指标名称
-                                        type: 'boxplot',  // 设置图表类型为箱线图
-                                        data: boxplotData.boxData  // 设置箱线图的数据
+                                        name: metric,  // series name is the current metric name
+                                        type: 'boxplot',  // set the chart type to box plot
+                                        data: boxplotData.boxData  // set the box plot data
                                     }]
                                 };
 
-                                // 更新图表内容，重新渲染图表
+                                // Update the chart content and re-render the chart
                                 myChart_quality.setOption(option);
                             }
 
 
 
 
-                            // 当DOM完全加载后执行（此时HTML元素已可安全操作）
+                            // Runs once the DOM is fully loaded (HTML elements can now be safely manipulated)
                             document.addEventListener('DOMContentLoaded', function () {
-                                console.log("DOM加载完成"); // 调试点1：确认DOM就绪
+                                console.log("DOM loaded"); // debug point 1: confirm the DOM is ready
 
-                                // 初始化ECharts图表容器
+                                // Initialize the ECharts chart container
                                 const chart = echarts.init(document.getElementById('umap'));
-                                console.log("ECharts实例创建"); // 调试点2：确认图表初始化成功
+                                console.log("ECharts instance created"); // debug point 2: confirm the chart was initialized
 
-                                // 采样配置参数
+                                // Sampling configuration parameters
                                 const DEFAULT_SAMPLE_RATE = 1; // All cells from this donor.
 
-                                // 定义：核心数据加载函数
+                                // Definition: core data loading function
                                 async function loadFullDataset(sampleRate = DEFAULT_SAMPLE_RATE) {
 
                                     try {
-                                        console.log('[DEBUG] 进入 loadFullDataset 函数');
-                                        console.log('开始数据加载，采样率:', sampleRate);
-                                        const startTime = performance.now(); // 性能计时起点
+                                        console.log('[DEBUG] Entered loadFullDataset function');
+                                        console.log('Starting data load, sampling rate:', sampleRate);
+                                        const startTime = performance.now(); // performance timer start
 
-                                        // 新增：获取当前页面的person_id参数
-                                        const personId = PERSON_ID;  // 无需解析 URL
-                                        console.log('[DEBUG] 从模板获取的 personId:', personId);  // 验证是否传递正确
+                                        // New: get the person_id parameter of the current page
+                                        const personId = PERSON_ID;  // no need to parse the URL
+                                        console.log('[DEBUG] personId obtained from the template:', personId);  // verify it was passed correctly
 
-                                        // 构建API请求URL（含采样参数）
+                                        // Build the API request URL (including sampling parameters)
                                         const apiUrl = `/agencrna/api/person-dataset/?sample=${encodeURIComponent(sampleRate)}&person_id=${encodeURIComponent(personId)}`;
-                                        console.log('[DEBUG] 请求的 API URL:', apiUrl);  // 验证 URL 构造
+                                        console.log('[DEBUG] Requested API URL:', apiUrl);  // verify URL construction
 
-                                        // 发起fetch请求（带中止控制器）
-                                        console.log('[DEBUG] 发起 fetch 请求');
+                                        // Issue the fetch request (with an abort controller)
+                                        console.log('[DEBUG] Issuing fetch request');
                                         const response = await fetch(apiUrl);
                                         if (!response.ok) {
-                                            console.error('[DEBUG] 响应状态码异常:', response.status);
+                                            console.error('[DEBUG] Abnormal response status code:', response.status);
                                         }
 
-                                        // HTTP状态码异常处理
+                                        // Handle abnormal HTTP status codes
                                         if (!response.ok) {
-                                            const errorText = await response.text().catch(() => "无法读取错误详情");
+                                            const errorText = await response.text().catch(() => "Unable to read error details");
                                             throw new Error(`HTTP ${response.status}: ${errorText}`);
                                         }
 
-                                        // 流式数据处理准备
-                                        const reader = response.body.getReader();  // 获取可读流   response是返回的数据！！！
-                                        const decoder = new TextDecoder();         // 文本解码器
-                                        let buffer = '';          // 数据缓冲区
-                                        let count = 0;            // 成功计数
+                                        // Prepare for streaming data processing
+                                        const reader = response.body.getReader();  // get the readable stream; response is the returned data!!!
+                                        const decoder = new TextDecoder();         // text decoder
+                                        let buffer = '';          // data buffer
+                                        let count = 0;            // success count
 
-                                        fullDataset = initializeDatasetStructure(); // 初始化空数据结构
+                                        fullDataset = initializeDatasetStructure(); // initialize an empty data structure
 
-                                        // 流处理主循环
+                                        // Main stream processing loop
                                         while (true) {
-                                            const { done, value } = await reader.read(); // 读取数据块
-                                            if (done) break; // 流结束标志
+                                            const { done, value } = await reader.read(); // read a data chunk
+                                            if (done) break; // end-of-stream flag
 
-                                            buffer += decoder.decode(value, { stream: true }); // 解码并累积到缓冲区
+                                            buffer += decoder.decode(value, { stream: true }); // decode and accumulate into the buffer
 
-                                            // 按行处理缓冲区内容
+                                            // Process the buffer content line by line
                                             while (buffer.includes('\n')) {
-                                                const lineEnd = buffer.indexOf('\n'); // 查找换行符位置
-                                                const line = buffer.slice(0, lineEnd).trim(); // 提取单行数据
-                                                buffer = buffer.slice(lineEnd + 1);    // 更新缓冲区
+                                                const lineEnd = buffer.indexOf('\n'); // find the newline position
+                                                const line = buffer.slice(0, lineEnd).trim(); // extract a single line of data
+                                                buffer = buffer.slice(lineEnd + 1);    // update the buffer
 
-                                                if (!line) continue; // 跳过空行
+                                                if (!line) continue; // skip empty lines
 
                                                 try {
-                                                    const item = JSON.parse(line);     // 解析JSON对象
-                                                    populateDataset(fullDataset, item); // 填充数据集   ?无用的函数？
+                                                    const item = JSON.parse(line);     // parse the JSON object
+                                                    populateDataset(fullDataset, item); // populate the dataset   ? useless function?
 
-                                                    // 每5000条更新进度提示
+                                                    // Update the progress message every 5000 records
                                                     if (++count % 5000 === 0) {
-                                                        console.log(`已接收 ${count} 条...`);
+                                                        console.log(`Received ${count} records...`);
                                                     }
                                                 } catch (e) {
-                                                    console.error('行数据解析失败:', e, '原始数据:', line);
-                                                    throw e; // 抛出错误终止流程
+                                                    console.error('Failed to parse row data:', e, 'raw data:', line);
+                                                    throw e; // rethrow the error to abort the flow
                                                 }
                                             }
                                         }
 
-                                        console.debug(`加载完成，耗时 ${performance.now() - startTime}ms`);
+                                        console.debug(`Load complete, took ${performance.now() - startTime}ms`);
 
 
                                     } catch (error) {
-                                        // 错误处理（排除主动取消）
+                                        // Error handling (excluding deliberate cancellation)
                                         if (error) {
-                                            console.error('加载失败:', error);
+                                            console.error('Load failed:', error);
                                         }
                                     } finally {
                                     }
                                 }
 
-                                // 新增函数：将单条数据填充到数据集
+                                // New function: populate a single record into the dataset
                                 function populateDataset(dataset, item) {
-                                    // 确保字段名与后端完全一致！！！
+                                    // Make sure field names exactly match the backend!!!
                                     dataset.cell_id.push(item.cell_id);
-                                    dataset.cell_type.push(item.cell_type);       // 如果后端有返回此字段
+                                    dataset.cell_type.push(item.cell_type);       // if the backend returns this field
                                     dataset.sample_source.push(item.sample_source);
                                     dataset.sample_id.push(item.sample_id);
                                     dataset.gender.push(item.gender);
@@ -413,13 +413,13 @@
                                     dataset.log10_genes_per_umi.push(item.log10_genes_per_umi);
                                     dataset.seurat_cluster.push(item.seurat_cluster);
                                     dataset.age_group.push(item.age_group);
-                                    dataset.umap_1.push(item.umap_1);           // 必须与后端字段名一致
+                                    dataset.umap_1.push(item.umap_1);           // must match the backend field name
                                     dataset.umap_2.push(item.umap_2);
                                 }
 
-                                // 数据集结构初始化
+                                // Dataset structure initialization
                                 function initializeDatasetStructure() {
-                                    return { // 确保字段名与后端完全一致
+                                    return { // make sure field names exactly match the backend
                                         "cell_id": [],
                                         "cell_type": [],
                                         "sample_source": [],
@@ -439,20 +439,20 @@
 
                                 function showDataset() {
 
-                                    // 调试标记：函数入口
-                                    console.log("[DEBUG] 进入 showDataset 函数");
+                                    // Debug marker: function entry
+                                    console.log("[DEBUG] Entered showDataset function");
 
-                                    // 获取指定索引的数据对象
+                                    // Get the data object at the specified index
                                     const data = {
-                                        gender: fullDataset.gender[0],    // 所有细胞性别相同
-                                        age: fullDataset.age[0],         // 所有细胞年龄相同
+                                        gender: fullDataset.gender[0],    // all cells have the same sex
+                                        age: fullDataset.age[0],         // all cells have the same age
                                         age_group: fullDataset.age_group[0],
                                         sample_source: fullDataset.sample_source[0],
                                         cell_count: fullDataset.cell_id.length
                                     };
 
-                                    console.log("[DATA] 获取数据对象", {
-                                        dataKeys: Object.keys(data), // 确保字段存在
+                                    console.log("[DATA] Got data object", {
+                                        dataKeys: Object.keys(data), // make sure the fields exist
                                         sampleData: {
                                             gender: data.gender,
                                             age: data.age,
@@ -462,57 +462,57 @@
                                         }
                                     });
 
-                                    // 构建 HTML 内容（保留静态 Species 项）
+                                    // Build the HTML content (keep the static Species item)
                                     const htmlContent = `
                                                         <h5>Person Information</h5>
                                                         <ul>
                                                             <li><strong>Species:</strong> Homo sapiens</li>
                                                             <li><strong>Gender:</strong> ${data.gender}</li>
                                                             <li><strong>Age:</strong> ${data.age}</li>
-                                                            <li><strong>Number of cells：</strong> ${atlasSummary.cell_count}</li>
-                                                            <li><strong>Age Group：</strong> ${data.age_group}</li>
+                                                            <li><strong>Number of cells:</strong> ${atlasSummary.cell_count}</li>
+                                                            <li><strong>Age Group:</strong> ${data.age_group}</li>
                                                             <li><strong>Source:</strong> ${data.sample_source}</li>
                                                         </ul>
                                                     `;
 
-                                    console.debug("[HTML] 生成内容片段", {
-                                        htmlContent: htmlContent.substring(0, 200) + "..." // 截断长文本
+                                    console.debug("[HTML] Generated content fragment", {
+                                        htmlContent: htmlContent.substring(0, 200) + "..." // truncate long text
                                     });
 
 
-                                    // 插入到指定容器（id="projectInfo"）
+                                    // Insert into the specified container (id="projectInfo")
                                     const container = document.getElementById("projectInfo");
                                     if (container) {
-                                        console.log("[DOM] 正在更新容器内容");
+                                        console.log("[DOM] Updating container content");
 
                                         container.innerHTML = htmlContent;
 
-                                        console.log("[DOM] 容器更新完毕");
+                                        console.log("[DOM] Container update complete");
                                     } else {
-                                        console.error("[ERROR] 找不到显示容器 #projectInfo");
+                                        console.error("[ERROR] Display container #projectInfo not found");
                                     }
                                 }
 
 
                                 function renderCellTypePieChart(containerId = 'cell-proportion-plot') {
-                                    console.log("进入renderCellTypePieChart函数");
+                                    console.log("Entered renderCellTypePieChart function");
 
-                                    // 1. 统计 cell_type 数量
+                                    // 1. Count cell_type occurrences
                                     const cellData = atlasSummary.cell_type_counts.map(row => ({name: row.label, value: row.count}));
 
-                                    // 3. 计算总数
+                                    // 3. Compute the total
                                     const totalValue = cellData.reduce((sum, item) => sum + item.value, 0);
 
-                                    // 4. 获取容器并初始化图表
+                                    // 4. Get the container and initialize the chart
                                     const chartDom = document.getElementById(containerId);
                                     if (!chartDom) {
-                                        console.error(`容器元素 #${containerId} 未找到`);
+                                        console.error(`Container element #${containerId} not found`);
                                         return;
                                     }
 
                                     const myChart = echarts.init(chartDom);
 
-                                    // 5. 配置选项
+                                    // 5. Configure options
                                     const option = {
                                         title: {
                                             text: 'Cell Composition',
@@ -552,18 +552,18 @@
                                 }
 
 
-                                // 真正流程的开始！！！
-                                // 启动数据加载流程
-                                console.log('[Flow] 进入 loadFullDataset 函数');
-                                loadFullDataset().then(() => {     // 这里也触发了真正搜去数据的请求
-                                    console.log('数据加载完成，fullDataset:', fullDataset); // 检查数据状态
-                                    updateUMAPPlot('cell_type'); // ​**关键点：数据就绪后触发首次绘图**
+                                // The real flow starts here!!!
+                                // Start the data loading flow
+                                console.log('[Flow] Entered loadFullDataset function');
+                                loadFullDataset().then(() => {     // this also triggers the real data request
+                                    console.log('Data loaded, fullDataset:', fullDataset); // check the data state
+                                    updateUMAPPlot('cell_type'); // **Key point: trigger the first plot once the data is ready**
 
-                                    // ▼ 新增QC绘图初始化 ▼
-                                    initializeQCPlot();  // <-- 新增的绘图初始化入口
+                                    // ▼ New: QC plot initialization ▼
+                                    initializeQCPlot();  // <-- new entry point for plot initialization
 
-                                    // ▼ 关键修改：返回 loadmarkersDataset 的 Promise ▼
-                                    return loadTable(config['#cellmeta'],2);  // showDataset怎么同时运行这2个？？？
+                                    // ▼ Key change: return the Promise of loadmarkersDataset ▼
+                                    return loadTable(config['#cellmeta'],2);  // how does showDataset run these 2 at the same time???
 
 
                                 })
@@ -572,111 +572,111 @@
                                         renderCellTypePieChart();
                                     })
                                     .catch((err) => {
-                                    console.error('加载流程异常:', err);  //此处报错
+                                    console.error('Load flow error:', err);  // the error is reported here
                                 });
 
-                                // 页面关闭前内存清理
+                                // Memory cleanup before the page closes
                                 window.addEventListener('beforeunload', () => {
                                     if (fullDataset) {
                                         for (const key of Object.keys(fullDataset)) {
-                                            fullDataset[key] = null; // 释放数组引用
+                                            fullDataset[key] = null; // release the array reference
                                         }
                                     }
                                 });
 
 
-                                // 获取 "Group by" 下拉菜单的 DOM 元素——————这是定位的关键
+                                // Get the DOM element of the "Group by" dropdown - this is the key to locating it
                                 const groupBySelect = document.getElementById('metric-select-qc');
-                                console.log("获取 Group by 下拉菜单 DOM 元素成功。");
+                                console.log("Successfully got the Group by dropdown DOM element.");
 
-                                // 当用户改变 "Group by" 下拉选项时，调用 updateUMAPPlot 函数更新图表
+                                // When the user changes the "Group by" option, call updateUMAPPlot to update the chart
                                 groupBySelect.addEventListener('change', () => {
-                                    const selectedGroup = groupBySelect.value;  // 获取当前选择的分组方式
-                                    console.log(`选择的 Group by 选项: ${selectedGroup}`);
-                                    updateUMAPPlot(selectedGroup);  // 根据选择的分组方式更新 UMAP 图表
+                                    const selectedGroup = groupBySelect.value;  // get the currently selected grouping
+                                    console.log(`Selected Group by option: ${selectedGroup}`);
+                                    updateUMAPPlot(selectedGroup);  // update the UMAP chart according to the selected grouping
                                 });
 
-                                // 默认使用 'seurat_clusters' 进行初次绘图————这个信息似乎不能传导到选项里面
+                                // Use 'seurat_clusters' for the initial plot by default - this information does not seem to propagate to the options
                                 // updateUMAPPlot('cell_type');
 
-                                // 获取 "Split by" 下拉菜单的 DOM 元素——————这是定位的关键
+                                // Get the DOM element of the "Split by" dropdown - this is the key to locating it
                                 const splitBySelect = document.getElementById('split-select-umap');
-                                console.log("获取 Split by 下拉菜单 DOM 元素成功。");
-                                // 当用户改变 "Group by" 下拉选项时，调用 updateSplitPlot 函数更新图表
+                                console.log("Successfully got the Split by dropdown DOM element.");
+                                // When the user changes the "Group by" option, call updateSplitPlot to update the chart
                                 splitBySelect.addEventListener('change', () => {
-                                    const selectedSplit = splitBySelect.value;  // 获取当前选择的分组方式
-                                    console.log(`选择的 Split by 选项: ${selectedSplit}`);
-                                    updateSplitPlot(selectedSplit);  // 根据选择的分组方式更新 UMAP 图表
+                                    const selectedSplit = splitBySelect.value;  // get the currently selected grouping
+                                    console.log(`Selected Split by option: ${selectedSplit}`);
+                                    updateSplitPlot(selectedSplit);  // update the UMAP chart according to the selected grouping
                                 });
 
                                 function updateSplitPlot(splitBy) {
                                     // ████████████████████████████████████████████████████████████████████████████████████████████
-                                    // 调试入口：记录函数调用参数和数据集结构
-                                    console.log(`[DEBUG] 函数调用开始，splitBy参数值:`, splitBy);
-                                    console.log(`[DEBUG] 当前fullDataset数据结构:`, Object.keys(fullDataset));
+                                    // Debug entry: record the function call parameters and dataset structure
+                                    console.log(`[DEBUG] Function call started, splitBy parameter value:`, splitBy);
+                                    console.log(`[DEBUG] Current fullDataset data structure:`, Object.keys(fullDataset));
 
-                                    // █████████████████████████████████████ 模态框初始化 ████████████████████████████████████████████
-                                    // 定位模态框容器————最外面的大框
+                                    // █████████████████████████████████████ Modal initialization ████████████████████████████████████████████
+                                    // Locate the modal container - the outermost box
                                     const modalBody = document.getElementById('split-view-plot');
-                                    console.log(`[DEBUG] 模态框容器获取结果:`, modalBody);
+                                    console.log(`[DEBUG] Modal container lookup result:`, modalBody);
 
-                                    //！！！！！！！！！！！！！！！！！！！！！！
-                                    // 清空并重置容器——————ROW容器在这里！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！
+                                    //!!!!!!!!!!!!!!!!!!!!!!
+                                    // Clear and reset the container - the ROW container is here!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                                     modalBody.innerHTML = '<div class="row" id="charts-container"></div>';
 
-                                    // █████████████████████████████████████ 图表容器初始化 ██████████████████████████████████████████
+                                    // █████████████████████████████████████ Chart container initialization ██████████████████████████████████████████
                                     const container = document.getElementById('charts-container');
-                                    console.log(`[DEBUG] 图表容器获取结果:`, container);
-                                    console.assert(container, '[CRITICAL] 图表容器未找到！');  // 新增关键断言
+                                    console.log(`[DEBUG] Chart container lookup result:`, container);
+                                    console.assert(container, '[CRITICAL] Chart container not found!');  // new critical assertion
 
-                                    // █████████████████████████████████████ 获取用户选择参数 ███████████████████████████████████████
+                                    // █████████████████████████████████████ Get user-selected parameters ███████████████████████████████████████
                                     const selectedGroupBy = document.getElementById('metric-select-qc').value;
-                                    console.log(`[DEBUG] 当前分组选择(selectedGroupBy):`, selectedGroupBy);
+                                    console.log(`[DEBUG] Current grouping selection (selectedGroupBy):`, selectedGroupBy);
 
-                                    // █████████████████████████████████████ 数据准备阶段 █████████████████████████████████████████████
-                                    // 核心数据验证点（建议在此处添加调试）
+                                    // █████████████████████████████████████ Data preparation stage █████████████████████████████████████████████
+                                    // Core data validation point (adding debugging here is recommended)
                                     const groupData = fullDataset[selectedGroupBy];
                                     const splitData = fullDataset[splitBy];
-                                    console.log(`[DEBUG] groupData长度: ${groupData?.length}, 前3项:`, groupData?.slice(0, 3));
-                                    console.log(`[DEBUG] splitData长度: ${splitData?.length}, 前3项:`, splitData?.slice(0, 3));
-                                    console.assert(groupData && splitData, '[CRITICAL] 数据加载失败！');  // 新增关键断言
+                                    console.log(`[DEBUG] groupData length: ${groupData?.length}, first 3 items:`, groupData?.slice(0, 3));
+                                    console.log(`[DEBUG] splitData length: ${splitData?.length}, first 3 items:`, splitData?.slice(0, 3));
+                                    console.assert(groupData && splitData, '[CRITICAL] Data loading failed!');  // new critical assertion
 
-                                    // █████████████████████████████████████ 数据处理阶段 ███████████████████████████████████████████
+                                    // █████████████████████████████████████ Data processing stage ███████████████████████████████████████████
                                     const uniqueCategories = [...new Set(splitData)];
-                                    console.log(`[DEBUG] 发现的分组类别:`, uniqueCategories);
-                                    console.log(`[DEBUG] 分组类别数量: ${uniqueCategories.length}`);
+                                    console.log(`[DEBUG] Group categories found:`, uniqueCategories);
+                                    console.log(`[DEBUG] Number of group categories: ${uniqueCategories.length}`);
 
-                                    // █████████████████████████████████████ 颜色系统初始化 ███████████████████████████████████████████
+                                    // █████████████████████████████████████ Color system initialization ███████████████████████████████████████████
                                     const uniqueGroups = [...new Set(groupData)];
-                                    console.log(`[DEBUG] 主图分组类别(uniqueGroups):`, uniqueGroups);
+                                    console.log(`[DEBUG] Main plot group categories (uniqueGroups):`, uniqueGroups);
                                     const colorScale = chroma.scale('Set1').colors(uniqueGroups.length);
-                                    console.log(`[DEBUG] 创建调色盘，颜色数量: ${uniqueGroups.length}`);
+                                    console.log(`[DEBUG] Creating color palette, number of colors: ${uniqueGroups.length}`);
 
 
 
-                                    // ███████████████████████████████████ 模态框显示控制 ████████████████████████████████████████████
+                                    // ███████████████████████████████████ Modal display control ████████████████████████████████████████████
                                     $('#split-view-modal').modal('show').on('shown.bs.modal', () => {
 
-                                        // █████████████████████████████████████ 图表生成主循环 ██████████████████████████████████████████
+                                        // █████████████████████████████████████ Main chart generation loop ██████████████████████████████████████████
                                         uniqueCategories.forEach(category => {
-                                            console.log(`[DEBUG] ██ 开始处理类别: ${category} █████████████████████████████`);
+                                            console.log(`[DEBUG] ██ Start processing category: ${category} █████████████████████████████`);
 
-                                            // ██ 卡片容器创建 ████████████████████████████████████████████████████████████████████████████
+                                            // ██ Card container creation ████████████████████████████████████████████████████████████████████████████
                                             const card = document.createElement('div');
-                                            // card——第一层容器
-                                            card.className = 'col-md-6 mb-4';  //中等屏幕下占 50% 宽度（每行显示 2 个卡片）  底部边距 1.5rem (24px)
+                                            // card - first-level container
+                                            card.className = 'col-md-6 mb-4';  // takes 50% width on medium screens (2 cards per row); bottom margin 1.5rem (24px)
                                             card.innerHTML = `
-                                                            <!-- 第二层：卡片主体 -->
-                                                            <div class="card h-100" style="min-height: 400px"> <!-- 强制最小高度 -->
-                                                                <!-- 第三层：卡片内容区 -->
+                                                            <!-- Level 2: card body -->
+                                                            <div class="card h-100" style="min-height: 400px"> <!-- force a minimum height -->
+                                                                <!-- Level 3: card content area -->
                                                                 <div class="card-body p-2">
-                                                                    <!-- 第四层：实际图表容器 -->
+                                                                    <!-- Level 4: the actual chart container -->
                                                                     <div class="chart-container" style="height: 350px;"></div>
                                                                 </div>
                                                             </div>
                                                         `;
 
-                                            // 新增调试函数：递归遍历父元素链
+                                            // New debug function: recursively walk up the parent element chain
                                             function debugLayout(element) {
                                                 let current = element;
                                                 let depth = 0;
@@ -684,60 +684,60 @@
                                                 while (current && current !== document.body) {
                                                     const { offsetWidth, offsetHeight, className, tagName } = current;
                                                     console.log(
-                                                        `[LAYOUT] 父元素层级 ${depth}:`,
+                                                        `[LAYOUT] Parent element level ${depth}:`,
                                                         `${tagName}.${className.replace(/\s+/g, '.')}`,
-                                                        `尺寸: ${offsetWidth}x${offsetHeight}`
+                                                        `size: ${offsetWidth}x${offsetHeight}`
                                                     );
                                                     current = current.parentElement;
                                                     depth++;
                                                 }
                                             }
 
-                                            container.appendChild(card);  // 立即插入DOM
-                                            debugLayout(card); // 从卡片根节点开始追踪
+                                            container.appendChild(card);  // insert into the DOM immediately
+                                            debugLayout(card); // trace from the card root node
 
-                                            // ██ 图表容器验证点（建议在此处添加调试）
-                                            // 第3层容器
+                                            // ██ Chart container validation point (adding debugging here is recommended)
+                                            // Level 3 container
                                             const chartDiv = card.querySelector('.chart-container');
-                                            console.log(`[DEBUG] 第4层容器创建完毕！`);
+                                            console.log(`[DEBUG] Level 4 container created!`);
 
-                                            // ██ ECharts实例初始化 ██████████████████████████████████████████████████████████████████████
+                                            // ██ ECharts instance initialization ██████████████████████████████████████████████████████████████████████
                                             const chart = echarts.init(chartDiv);
-                                            console.log(`[DEBUG] ECharts实例状态:`, !!chart);  // 新增实例验证
-                                            console.log(`[DEBUG] 第4层容器尺寸:`, chartDiv?.offsetWidth, 'x', chartDiv?.offsetHeight);  // 新增尺寸验证
+                                            console.log(`[DEBUG] ECharts instance state:`, !!chart);  // new instance validation
+                                            console.log(`[DEBUG] Level 4 container size:`, chartDiv?.offsetWidth, 'x', chartDiv?.offsetHeight);  // new size validation
 
-                                            // ███████████████████████████████████ 颜色映射初始化 █████████████████████████████████████████
+                                            // ███████████████████████████████████ Color mapping initialization █████████████████████████████████████████
                                             const colorMap = new Map(uniqueGroups.map((g, i) => [g, colorScale[i]]));
-                                            console.log(`[DEBUG] 颜色映射样本:`, Array.from(colorMap).slice(0, 3));  // 新增颜色验证
+                                            console.log(`[DEBUG] Color mapping sample:`, Array.from(colorMap).slice(0, 3));  // new color validation
 
-                                            // ███████████████████████████████████ 数据索引收集 ███████████████████████████████████████████
+                                            // ███████████████████████████████████ Data index collection ███████████████████████████████████████████
                                             const indices = [];
                                             splitData.forEach((val, idx) => {
                                                 if (val === category) {
                                                     indices.push(idx);
-                                                    if (indices.length < 3) {  // 仅显示前3个匹配项
-                                                        console.log(`[DEBUG] 数据采样 #${indices.length}:
+                                                    if (indices.length < 3) {  // only show the first 3 matches
+                                                        console.log(`[DEBUG] Data sample #${indices.length}:
                                                         idx=${idx},
-                                                        分组=${groupData[idx]},
-                                                        UMAP坐标=(${fullDataset.umap_1[idx]}, ${fullDataset.umap_2[idx]})`);
+                                                        group=${groupData[idx]},
+                                                        UMAP coordinates=(${fullDataset.umap_1[idx]}, ${fullDataset.umap_2[idx]})`);
                                                     }
                                                 }
                                             });
-                                            console.log(`[DEBUG] 有效数据点数量: ${indices.length}`);
+                                            console.log(`[DEBUG] Number of valid data points: ${indices.length}`);
 
-                                            // ███████████████████████████████████ 系列数据生成 ███████████████████████████████████████████
+                                            // ███████████████████████████████████ Series data generation ███████████████████████████████████████████
                                             const seriesData = indices.map(idx => {
                                                 const group = groupData[idx];
-                                                console.assert(group, `[ERROR] 索引 ${idx} 处数据异常`);  // 强化错误检查
+                                                console.assert(group, `[ERROR] Abnormal data at index ${idx}`);  // strengthened error check
                                                 return {
                                                     name: group,
                                                     value: [fullDataset.umap_1[idx], fullDataset.umap_2[idx]],
                                                     itemStyle: { color: colorMap.get(group) }
                                                 };
                                             });
-                                            console.log(`[DEBUG] 数据样本验证:`, seriesData.slice(0, 3));
+                                            console.log(`[DEBUG] Data sample validation:`, seriesData.slice(0, 3));
 
-                                            // ███████████████████████████████████ 图表配置阶段 ███████████████████████████████████████████
+                                            // ███████████████████████████████████ Chart configuration stage ███████████████████████████████████████████
                                             try {
                                                 chart.setOption({
                                                     title: {
@@ -772,12 +772,12 @@
                                                         }
                                                     }]
                                                 });
-                                                console.log(`[DEBUG] 图表配置完成`);  // 新增配置确认
+                                                console.log(`[DEBUG] Chart configuration complete`);  // new configuration confirmation
 
-                                                // ██ 图表渲染验证点（建议在此处添加调试）
-                                                console.log(`[DEBUG] 图表渲染状态:`, chart.getOption().series);  // 新增渲染验证
+                                                // ██ Chart rendering validation point (adding debugging here is recommended)
+                                                console.log(`[DEBUG] Chart rendering state:`, chart.getOption().series);  // new rendering validation
                                             } catch (e) {
-                                                console.error(`[ERROR] 图表配置异常:`, e);
+                                                console.error(`[ERROR] Chart configuration error:`, e);
                                             }
                                         });
 
@@ -788,11 +788,11 @@
 
 
 
-                                        console.log('[DEBUG] 触发全局重绘事件');
+                                        console.log('[DEBUG] Triggering global redraw event');
                                         window.dispatchEvent(new Event('resize'));
 
-                                        // ██ 最终验证点（建议在此处添加调试）
-                                        console.log('[DEBUG] 最终DOM状态:', {
+                                        // ██ Final validation point (adding debugging here is recommended)
+                                        console.log('[DEBUG] Final DOM state:', {
                                             containerChildren: container.children.length,
                                             charts: document.querySelectorAll('.chart-container').length
                                         });
@@ -800,11 +800,11 @@
                                 }
 
 
-                                // 绘制 需要的umap二维图，不分开展示
+                                // Draw the required 2D UMAP plot, without splitting
                                 function updateUMAPPlot(groupBy) {
-                                    console.log(`更新 UMAP 图表，使用 Group by: ${groupBy}`);  // 输出当前选择的分组方式
+                                    console.log(`Updating UMAP chart, using Group by: ${groupBy}`);  // output the currently selected grouping
 
-                                    // 根据选择的 Group by 类型来选择相应的分组数据
+                                    // Select the corresponding grouping data according to the Group by type
                                     let groupData;
                                     switch (groupBy) {
                                         case 'cell_type':
@@ -820,104 +820,104 @@
                                             groupData = fullDataset.age_group;
                                             break;
                                         default:
-                                            groupData = fullDataset.cell_type;  // 默认使用 'seurat_cluster' 分组
+                                            groupData = fullDataset.cell_type;  // use the 'seurat_cluster' grouping by default
                                     }
 
-                                    // 输出当前分组数据的前 5 个值，用于检查
-                                    console.log(`当前使用的分组数据 (前 5 个值): `, groupData.slice(0, 5));
+                                    // Output the first 5 values of the current grouping data, for checking
+                                    console.log(`Grouping data currently in use (first 5 values): `, groupData.slice(0, 5));
 
-                                    // 提取唯一类别，并输出类别数量和类别名
-                                    // 使用 Set 对象去除数组 groupData 中的重复项，返回一个只包含唯一值的数组
+                                    // Extract unique categories and output the category count and names
+                                    // Use a Set to remove duplicates from the groupData array, returning an array of unique values only
                                     const uniqueCategories = [...new Set(groupData)];
 
-                                    // 输出唯一类别的数量（去重后的数组长度）
-                                    console.log("唯一类别数量: ", uniqueCategories.length);
+                                    // Output the number of unique categories (length of the de-duplicated array)
+                                    console.log("Number of unique categories: ", uniqueCategories.length);
 
-                                    // 输出唯一类别的名称列表
-                                    console.log("唯一类别: ", uniqueCategories);
+                                    // Output the list of unique category names
+                                    console.log("Unique categories: ", uniqueCategories);
 
-                                    // 使用 chroma.js 库生成一个与唯一类别数量相同的颜色调色板
-                                    // 'Set1' 是一种预定义的颜色方案，colors() 方法会生成一个包含 n 种颜色的数组
+                                    // Use the chroma.js library to generate a color palette with as many colors as unique categories
+                                    // 'Set1' is a predefined color scheme; the colors() method generates an array of n colors
                                     const colorPalette = chroma.scale('Set1').colors(uniqueCategories.length);
 
-                                    // 初始化一个空对象，用于存储类别与颜色之间的映射关系
+                                    // Initialize an empty object to store the mapping between categories and colors
                                     const colorMapping = {};
 
-                                    // 遍历 uniqueCategories 数组，为每个类别分配一个唯一颜色，并存储在 colorMapping 对象中
+                                    // Iterate over the uniqueCategories array, assign a unique color to each category and store it in the colorMapping object
                                     uniqueCategories.forEach((category, index) => {
-                                        colorMapping[category] = colorPalette[index];  // 将调色板中的颜色分配给对应类别
+                                        colorMapping[category] = colorPalette[index];  // assign the palette color to the corresponding category
                                     });
 
-                                    // 输出类别与颜色的映射关系，确保每个类别都被正确分配到颜色
-                                    console.log("类别与颜色映射关系: ", colorMapping);
+                                    // Output the category-to-color mapping to make sure each category is assigned a color correctly
+                                    console.log("Category-to-color mapping: ", colorMapping);
 
-                                    // 生成散点图的数据，遍历 groupData 数组，根据每个数据点的类别和坐标生成数据对象
+                                    // Generate the scatter plot data: iterate over groupData and build a data object from each point's category and coordinates
                                     const scatterData = groupData.map((group, index) => ({
-                                        name: group,  // 数据点所属的类别名称
+                                        name: group,  // category name the data point belongs to
                                         value: [
-                                            fullDataset.umap_1[index], // 修正坐标字段
+                                            fullDataset.umap_1[index], // corrected coordinate field
                                             fullDataset.umap_2[index]
-                                        ],  // 数据点在 UMAP 空间中的二维坐标（X, Y）
-                                        itemStyle: {color: colorMapping[group]}  // 为该数据点设置颜色，基于其类别映射的颜色
+                                        ],  // 2D coordinates (X, Y) of the data point in UMAP space
+                                        itemStyle: {color: colorMapping[group]}  // set the point color, based on the color mapped to its category
                                     }));
 
-                                    // 输出前 5 个生成的散点图数据，检查生成结果的正确性
-                                    console.log("散点图数据示例 (前 5 个点): ", scatterData.slice(0, 5));
+                                    // Output the first 5 generated scatter points to check the result is correct
+                                    console.log("Scatter data sample (first 5 points): ", scatterData.slice(0, 5));
 
-                                    // 清除之前的图表数据，确保不会有残留的颜色信息——非常重要，否则细胞数据点会有颜色覆盖！！！
+                                    // Clear the previous chart data so no stale color information remains - very important, otherwise cell points will show overlapping colors!!!
                                     chart.clear();
 
-                                    // 使用 ECharts 库更新 UMAP 散点图的配置
+                                    // Use the ECharts library to update the UMAP scatter plot configuration
                                     chart.setOption({
-                                        // 设置图表的标题，显示 UMAP 分组后的情况
+                                        // Set the chart title, showing the grouped UMAP
                                         title: {
-                                            text: `UMAP Plot Grouped by ${groupBy}`  // `groupBy` 是当前分组依据的变量名
+                                            text: `UMAP Plot Grouped by ${groupBy}`  // `groupBy` is the variable name of the current grouping
                                         },
-                                        // 配置提示框，鼠标悬浮时显示数据点的信息
+                                        // Configure the tooltip, showing data point information on mouse hover
                                         tooltip: {
-                                            show: true,  // 启用提示框
+                                            show: true,  // enable the tooltip
                                             formatter: params => `${params.name}<br/>UMAP 1: ${params.value[0]}<br/>UMAP 2: ${params.value[1]}`
-                                            // 设置提示框内容，显示类别名称和数据点的 UMAP 坐标
+                                            // Set the tooltip content, showing the category name and the point's UMAP coordinates
                                         },
-                                        // 配置 X 轴属性
+                                        // Configure X axis properties
                                         xAxis: {
-                                            name: 'UMAP 1',  // X 轴名称
-                                            type: 'value'  // 定义 X 轴为数值轴
+                                            name: 'UMAP 1',  // X axis name
+                                            type: 'value'  // define the X axis as a value axis
                                         },
-                                        // 配置 Y 轴属性
+                                        // Configure Y axis properties
                                         yAxis: {
-                                            name: 'UMAP 2',  // Y 轴名称
-                                            type: 'value'  // 定义 Y 轴为数值轴
+                                            name: 'UMAP 2',  // Y axis name
+                                            type: 'value'  // define the Y axis as a value axis
                                         },
-                                        // 配置图例属性
+                                        // Configure legend properties
                                         legend: {
                                             type: 'scroll',
-                                            show: true,  // 启用图例显示
-                                            data: uniqueCategories,  // 图例显示的类别列表，使用唯一类别的名称
-                                            orient: 'horizontal',  // 水平排列图例
-                                            bottom: 0,  // 将图例放置在底部
-                                            left: 'center',  // 图例居中对齐
+                                            show: true,  // enable the legend
+                                            data: uniqueCategories,  // list of categories shown in the legend, using the unique category names
+                                            orient: 'horizontal',  // arrange the legend horizontally
+                                            bottom: 0,  // place the legend at the bottom
+                                            left: 'center',  // center-align the legend
                                             textStyle: {
-                                                fontSize: 12,  // 设置图例字体大小
-                                                color: '#000'  // 设置图例字体颜色
+                                                fontSize: 12,  // set the legend font size
+                                                color: '#000'  // set the legend font color
                                             }
                                         },
-                                        // 配置每个类别的散点图系列
+                                        // Configure the scatter series for each category
                                         series: uniqueCategories.map(category => ({
-                                            name: category,  // 系列名称，使用类别名称
-                                            type: 'scatter',  // 图表类型为散点图
+                                            name: category,  // series name, using the category name
+                                            type: 'scatter',  // chart type is scatter
                                             data: scatterData.filter(d => d.name === category),
-                                            // 从 scatterData 中筛选出属于当前类别的数据点
-                                            symbolSize: 3,  // 设置每个数据点的大小（直径）
+                                            // Filter the data points belonging to the current category from scatterData
+                                            symbolSize: 3,  // set the size (diameter) of each data point
                                             itemStyle: {
-                                                color: colorMapping[category],  // 使用 colorMapping 中为该类别指定的颜色
-                                                opacity: 0.8  // 设置数据点的透明度，0.8 表示 80% 不透明度
+                                                color: colorMapping[category],  // use the color assigned to this category in colorMapping
+                                                opacity: 0.8  // set the point opacity; 0.8 means 80% opaque
                                             }
                                         }))
                                     });
 
 
-                                    console.log("UMAP 图表更新成功。");  // 验证 UMAP 图表是否成功更新
+                                    console.log("UMAP chart updated successfully.");  // verify that the UMAP chart was updated successfully
                                 }
                             });
                         </script>
@@ -930,16 +930,16 @@
             </div>
         </div>
 
-        <!-- 右侧列，占据页面宽度的 5/12，包含一个卡片 -->
+        <!-- Right column, taking 5/12 of the page width, containing a card -->
         <div class="col-md-5" style="padding-left: 5px;">
-            <!-- 卡片组件，顶部外边距为5px，内容外边距和内边距为0px，高度100% -->
+            <!-- Card component with a 5px top margin, 0px content margin and padding, and 100% height -->
             <div class="card" style="margin-top: 5px; padding: 0px; height: 100%;">
-                <!-- 卡片主体，顶部内边距为5px，底部没有外边距 -->
+                <!-- Card body with 5px top padding and no bottom margin -->
                 <div class="card-body" style="margin-bottom: 0px; padding-top: 5px;">
-                    <!-- 导航标签列表，用于切换不同内容的选项卡 -->
-                    <div id="gene-analysis-tabs"> <!-- 新增唯一父级容器 -->
+                    <!-- Nav tab list used to switch between tab contents -->
+                    <div id="gene-analysis-tabs"> <!-- New unique parent container -->
                         <ul class="nav nav-tabs" role="tablist" style="font-size: 10px;">
-                            <!-- "Overview" 标签 -->
+                            <!-- "Overview" tab -->
                             <li class="nav-item">
                                 <a class="nav-link active" data-toggle="tab" href="#overview">Overview</a>
                             </li>
@@ -947,16 +947,16 @@
                         </ul>
                     </div>
 
-                    <!-- 选项卡内容 -->
+                    <!-- Tab content -->
                     <div class="tab-content">
-                        <!-- "Overview" 选项卡，默认处于激活状态 -->
+                        <!-- "Overview" tab pane, active by default -->
                         <div id="overview" class="container tab-pane active"><br>
 
-                            <!-- 卡片，用于显示项目信息，内容可滚动 -->
+                            <!-- Card showing project information; content is scrollable -->
                             <div class="card border-0 overflow-auto"
                                  style="width: 100%; max-height: 600px; padding: 0px;">
                                 <div class="card-body" style="padding: 0px;">
-                                    <!-- 项目信息内容，后续要MySQL -->
+                                    <!-- Project information content; MySQL to be used later -->
                                     <div id="projectInfo">
                                         <h5>Person Information</h5>
                                         <ul>
@@ -969,7 +969,7 @@
 
                                     <hr>
 
-                                    <!-- 细胞组成标题 ，这是细胞组成图选项-->
+                                    <!-- Cell composition heading; this is the cell composition chart option -->
                                     <div class="card mb-2 overflow-auto" style="width: 100%; padding: 0px;">
                                         <div class="card-header bg-transparent"
                                              style="padding-left: 5px; padding-bottom: 0px;">
@@ -978,13 +978,13 @@
                                         <div class="card-body">
 
 
-                                            <!-- 这是显示细胞比例图的容器 -->
+                                            <!-- Container for the cell proportion chart -->
                                             <div class="row" id="plot-wrapper-cellproportion"
                                                  style="position: relative; width: 100%; height: 250px;">
-                                                <!-- ECharts 图表将渲染在这个 div 中 -->
+                                                <!-- The ECharts chart will be rendered in this div -->
                                                 <div id="cell-proportion-plot" style="width: 100%;"></div>
 
-                                                <!-- 加载时的覆盖层，用于显示加载进度的动画，防止加载过程中的空白显示 -->
+                                                <!-- Loading overlay showing a progress animation, to avoid a blank display while loading -->
                                                 <div id="progress-overlay-cellproportion" class="progress-overlay">
                                                     <div class="spinner-border text-danger" role="status">
                                                         <span class="sr-only">Loading...</span>
@@ -992,7 +992,7 @@
                                                 </div>
                                             </div>
 
-                                            <!-- 细胞比例图 -->
+                                            <!-- Cell proportion chart -->
                                             <script type="text/javascript">
 
 
@@ -1003,27 +1003,27 @@
                                     </div>
 
 
-                                    <!-- 卡片，用于显示细胞质量信息 -->
+                                    <!-- Card showing cell quality information -->
                                     <div class="card mb-2 overflow-auto" style="width: 100%; padding: 0px;">
-                                        <!-- 卡片头部，显示标题 "Cell quality" -->
+                                        <!-- Card header showing the title "Cell quality" -->
                                         <div class="card-header bg-transparent"
                                              style="padding-left: 5px; padding-bottom: 0px;">
-                                            <h5>Cell quality</h5>  <!-- 标题 -->
+                                            <h5>Cell quality</h5>  <!-- Title -->
                                         </div>
 
-                                        <!-- 卡片主体，包含下拉菜单和质量控制图 -->
+                                        <!-- Card body containing the dropdown and the quality control plot -->
                                         <div class="card-body">
-                                            <!-- "Metric" 和 "Group by" 下拉选择框 -->
+                                            <!-- "Metric" and "Group by" dropdown select boxes -->
                                             <div class="row">
-                                                <!-- 下拉菜单标签，选择显示的指标类型 "Metric" -->
+                                                <!-- Dropdown label for choosing the metric type to display, "Metric" -->
                                                 <label for="metric-select-qc">
                                                     <h6>Metric:</h6>
-                                                </label>&nbsp;  <!-- 使用 &nbsp; 添加空格 -->
+                                                </label>&nbsp;  <!-- Use &nbsp; to add a space -->
 
-                                                <!-- 下拉选择框，用于选择不同的指标，影响展示的图表 -->
+                                                <!-- Dropdown select for choosing different metrics, which affect the displayed chart -->
                                                 <select class="form-control form-control-sm" id="metric-select-qc2"
                                                         style="width: 180px;">
-                                                    <!-- 下拉选项包含4种不同的指标，用于控制显示的图表 -->
+                                                    <!-- The dropdown contains 4 different metrics that control the displayed chart -->
                                                     <option value="nFeature_RNA">nFeature_RNA</option>
                                                     <option value="nCount_RNA">nCount_RNA</option>
                                                     <option value="percent.mt">percent.mt</option>
@@ -1031,20 +1031,20 @@
                                                 </select>&nbsp;
                                             </div>
 
-                                            <!-- 图表容器，显示不同的质量控制图 -->
+                                            <!-- Chart container showing the different quality control plots -->
                                             <div class="row" id="qc-plot" style="width: 100%;height: 350px;">
-                                                <!-- 图表将在此 div 中呈现 -->
+                                                <!-- The chart will be rendered in this div -->
                                             </div>
                                         </div>
 
                                         <script>
                                             var myChart_quality = echarts.init(document.getElementById('qc-plot'));
 
-                                            // 监听下拉菜单的变化，当用户选择不同的指标时，更新图表
+                                            // Listen for dropdown changes; update the chart when the user selects a different metric
                                             document.getElementById('metric-select-qc2').addEventListener('change', function () {
-                                                var selectedMetric = this.value;  // 获取用户选择的指标
-                                                console.log("Selected metric:", selectedMetric);  // 输出选中的指标，检查是否成功捕捉选择
-                                                updateBoxPlot(selectedMetric);    // 调用更新函数，显示对应的图表
+                                                var selectedMetric = this.value;  // get the metric selected by the user
+                                                console.log("Selected metric:", selectedMetric);  // output the selected metric to check the selection was captured
+                                                updateBoxPlot(selectedMetric);    // call the update function to show the corresponding chart
                                             });
 
 
@@ -1061,20 +1061,20 @@
 
                     </div> <!-- Tab panes end -->
 
-                    <!-- 绘制表达图,注意命名冲突 target冲突 -->
+                    <!-- Draw the expression plot; beware of naming conflicts (target conflict) -->
                     <script>
 
-                        // 在最外层调用，防止内部无法调用的问题出现
+                        // Call at the outermost level to avoid problems with inner code being unable to call it
                         let plotData = [];
                         let plotData2 = [];
 
-                        // 1. 初始化与选项卡监听
+                        // 1. Initialization and tab listening
                         $(document).ready(function () {
                             $('#gene-analysis-tabs .nav-tabs a').on('shown.bs.tab', function (e) {
-                                var target = $(e.target).attr("href"); // 激活的选项卡的 id
-                                console.log(`【markerdot监听选择】当前选中的选项卡是: ${target}`);
+                                var target = $(e.target).attr("href"); // id of the activated tab
+                                console.log(`[markerdot listener] The currently selected tab is: ${target}`);
 
-                                // 检查内容是否已加载
+                                // Check whether the content has already been loaded
                                 if (target == "#markerdot") {
 
                                 }
@@ -1094,14 +1094,14 @@
 
     </div>
 
-    <!-- Cell_meta + Markerlist 表格部分 -->
+    <!-- Cell_meta + Markerlist table section -->
     <div class="row">
         <div class="col-md-12">
-            <!-- 卡片容器，包含多个标签，用于显示标记列表、细胞元数据和样本元数据 -->
+            <!-- Card container with multiple tabs, used to show the marker list, cell metadata and sample metadata -->
             <div class="card" style="height: 735px; margin-top: 20px; padding: 5px 15px 10px 15px;">
 
-                <div id="data-view-tabs"> <!-- 新增唯一父级容器 -->
-                    <!-- 选择栏 -->
+                <div id="data-view-tabs"> <!-- New unique parent container -->
+                    <!-- Selection bar -->
                     <ul class="nav nav-tabs" role="tablist" style="font-size: 10px;">
                         <!--  <li class="nav-item">
                             <a class="nav-link active" data-toggle="tab" href="#markerlist">Marker List</a>
@@ -1114,25 +1114,25 @@
 
                 <br>
 
-                <!-- 初始化表格 -->
+                <!-- Initialize the table -->
                 <table id="dynamic-table" class="nowrap display responsive compact" style="width: 100%;">
                     <thead>
                     <tr id="table-header">
-                        <!-- 根据下拉选项来添加表头 -->
+                        <!-- Add table headers according to the dropdown option -->
                     </tr>
                     </thead>
                 </table>
 
-                <!-- 使用 JavaScript 加载和解析 TSV 文件，并将数据填充到 DataTable 中 -->
+                <!-- Use JavaScript to load and parse the TSV file and fill the data into the DataTable -->
                 <script>
-                    // 定义表头和数据的映射关系
+                    // Define the mapping between table headers and data
                     const config = {
-                        // 旧有的数据结构
-                        // 定义旧数据
+                        // Legacy data structure
+                        // Define legacy data
                         '#cellmeta': {
                             columns: [
-                                // data的作用——从 ​行数据对象（row data）​ 中提取值的字段名
-                                // 也就是说这个data没有输入数据的作用，申明之后需要提取的属性
+                                // Role of data - the field name used to extract the value from the row data object
+                                // That is, this data does not supply input data; it declares the properties to extract later
                                 {title: "Cell ID", data: 'Cell_ID'},
                                 {title: "Cell Type", data: 'Cell_Type'},
                                 {title: "Cluster", data: row => row['integrated_snn_res.1']},    //row => row['integrated_snn_res.1']},
@@ -1154,54 +1154,54 @@
                                 },
                                 {title: "CellType", data: 'cell_type'}
                             ],
-                            // ▼ 新增以下属性 ▼   useFullDataset这是啥？似乎未见到定义？
-                            useFullDataset: true, // 标识使用内存数据
-                            // 开发者自定义的属性（非 DataTable 原生配置），用于标识该表直接使用 ​内存中的 fullDataset 数据
-                            // 也就是说，不参与数据输入的工作，数据输入不在这一步
+                            // ▼ Add the following properties ▼   what is useFullDataset? It does not seem to be defined anywhere?
+                            useFullDataset: true, // flag indicating in-memory data is used
+                            // Developer-defined property (not a native DataTable option), flagging that this table uses the in-memory fullDataset directly
+                            // That is, it does not take part in data input; data input does not happen at this step
                         },
                     };
 
-                    // ▼ 新增函数：转换 fullDataset 到表格数据 ▼
-                    // 将 fullDataset 的 ​平行数组结构 转换为 DataTable 所需的 ​对象数组结构
-                    // 从平行数据结构——行数据结构
+                    // ▼ New function: convert fullDataset to table data ▼
+                    // Convert the parallel-array structure of fullDataset into the array-of-objects structure required by DataTable
+                    // From a parallel-array structure to a row-based structure
                     function convertFullDatasetToTableData() {
-                        console.log('[cellmeta] convertFullDatasetToTableData 开始转换 fullDataset 到表格数据');
+                        console.log('[cellmeta] convertFullDatasetToTableData started converting fullDataset to table data');
 
-                        // 调试点2：记录原始数据规模
-                        console.log(`[cellmeta] 原始数据长度: cell_id=${fullDataset.cell_id.length}, cell_type=${fullDataset.cell_type.length}`);
+                        // Debug point 2: record the original data size
+                        console.log(`[cellmeta] Original data length: cell_id=${fullDataset.cell_id.length}, cell_type=${fullDataset.cell_type.length}`);
 
 
                         const rows = [];
-                        // 遍历所有数据条目（假设所有数组长度相同）
+                        // Iterate over all data entries (assuming all arrays have the same length)
                         for (let i = 0; i < fullDataset.cell_id.length; i++) {
                             rows.push({
                                 Cell_ID: fullDataset.cell_id[i],
                                 Cell_Type: fullDataset.cell_type[i],
-                                'integrated_snn_res.1': fullDataset.seurat_cluster[i], // 注意字段映射
+                                'integrated_snn_res.1': fullDataset.seurat_cluster[i], // note the field mapping
                                 nFeature_RNA: fullDataset.nfeature_rna[i],
                                 nCount_RNA: fullDataset.ncount_rna[i],
                                 'percent.mt': fullDataset.percent_mt[i],
                                 log10GenesPerUMI: fullDataset.log10_genes_per_umi[i],
-                                cell_type: fullDataset.cell_type[i] // 按实际需求调整
+                                cell_type: fullDataset.cell_type[i] // adjust to actual needs
                             });
                         }
                         return rows;
                     }
 
-                                        // 从平行数据结构——行数据结构
+                                        // From a parallel-array structure to a row-based structure
                     function convertFullDatasetToTableData_markers() {
-                        console.log('[marker] convertFullDatasetToTableData 开始转换 fullDataset 到表格数据');
+                        console.log('[marker] convertFullDatasetToTableData started converting fullDataset to table data');
 
-                        // 调试点2：记录原始数据规模
-                        console.log(`[marker] 原始数据长度: gene=${markersData.gene.length}`);
+                        // Debug point 2: record the original data size
+                        console.log(`[marker] Original data length: gene=${markersData.gene.length}`);
 
                         const rows = [];
-                        // 遍历所有数据条目（假设所有数组长度相同）
+                        // Iterate over all data entries (assuming all arrays have the same length)
                         for (let i = 0; i < markersData.gene.length; i++) {
                             rows.push({
                                 gene: markersData.gene[i],
                                 cell_type: markersData.cell_type[i],
-                                avg_log2FC: markersData.avg_log2FC[i], // 注意字段映射
+                                avg_log2FC: markersData.avg_log2FC[i], // note the field mapping
                                 p_val: markersData.p_val[i],
                                 p_val_adj: markersData.p_val_adj[i],
                                 pct1: markersData.pct1[i],
@@ -1211,47 +1211,47 @@
                         return rows;
                     }
 
-                    // ▼ 修改函数签名和逻辑 ▼
+                    // ▼ Modified function signature and logic ▼
                     function loadTable(configEntry,i) {
-                        console.log('[DEBUG] 加载表格，配置参数:', configEntry)
-                        console.log('[DEBUG] 输入类型，1为marker，2为cellmeta:', i)
+                        console.log('[DEBUG] Loading table, config parameters:', configEntry)
+                        console.log('[DEBUG] Input type, 1 is marker, 2 is cellmeta:', i)
 
-                        // 清空表头（原有逻辑保持不变）
+                        // Clear the table header (original logic unchanged)
                         $('#table-header').empty();
                         configEntry.columns.forEach(column => {
                             $('#table-header').append('<th>' + column.title + '</th>');
                         });
-                        console.debug('[DEBUG] 表头生成完成');
+                        console.debug('[DEBUG] Table header generated');
 
                         if (i === 1) {
-                            console.log('[marker] 进入 cellmeta 处理分支');
+                            console.log('[marker] Entered cellmeta processing branch');
 
                             const data = convertFullDatasetToTableData_markers();
-                            console.log(`[marker] 获得 ${data.length} 行表格数据`);
+                            console.log(`[marker] Got ${data.length} rows of table data`);
 
                             initializeDataTable_markers(data, configEntry.columns);
 
                         }
 
-                        // ▼ 判断数据来源 ▼
+                        // ▼ Determine the data source ▼
                         if (i === 2) {
-                            console.log('[DEBUG] 进入 cellmeta 处理分支');
-                            // 从内存数据加载
+                            console.log('[DEBUG] Entered cellmeta processing branch');
+                            // Load from in-memory data
                             if (!fullDataset) {
-                                console.error('错误: 数据尚未加载！');
+                                console.error('Error: data has not been loaded yet!');
                                 return;
                             }
                             const data = convertFullDatasetToTableData();
-                            console.log(`[DEBUG] 获得 ${data.length} 行表格数据`);
+                            console.log(`[DEBUG] Got ${data.length} rows of table data`);
 
                             initializeDataTable(data, configEntry.columns);
                         }
                     }
 
-                    // ▼ 新增统一初始化函数 ▼
+                    // ▼ New unified initialization function ▼
                     function initializeDataTable(data, columns) {
 
-                        console.log('[cellmeta] 初始化 DataTable，参数:', {
+                        console.log('[cellmeta] Initializing DataTable, parameters:', {
                             dataSample: data.slice(0, 2),
                             columns: columns.map(c => c.title)
                         });
@@ -1268,39 +1268,39 @@
                             scrollX: true,
                             autoWidth: false,
                             dom: 'lfrtip',
-                            initComplete: function () {  // DataTable 初始化完成后的回调函数
-                                console.debug('[DEBUG] 表格初始化完成');
+                            initComplete: function () {  // callback after DataTable initialization completes
+                                console.debug('[DEBUG] Table initialization complete');
 
-                                // 为 "Cell Type" 列添加筛选功能
-                                this.api().columns([1]).every(function () {  // 对第 2 列 "Cell Type" 添加筛选功能
+                                // Add a filter to the "Cell Type" column
+                                this.api().columns([1]).every(function () {  // add the filter to column 2, "Cell Type"
 
-                                    // ▼▼▼ 调试点1：确认当前列信息 ▼▼▼
-                                    console.debug('[Filter Init] 正在初始化列筛选器', {
+                                    // ▼▼▼ Debug point 1: confirm the current column info ▼▼▼
+                                    console.debug('[Filter Init] Initializing column filter', {
                                         columnIndex: this.index(),
                                         columnHeader: $(this.header()).text().trim()
                                     });
 
-                                    var column = this;  // 保存当前列的引用
-                                    var select = $('<select><option value="">All</option></select>')  // 创建下拉菜单
-                                        .appendTo($(column.header()).empty())  // 插入到列头中
-                                        .on('change', function () {  // 监听下拉菜单的改变事件
-                                            var val = $.fn.dataTable.util.escapeRegex($(this).val());  // 获取选中的值
-                                            column.search(val ? '^' + val + '$' : '', true, false).draw();  // 执行搜索并过滤
+                                    var column = this;  // keep a reference to the current column
+                                    var select = $('<select><option value="">All</option></select>')  // create the dropdown
+                                        .appendTo($(column.header()).empty())  // insert into the column header
+                                        .on('change', function () {  // listen for the dropdown change event
+                                            var val = $.fn.dataTable.util.escapeRegex($(this).val());  // get the selected value
+                                            column.search(val ? '^' + val + '$' : '', true, false).draw();  // run the search and filter
                                         });
 
-                                    // 动态获取列中的唯一值并添加到下拉菜单中
+                                    // Dynamically get the unique values in the column and add them to the dropdown
                                     column.data().unique().sort().each(function (d, j) {
-                                        select.append('<option value="' + d + '">' + d + '</option>');  // 添加选项
+                                        select.append('<option value="' + d + '">' + d + '</option>');  // add the option
                                     });
                                 });
                             }
                         });
                     }
 
-                    // ▼ 新增统一初始化函数 ▼
+                    // ▼ New unified initialization function ▼
                     function initializeDataTable_markers(data, columns) {
 
-                        console.log('[marker] 初始化 DataTable，参数:', {
+                        console.log('[marker] Initializing DataTable, parameters:', {
                             dataSample: data.slice(0, 2),
                             columns: columns.map(c => c.title)
                         });
@@ -1317,8 +1317,8 @@
                             scrollX: true,
                             autoWidth: false,
                             dom: 'lfrtip',
-                            initComplete: function () {  // DataTable 初始化完成后的回调函数
-                                console.log('[marker] 表格初始化完成');
+                            initComplete: function () {  // callback after DataTable initialization completes
+                                console.log('[marker] Table initialization complete');
 
                             }
                         });
@@ -1326,9 +1326,9 @@
 
                     $('#data-view-tabs a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
                         var targetTab = $(e.target).attr("href");
-                        console.log("[选择器] 当前选中的选项卡是: " + targetTab);
+                        console.log("[selector] The currently selected tab is: " + targetTab);
 
-                        // 销毁现有表格实例
+                        // Destroy the existing table instance
                         if ($.fn.DataTable.isDataTable('#dynamic-table')) {
                             $('#dynamic-table').DataTable().clear().destroy();
                         }
@@ -1344,21 +1344,21 @@
                 </script>
 
 
-            </div> <!-- End of card 卡片容器 -->
+            </div> <!-- End of card container -->
 
-        </div> <!-- End of col-md-12 列容器 -->
-    </div> <!-- End of row 行容器 -->
+        </div> <!-- End of col-md-12 column container -->
+    </div> <!-- End of row container -->
 
 
 </div>
 
-<!-- 模态框，用于显示拆分视图 -->
+<!-- Modal used to show the split view -->
 <div class="modal fade" id="split-view-modal" tabindex="-1" role="dialog" aria-labelledby="split-view-modal-label">
 
-    <!--  modal-xl: 表示 extra-large（特大）模态框，将宽度设置得比较宽，通常为页面宽度的 90% 左右。   -->
+    <!--  modal-xl: extra-large modal; makes the width wider, usually about 90% of the page width.   -->
     <div class="modal-dialog modal-dialog-scrollable modal-xl" role="document">
         <div class="modal-content">
-            <!-- 模态框头部——显示模态框标题和按钮 -->
+            <!-- Modal header - shows the modal title and buttons -->
             <div class="modal-header">
                 <h5 class="modal-title" id="split-view-modal-label">Split View</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -1366,12 +1366,12 @@
                 </button>
             </div>
 
-            <!-- 模态框主体，包含图表——这是显示图表的地方，之后图标都放在这里面 -->
-            <!-- 修改后：添加高度约束和滚动条 -->
+            <!-- Modal body containing the charts - this is where charts are shown; all charts go here later -->
+            <!-- After modification: add height constraint and scrollbar -->
             <div class="modal-body" style="min-height: 60vh; max-height: 80vh; overflow-y: auto;">
                 <div id="split-view-plot" style="width: 90%; margin: 0 auto;"></div>
             </div>
-            <!-- 模态框底部，包含关闭按钮 -->
+            <!-- Modal footer containing the close button -->
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
             </div>

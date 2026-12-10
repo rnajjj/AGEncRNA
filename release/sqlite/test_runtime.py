@@ -30,7 +30,7 @@ class RuntimeTestCase(unittest.TestCase):
 
     def setUp(self):
         self.assertIsNotNone(self.launch, 'Portable launcher must exist')
-        self.temp = tempfile.TemporaryDirectory(prefix='sqlite runtime 中文 ')
+        self.temp = tempfile.TemporaryDirectory(prefix='sqlite runtime \u4e2d\u6587 ')
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
 
@@ -53,7 +53,7 @@ class RuntimeTests(RuntimeTestCase):
         self.assertEqual((args.host, args.port, args.browser), ('127.0.0.1', 8001, False))
 
     def test_readonly_uri_supports_spaces_unicode_and_special_characters(self):
-        db = self.root / '数据库 #a?.sqlite3' if os.name != 'nt' else self.root / '数据库 #a.sqlite3'
+        db = self.root / '\u6570\u636e\u5e93 #a?.sqlite3' if os.name != 'nt' else self.root / '\u6570\u636e\u5e93 #a.sqlite3'
         with closing(sqlite3.connect(db)) as conn:
             conn.execute('create table example (id integer)')
         with closing(sqlite3.connect(self.launch.database_uri(db), uri=True)) as conn:
@@ -160,7 +160,7 @@ class RuntimeLifecycleTests(RuntimeTestCase):
         wheels = list(wheelhouse.glob('*.whl'))
         if len(wheels) != 6:
             self.skipTest('Six bundled wheels are required for the offline integration test')
-        release = self.root / 'first release 中文'
+        release = self.root / 'first release \u4e2d\u6587'
         release.mkdir()
         shutil.copy2(SOURCE, release / 'launch.py')
         for name in self.launch.REQUIRED_PAYLOAD - {'launch.py', 'data/atlas.sqlite3', 'requirements.lock'}:
@@ -207,7 +207,7 @@ class RuntimeLifecycleTests(RuntimeTestCase):
             stopped = subprocess.run([sys.executable, str(release / 'launch.py'), 'status'], capture_output=True)
             self.assertEqual(stopped.returncode, 3)
             if attempt == 0:
-                destination = self.root / 'second moved release 中文'
+                destination = self.root / 'second moved release \u4e2d\u6587'
                 release.rename(destination)
                 release = destination
         self.assertEqual(len(list((release / '.runtime' / 'environments').iterdir())), 2)

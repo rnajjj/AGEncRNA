@@ -20,41 +20,41 @@ class SingleCellData(models.Model):
     umap_2 = models.FloatField()
 
     class Meta:
-        db_table = 'single_cell_data'  # 指定MySQL表名
+        db_table = 'single_cell_data'  # specify the MySQL table name
         indexes = [
             models.Index(fields=["personid"], name="cell_person_idx"),
             models.Index(fields=["cell_type"], name="cell_type_idx"),
             models.Index(fields=["sample_source"], name="cell_source_idx"),
         ]
 
-# 差异表达记录
+# Differential expression records
 class ClusterMarker(models.Model):
     p_val = models.FloatField(verbose_name="p_val")
     avg_log2FC = models.FloatField(verbose_name="avg_log2FC")
-    pct1 = models.FloatField(db_column="pct.1", verbose_name="pct.1")  # CSV 中的 "pct.1"
-    pct2 = models.FloatField(db_column="pct.2", verbose_name="pct.2")  # CSV 中的 "pct.2"
+    pct1 = models.FloatField(db_column="pct.1", verbose_name="pct.1")  # "pct.1" in the CSV
+    pct2 = models.FloatField(db_column="pct.2", verbose_name="pct.2")  # "pct.2" in the CSV
     p_val_adj = models.FloatField(verbose_name="p_val_adj")
     gene = models.CharField(max_length=100, verbose_name="gene")
     cluster = models.CharField(max_length=200, verbose_name="cluster", default='1000')
 
     class Meta:
-        db_table = "processed_cluster_markers"  # 可选：保持与 CSV 文件名一致
+        db_table = "processed_cluster_markers"  # Optional: keep consistent with the CSV file name
         indexes = [models.Index(fields=["cluster", "gene"], name="marker_group_gene_idx")]
 
 
 
-# 表达矩阵-尚未迁移
+# Expression matrix - not yet migrated
 class Gene(models.Model):
     name = models.CharField(max_length=100, unique=True, db_index=True)
 
     class Meta:
-        db_table = "gene"  # 可选：保持与 CSV 文件名一致
+        db_table = "gene"  # Optional: keep consistent with the CSV file name
 
 class Cell(models.Model):
     cell_id = models.CharField(max_length=100, unique=True, db_index=True)
 
     class Meta:
-        db_table = "cellid"  # 可选：保持与 CSV 文件名一致
+        db_table = "cellid"  # Optional: keep consistent with the CSV file name
 
 class Expression(models.Model):
     gene = models.ForeignKey(Gene, on_delete=models.CASCADE, db_index=True)
@@ -62,7 +62,7 @@ class Expression(models.Model):
     value = models.FloatField()
 
     class Meta:
-        db_table = "expression"  # 可选：保持与 CSV 文件名一致
+        db_table = "expression"  # Optional: keep consistent with the CSV file name
         unique_together = [['gene', 'cell']]
 
 

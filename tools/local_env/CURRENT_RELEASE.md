@@ -1,39 +1,39 @@
-# 本地数据库使用与复核
+# Local database usage and review
 
-工作区：`<AGENCRNA_ROOT>`。网站：[本地首页](http://127.0.0.1:8000/agencrna/homepage/)。数据库：`127.0.0.1:3307/ncrna_local`。MySQL 已安装在项目内，无需另外下载安装。
+Workspace: `<AGENCRNA_ROOT>`. Website: [local home page](http://127.0.0.1:8000/agencrna/homepage/). Database: `127.0.0.1:3307/ncrna_local`. MySQL is installed inside the project, so no separate download or installation is needed.
 
-## 数据与页面
+## Data and pages
 
-- 全量607,079细胞、67位供者、21个来源项目、85个样本、25个展示细胞群，年龄5–87岁。
-- 19条 ncRNA 候选关联，涉及16个基因和6个分析单元；每条候选200个搭档，共3,800条；GO/KEGG全表53,006条。
-- 38张年龄趋势/相关分布图按原文件部署，未重画。新首页总览图使用全部保留细胞的既有全局UMAP坐标。
-- Marker Dots使用最终25群、38基因、全部607,079细胞的汇总。Marker List共26,634条，来自新的最终分群对其余细胞的Wilcoxon比较；统计方法与结果封存在`data/website_exports/2026-09-24_markers_v1`。
-- 全细胞页的UMAP、QC和Cell Meta采用5%随机抽样；总数和组成统计使用全量细胞。个人页显示该供者全部细胞。
-- `gene/cellid/expression`逐细胞表达三元组保持未导入。它表示某基因在某细胞中的表达值；与marker汇总和ncRNA候选结果不同。页面明确标注表达查询暂不可用。
+- Full set of 607,079 cells, 67 donors, 21 source projects, 85 samples, 25 display cell groups, ages 5–87.
+- 19 ncRNA candidate associations involving 16 genes and 6 analysis units; 200 partners per candidate, 3,800 in total; the full GO/KEGG table has 53,006 rows.
+- The 38 age-trend/correlation-distribution figures are deployed as the original files, not redrawn. The new home page overview figure uses the existing global UMAP coordinates of all retained cells.
+- Marker Dots uses the summary of the final 25 groups, 38 genes and all 607,079 cells. The Marker List has 26,634 rows in total, from Wilcoxon comparisons of the new final groups against the remaining cells; the statistical method and results are sealed in `data/website_exports/2026-09-24_markers_v1`.
+- The UMAP, QC and Cell Meta on the all-cells page use a 5% random sample; totals and composition statistics use all cells. The individual donor page shows all cells of that donor.
+- The per-cell expression triplets `gene/cellid/expression` remain not imported. They represent the expression value of a gene in a cell, unlike the marker summaries and the ncRNA candidate results. The pages clearly state that expression queries are temporarily unavailable.
 
-## 运行
+## Running
 
-在工作区根目录的PowerShell执行：
+Run in PowerShell at the workspace root:
 
 ```powershell
 .\local_env\.venv\Scripts\python.exe local_env/environment.py start
 .\local_env\.venv\Scripts\python.exe local_env/environment.py status
-# 修改网页后只重启Django，不中断MySQL
+# After modifying the web pages, restart only Django, without interrupting MySQL
 .\local_env\.venv\Scripts\python.exe local_env/restart_web.py
-# 停止本项目服务
+# Stop the services of this project
 .\local_env\.venv\Scripts\python.exe local_env/environment.py stop
 ```
 
-密码保存在`local_env/runtime/credentials.json`，不在日志和报告中公开。保留该文件及MySQL数据目录。Django开发服务仅监听本机。
+The password is stored in `local_env/runtime/credentials.json` and is not disclosed in logs or reports. Keep that file and the MySQL data directory. The Django development server listens only on this machine.
 
-## 导入与核对
+## Import and verification
 
-以下命令默认只校验；显式`--apply`才写入。所有导入均核对本地数据库身份、封存文件哈希和已有记录，使用事务与命名锁；重复运行跳过相同记录，冲突则报错，不自动覆盖或删除。
+The commands below only validate by default; only an explicit `--apply` writes. All imports check the local database identity, the sealed file hashes and existing records, use transactions and named locks; repeated runs skip identical records, and conflicts raise errors, with no automatic overwriting or deletion.
 
 ```powershell
 .\local_env\.venv\Scripts\python.exe local_env/manage.py import_website_package data/website_exports/2026-09-23_v1 --cells full
 .\local_env\.venv\Scripts\python.exe local_env/manage.py import_website_markers data/website_exports/2026-09-24_markers_v1
-# 需要实际导入时，在相应命令后增加 --apply
+# To actually import, add --apply after the corresponding command
 
 .\local_env\.venv\Scripts\python.exe local_env/verify_full_import.py
 .\local_env\.venv\Scripts\python.exe local_env/verify_marker_import.py
@@ -45,17 +45,17 @@
 .\local_env\.venv\Scripts\python.exe local_env/check_atlas_browser.py --channel msedge --require-markers
 ```
 
-不要将旧`verify_preview_import.py`、`check_static_switch.py`或`verify_vendor_bundle.py`中的“模板未修改/仅预览数据”断言用于当前发布。这些脚本及报告属于此前的阶段验收。当前资源验收使用`verify_current_site.py`，不会重写旧基线。
+Do not use the "template unmodified/preview data only" assertions in the old `verify_preview_import.py`, `check_static_switch.py` or `verify_vendor_bundle.py` for the current release. These scripts and reports belong to earlier phase acceptance. Current resource acceptance uses `verify_current_site.py`, which does not rewrite the old baseline.
 
-## 证据与部署边界
+## Evidence and deployment boundaries
 
-- `reports/full-import-verification.md/json`：所有细胞15字段、候选及子记录回读对齐；62个封存文件和38张部署图片哈希；重复导入新增0。
-- `reports/website-import-apply-*.json`、`reports/website-markers-apply-*.json`：实际写入回执。
-- `reports/current-site-verification.json`：页面、同源资源和API检查。
-- `reports/marker-import-verification.json`：26,634条marker逐字段回读与部署TSV校验。
-- `reports/candidate-browser/`、`reports/atlas-browser/`：Chrome/Edge桌面及手机检查和截图。以各报告status为准。
-- 根目录`change.log`：操作记录。
+- `reports/full-import-verification.md/json`: readback alignment of all 15 fields of all cells, candidates and child records; hashes of 62 sealed files and 38 deployed images; 0 new records on repeated import.
+- `reports/website-import-apply-*.json`, `reports/website-markers-apply-*.json`: receipts of the actual writes.
+- `reports/current-site-verification.json`: page, same-origin resource and API checks.
+- `reports/marker-import-verification.json`: field-by-field readback of the 26,634 markers and verification of the deployed TSV.
+- `reports/candidate-browser/`, `reports/atlas-browser/`: Chrome/Edge desktop and mobile checks and screenshots. The status in each report is authoritative.
+- `change.log` in the root directory: operation record.
 
-当前完成的是本地迁移。正式服务器尚未更新；不要直接复制本地凭据或启动开发服务器对外提供服务。正式部署需要应用数据库迁移、导入封存数据，并由Web服务器提供`collectstatic`输出。导入命令默认仅允许此本地实例，正式导入配置应针对确定的目标另行审核。
+What is complete is the local migration. The official server has not been updated; do not directly copy local credentials or start the development server to serve the public. Official deployment needs to apply the database migrations, import the sealed data, and have the web server serve the `collectstatic` output. The import commands by default allow only this local instance, and the official import configuration should be reviewed separately for the specific target.
 
-页面运行所需JS、CSS、字体、图片及marker汇总均由本站提供，减少中国、美国、欧洲访问时对第三方CDN的依赖。当前浏览器检查阻止外部请求，证明页面无需外部资源即可运行；不代表正式服务器、DNS、TLS及跨境线路已完成全球可达性测试。正式上线后需从中国、美国和欧洲网络实测首屏、静态资源和数据API。
+The JS, CSS, fonts, images and marker summaries needed by the pages are all served by this site, reducing dependence on third-party CDNs for visitors from China, the US and Europe. The current browser checks block external requests, which proves that the pages run without external resources; it does not mean that global reachability testing of the official server, DNS, TLS and cross-border routes has been completed. After the official launch, first-screen, static-resource and data-API tests should be run from networks in China, the US and Europe.

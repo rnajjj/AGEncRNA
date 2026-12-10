@@ -1,15 +1,15 @@
-# 校准诊断第1步：阴性对照检验。
-# 若统计流程有效，Sex系数应该能强烈、一致地检出经典性别标志基因(XIST/RPS4Y1/DDX3Y/UTY)。
-# 用已有的Sex检验结果(基线edgeR、方案A dream)直接核查，不重新拟合模型。
-# 同时核查gender是否也像age一样与批次(exp_names)混杂。
+# Calibration diagnostic step 1: negative control test.
+# If the statistical pipeline is valid, the Sex coefficient should strongly and consistently detect classic sex-marker genes (XIST/RPS4Y1/DDX3Y/UTY).
+# Use the existing Sex test results (baseline edgeR, Option A dream) directly, without refitting models.
+# Also check whether gender is confounded with batch (exp_names) like age.
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 library(dplyr)
 
-MARKER_GENES <- c("XIST", "RPS4Y1", "DDX3Y", "UTY", "KDM5D", "EIF1AY")  # 经典性别标志基因
+MARKER_GENES <- c("XIST", "RPS4Y1", "DDX3Y", "UTY", "KDM5D", "EIF1AY")  # Classic sex-marker genes
 
 dirBaseline <- file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/DE_age_sex")
 dirDreamA <- file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/DE_optionA_dream")
@@ -32,11 +32,11 @@ check_dir <- function(dir_path, fdr_col, logfc_col, pattern) {
   out[order(out$analysis_unit, out$gene), c("analysis_unit", "gene", "logFC", "FDR_or_adjP")]
 }
 
-cat("=== 基线edgeR(无批次校正)的Sex系数结果 ===\n")
+cat("=== Sex coefficient results of baseline edgeR (no batch correction) ===\n")
 res_baseline <- check_dir(dirBaseline, "FDR", "logFC", "_Sex_results\\.csv$")
 print(res_baseline, row.names = FALSE)
 
-cat("\n=== 方案A(dream混合模型)的Sex系数结果 ===\n")
+cat("\n=== Sex coefficient results of Option A (dream mixed model) ===\n")
 res_dreamA <- check_dir(dirDreamA, "adj.P.Val", "logFC", "_Sex_results\\.csv$")
 print(res_dreamA, row.names = FALSE)
 
@@ -45,7 +45,7 @@ dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 write.csv(res_baseline, file.path(out_dir, "sex_marker_baseline.csv"), row.names = FALSE)
 write.csv(res_dreamA, file.path(out_dir, "sex_marker_dreamA.csv"), row.names = FALSE)
 
-# gender ~ exp_names 混杂检查(对照age的R^2=0.956)
+# gender ~ exp_names confounding check (compare age R^2=0.956)
 raw <- readRDS(file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/pseudobulk/pseudobulk_all.rds"))
 dm_all <- raw$donor_meta[["Whole_PBMC"]]
 dm_known <- dm_all[dm_all$gender %in% c("F", "M"), ]
@@ -53,7 +53,7 @@ dm_known$gender_bin <- as.numeric(factor(dm_known$gender))
 aov_fit <- aov(gender_bin ~ factor(exp_names), data = dm_known)
 ss <- summary(aov_fit)[[1]][, "Sum Sq"]
 r2_batch_gender <- ss[1] / sum(ss)
-cat(sprintf("\n=== gender~exp_names混杂检查 ===\ngender被批次解释的R^2 = %.4f (对照: age被批次解释的R^2 = 0.956)\n", r2_batch_gender))
+cat(sprintf("\n=== gender~exp_names confounding check ===\nR^2 of gender explained by batch = %.4f (reference: R^2 of age explained by batch = 0.956)\n", r2_batch_gender))
 writeLines(sprintf("gender~exp_names R^2 = %.4f", r2_batch_gender), file.path(out_dir, "gender_batch_confounding_check.txt"))
 
-cat("\n完成。\n")
+cat("\nDone.\n")

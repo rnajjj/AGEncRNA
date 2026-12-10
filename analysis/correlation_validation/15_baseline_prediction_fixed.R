@@ -1,22 +1,22 @@
-# 第15步：13号脚本baseline的修复版。14号脚本已证实原始设计是artifact——50个高度
-# 互相关的Hallmark通路特征在n=16-58下正则化不够，岭回归实际是在重建一个低维的
-# "捐献者整体状态"共享信号，不分mRNA/lncRNA，随机基因也能跑出同样离谱的高R²。
+# Step 15: fixed version of the script 13 baseline. Script 14 confirmed that the original design is an artifact -- 50 highly
+# intercorrelated Hallmark pathway features are under-regularized at n=16-58, and ridge regression is in fact reconstructing a low-dimensional
+# shared "overall donor state" signal, regardless of mRNA/lncRNA; random genes can also yield the same absurdly high R².
 #
-# 修复：
-#   1. 特征降维：对50个通路打分矩阵做PCA，只留前K个主成分(K跟着每个单元的捐献者数
-#      动态调整，K=min(10, floor(n_donors/4))，强制模型自由度远小于n，不再依赖50个
-#      冗余特征)。
-#   2. 抬高正则化下限：LAMBDA_GRID下限从0.1提到1，避免嵌套CV选出接近不正则化的解。
-#   3. **真实目标 vs 随机基因负对照绑定在同一次运行里**，不再分两个独立脚本，直接
-#      对比两组R²分布(Wilcoxon检验)，只有真实目标显著跑赢负对照才算有证据价值。
+# Fixes:
+#   1. Feature dimensionality reduction: run PCA on the 50-pathway score matrix and keep only the first K principal components (K adapts to each unit's number of donors
+#      dynamically, K=min(10, floor(n_donors/4)), forcing the model's degrees of freedom to be far smaller than n, no longer relying on 50
+#      redundant features).
+#   2. Raise the regularization lower bound: raise the LAMBDA_GRID lower bound from 0.1 to 1, to avoid nested CV selecting a nearly unregularized solution.
+#   3. **Bind the real targets and the random-gene negative control in the same run**, no longer as two independent scripts, directly
+#      comparing the two R² distributions (Wilcoxon test); only when the real targets significantly outperform the negative control does it count as evidence of value.
 #
-# 目标基因清单复用13号脚本已选定的50个(baseline_target_gene_selection.csv，按
-# 最佳单pair强度选，非n_pathways_robust)。负对照：每个单元独立随机抽30个mRNA基因
-# (从通路打分背景池剔除，保证不出现在X里)。
+# The target gene list reuses the 50 already selected by script 13 (baseline_target_gene_selection.csv, selected by
+# best single-pair strength, not n_pathways_robust). Negative control: in each unit independently draw 30 random mRNA genes
+# (removed from the pathway-scoring background pool, guaranteeing they do not appear in X).
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 suppressPackageStartupMessages({
   library(msigdbr)
@@ -38,7 +38,7 @@ write_progress <- function(msg) {
       file = PROGRESS_FILE, append = TRUE)
 }
 cat("", file = PROGRESS_FILE)
-write_progress("脚本启动")
+write_progress("Script started")
 
 ridge_beta <- function(Xs, ys, lambda) {
   p <- ncol(Xs)
@@ -94,7 +94,7 @@ score_pathways <- function(resid_mat, mrna_genes, pathway_list) {
   score_mat
 }
 pca_reduce <- function(score_mat, max_pc) {
-  # score_mat: pathway x donor -> PCA跨donor做，取前K个主成分当新特征(donor x K)
+  # score_mat: pathway x donor -> PCA is done across donors, taking the first K principal components as new features (donor x K)
   n_donors <- ncol(score_mat)
   k <- max(2, min(max_pc, floor(n_donors / 4)))
   pr <- prcomp(t(score_mat), center = TRUE, scale. = TRUE)
@@ -143,7 +143,7 @@ for (u_i in seq_along(units)) {
 
   if (length(targets_here) == 0 && length(negctrl_here) == 0) next
 
-  mrna_genes_bg <- setdiff(mrna_genes_full, negctrl_here)  # 负对照基因不进X
+  mrna_genes_bg <- setdiff(mrna_genes_full, negctrl_here)  # negative-control genes are not included in X
   score_mat <- score_pathways(resid_mat, mrna_genes_bg, pathway_list)
   X_pc <- pca_reduce(score_mat, MAX_PC)
   donors <- rownames(X_pc)
@@ -156,7 +156,7 @@ for (u_i in seq_along(units)) {
     y <- resid_mat[g, donors]
     all_results[[length(all_results) + 1]] <- run_one(X_pc, y, "negctrl_random_mRNA", g, u)
   }
-  write_progress(sprintf("完成单元 %d/%d: %s (真实目标%d个, 负对照%d个, K=%d个主成分)",
+  write_progress(sprintf("Finished unit %d/%d: %s (real targets %d, negative controls %d, K=%d principal components)",
                           u_i, length(units), u, length(targets_here), length(negctrl_here), ncol(X_pc)))
 }
 
@@ -168,23 +168,23 @@ real_r2 <- result_tbl$real_r2[result_tbl$group == "real_lncRNA_target"]
 neg_r2 <- result_tbl$real_r2[result_tbl$group == "negctrl_random_mRNA"]
 wilcox_p <- tryCatch(wilcox.test(real_r2, neg_r2)$p.value, error = function(e) NA)
 
-write_progress("全部完成")
+write_progress("All done")
 
 summary_txt <- file.path(out_dir, "baseline_prediction_fixed_summary_readable.txt")
 sink(summary_txt, split = TRUE)
-cat("=== Baseline预测实验(修复版：PCA降维+抬高正则化下限+真实目标vs负对照同批对比) ===\n\n")
-cat(sprintf("真实lncRNA目标: %d个组合 | 负对照随机mRNA: %d个组合\n\n", length(real_r2), length(neg_r2)))
-cat("真实目标 real_r2 分布:\n"); print(summary(real_r2))
-cat("\n负对照 real_r2 分布:\n"); print(summary(neg_r2))
-cat(sprintf("\nWilcoxon检验(真实目标 vs 负对照 real_r2分布是否有差异): p=%.4e\n", wilcox_p))
-cat(sprintf("真实目标 real_r2>0.3 比例: %.1f%%  |  负对照 real_r2>0.3 比例: %.1f%%\n",
+cat("=== Baseline prediction experiment (fixed version: PCA dimensionality reduction + raised regularization lower bound + real targets vs negative control compared in the same batch) ===\n\n")
+cat(sprintf("Real lncRNA targets: %d combinations | negative-control random mRNAs: %d combinations\n\n", length(real_r2), length(neg_r2)))
+cat("Real-target real_r2 distribution:\n"); print(summary(real_r2))
+cat("\nNegative-control real_r2 distribution:\n"); print(summary(neg_r2))
+cat(sprintf("\nWilcoxon test (whether the real_r2 distributions of real targets vs negative control differ): p=%.4e\n", wilcox_p))
+cat(sprintf("Real-target real_r2>0.3 fraction: %.1f%%  |  negative-control real_r2>0.3 fraction: %.1f%%\n",
             100*mean(real_r2>0.3), 100*mean(neg_r2>0.3)))
-cat(sprintf("真实目标 FDR<0.05 比例: %.1f%%  |  负对照 FDR<0.05 比例: %.1f%%\n",
+cat(sprintf("Real-target FDR<0.05 fraction: %.1f%%  |  negative-control FDR<0.05 fraction: %.1f%%\n",
             100*mean(result_tbl$FDR[result_tbl$group=="real_lncRNA_target"]<0.05),
             100*mean(result_tbl$FDR[result_tbl$group=="negctrl_random_mRNA"]<0.05)))
 real_tbl <- result_tbl[result_tbl$group == "real_lncRNA_target", ]
 real_tbl <- real_tbl[order(-real_tbl$real_r2), ]
-cat("\n=== 真实目标R²最高的前20个组合 ===\n")
+cat("\n=== Top 20 combinations by real-target R² ===\n")
 print(head(real_tbl, 20), row.names = FALSE)
-cat("\n完成。\n")
+cat("\nDone.\n")
 sink()

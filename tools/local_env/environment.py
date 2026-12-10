@@ -14,7 +14,7 @@ import time
 import urllib.request
 
 ENV_DIR = Path(__file__).resolve().parent
-WORKSPACE = Path(os.environ["AGENCRNA_ROOT"]).resolve()  # 原始工作区
+WORKSPACE = Path(os.environ["AGENCRNA_ROOT"]).resolve()  # original workspace
 RUNTIME = ENV_DIR / "runtime"
 LOGS = ENV_DIR / "logs"
 MYSQL_HOME = RUNTIME / "mysql-8.4.11-winx64"

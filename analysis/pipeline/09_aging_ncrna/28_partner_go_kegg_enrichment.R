@@ -1,14 +1,14 @@
-# 阶段8 ncRNA专项分析第3步(b)：候选ncRNA伙伴mRNA基因集的GO/KEGG富集分析(ORA)。
-# 对27号脚本产出的每个候选ncRNA的Top200伙伴mRNA基因集，用clusterProfiler::enrichGO(BP)
-# 和enrichKEGG做超几何检验(ORA)。背景基因(universe)=该分析单元edgeR filterByExpr后
-# 保留的protein_coding基因(与27号脚本计算mRNA背景池的方式一致，非默认全基因组背景)。
-# 报告阈值FDR<0.25，与24号脚本(camera/Hallmark)保持一致的探索性阈值。
-# 基因ID统一映射到ENTREZID(clusterProfiler::bitr, org.Hs.eg.db)，未能映射的基因按
-# bitr默认行为丢弃(常见现象，非错误)。
+# Stage 8 ncRNA-focused analysis, step 3(b): GO/KEGG enrichment analysis (ORA) of candidate ncRNA partner mRNA gene sets.
+# For the Top200 partner mRNA gene set of each candidate ncRNA produced by script 27, run a hypergeometric test (ORA) with clusterProfiler::enrichGO(BP)
+# and enrichKEGG. Background genes (universe) = genes retained in that analysis unit after edgeR filterByExpr,
+# of type protein_coding (same way as script 27 computes the mRNA background pool, not the default whole-genome background).
+# Reporting threshold FDR<0.25, an exploratory threshold kept consistent with script 24 (camera/Hallmark).
+# Gene IDs are uniformly mapped to ENTREZID (clusterProfiler::bitr, org.Hs.eg.db); genes that cannot be mapped are dropped following
+# bitr default behavior (common, not an error).
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 suppressPackageStartupMessages({
   library(edgeR)
@@ -34,7 +34,7 @@ colnames(map_symbol)[1] <- "query_gene"
 map_ensg <- suppressMessages(bitr(protein_coding_genes[is_ensg_pc], fromType = "ENSEMBL", toType = "ENTREZID", OrgDb = org.Hs.eg.db))
 colnames(map_ensg)[1] <- "query_gene"
 gene_entrez_map <- unique(rbind(map_symbol, map_ensg))
-cat("protein_coding基因映射到ENTREZID成功:", nrow(gene_entrez_map), "/", length(protein_coding_genes), "\n\n")
+cat("protein_coding genes successfully mapped to ENTREZID:", nrow(gene_entrez_map), "/", length(protein_coding_genes), "\n\n")
 
 raw <- readRDS(file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/pseudobulk/pseudobulk_all.rds"))
 pseudobulk_list <- raw$pseudobulk
@@ -102,7 +102,7 @@ for (f in partner_files) {
                                                n_partner_mRNA = nrow(sub), n_partner_entrez_mapped = length(partner_entrez),
                                                n_GO_BP_sig_fdr025 = n_go_sig, n_KEGG_sig_fdr025 = n_kegg_sig)
   }
-  cat(sprintf("[完成] %s: 已跑完该亚型全部候选ncRNA的GO/KEGG富集(背景基因%d个)\n", u, length(bg_entrez)))
+  cat(sprintf("[done] %s: GO/KEGG enrichment finished for all candidate ncRNAs of this subtype (%d background genes)\n", u, length(bg_entrez)))
 }
 
 master_tbl <- do.call(rbind, master_rows)
@@ -118,8 +118,8 @@ if (length(all_kegg_hits) > 0) {
   write.csv(kegg_tbl, file.path(out_dir, "KEGG_hits_fdr025.csv"), row.names = FALSE)
 }
 
-cat("\n=== 候选ncRNA伙伴基因GO/KEGG富集汇总(按GO显著通路数排序，前20) ===\n")
+cat("\n=== Summary of GO/KEGG enrichment of candidate ncRNA partner genes (sorted by number of significant GO terms, top 20) ===\n")
 print(head(master_tbl, 20), row.names = FALSE)
-cat("\nGO BP FDR<0.25命中的候选ncRNA数:", length(all_go_hits), "/", nrow(master_tbl), "\n")
-cat("KEGG FDR<0.25命中的候选ncRNA数:", length(all_kegg_hits), "/", nrow(master_tbl), "\n")
-cat("\n完成。\n")
+cat("\nGO BP FDR<0.25 hit candidate ncRNA count:", length(all_go_hits), "/", nrow(master_tbl), "\n")
+cat("KEGG FDR<0.25 hit candidate ncRNA count:", length(all_kegg_hits), "/", nrow(master_tbl), "\n")
+cat("\nDone.\n")

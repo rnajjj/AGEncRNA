@@ -1,13 +1,13 @@
-# 探索性通路富集(用户明确要求跳过零假设诊断，先看信号)。
-# 主分析用limma::camera(显式校正基因间相关性，比fgsea的competitive test更保守)，
-# fgsea仅用于可视化排序图，不作为判断依据。
-# 排序统计量用批次固定效应模型(19号脚本)Age系数的t值(logFC/sqrt(1/F)近似，直接用edgeR的F统计量方向)。
-# 基因集：MSigDB Hallmark(50个，检验负担小，通路特异性高于GO BP)。
-# 结果性质：探索性，未做零假设/置换检验验证，需在报告中明确标注。
+# Exploratory pathway enrichment (the user explicitly asked to skip the null diagnostics and look at the signal first).
+# The main analysis uses limma::camera (explicitly corrects for inter-gene correlation; more conservative than the competitive test of fgsea),
+# fgsea is used only for ranked visualization plots, not as a basis for judgment.
+# The ranking statistic is the t value of the Age coefficient from the batch fixed-effect model (script 19) (approximated as logFC/sqrt(1/F), using the direction of edgeR's F statistic directly).
+# Gene sets: MSigDB Hallmark (50 sets; small testing burden, higher pathway specificity than GO BP).
+# Nature of results: exploratory, not validated by null/permutation tests; must be clearly labeled in the report.
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 suppressPackageStartupMessages({
   library(limma)
@@ -22,13 +22,13 @@ dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
 FOCUS_UNITS <- c("Whole_PBMC", "CD14_monocyte", "Naive_CD4_T_cell", "Naive_B_cell")
 
-# Hallmark基因集(human, symbol)
+# Hallmark gene sets (human, symbol)
 hallmark <- msigdbr(species = "Homo sapiens", category = "H")
 hallmark_list <- split(hallmark$gene_symbol, hallmark$gs_name)
-cat("Hallmark基因集数:", length(hallmark_list), "\n\n")
+cat("Number of Hallmark gene sets:", length(hallmark_list), "\n\n")
 
-# camera需要基因表达矩阵(logCPM)+design矩阵+对比列，不是直接用t值列表；
-# 用edgeR的y$counts重建voom风格的logCPM，配合原design做camera检验。
+# camera needs a gene expression matrix (logCPM) + design matrix + contrast column, not a list of t values directly;
+# rebuild a voom-style logCPM from edgeR's y$counts and run the camera test with the original design.
 raw <- readRDS(file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/pseudobulk/pseudobulk_all.rds"))
 pseudobulk_list <- raw$pseudobulk
 donor_meta_list <- raw$donor_meta
@@ -55,9 +55,9 @@ for (tag in FOCUS_UNITS) {
   y <- calcNormFactors(y, method = "TMM")
   logcpm <- cpm(y, log = TRUE)
 
-  # 基因ID映射：行名混用symbol和ENSG，camera按symbol匹配gene set，ENSG形式的行天然匹配不上(忽略)
+  # Gene ID mapping: row names mix symbols and ENSG; camera matches gene sets by symbol, so ENSG-style rows naturally fail to match (ignored)
   idx <- ids2indices(hallmark_list, rownames(logcpm))
-  idx <- idx[sapply(idx, length) >= 5]  # 基因集里实际测到的基因数太少的跳过
+  idx <- idx[sapply(idx, length) >= 5]  # Skip gene sets with too few genes actually measured
 
   age_col <- grep("^age_c$", colnames(design), value = TRUE)
   cam <- camera(logcpm, idx, design, contrast = age_col)
@@ -67,20 +67,20 @@ for (tag in FOCUS_UNITS) {
   write.csv(cam, file.path(out_dir, paste0(tag, "_camera_hallmark.csv")), row.names = FALSE)
   all_camera[[tag]] <- cam[, c("analysis_unit","pathway","NGenes","Direction","PValue","FDR")]
 
-  cat(sprintf("[%s] 测试了%d个Hallmark通路, FDR<0.25的通路数=%d\n", u, nrow(cam), sum(cam$FDR < 0.25)))
+  cat(sprintf("[%s] Tested %d Hallmark pathways, number of pathways with FDR<0.25=%d\n", u, nrow(cam), sum(cam$FDR < 0.25)))
 }
 
 combined <- do.call(rbind, all_camera)
 combined <- combined[order(combined$analysis_unit, combined$PValue), ]
 write.csv(combined, file.path(out_dir, "camera_hallmark_all_units.csv"), row.names = FALSE)
 
-cat("\n=== 各亚型FDR<0.25的Hallmark通路(探索性阈值) ===\n")
+cat("\n=== Hallmark pathways with FDR<0.25 per subtype (exploratory threshold) ===\n")
 print(combined[combined$FDR < 0.25, ], row.names = FALSE)
 
-cat("\n=== 各亚型排名前5的通路(不论是否显著) ===\n")
+cat("\n=== Top 5 ranked pathways per subtype (regardless of significance) ===\n")
 for (u in unique(combined$analysis_unit)) {
   cat("\n--", u, "--\n")
   print(head(combined[combined$analysis_unit == u, ], 5), row.names = FALSE)
 }
 
-cat("\n完成。\n")
+cat("\nDone.\n")

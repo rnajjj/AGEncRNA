@@ -37,7 +37,7 @@ suffix = '-' + args.round if args.round else ''
 if args.native_tmp and (args.label!='linux' or os.name=='nt' or args.resume_move):
     parser.error('--native-tmp requires a fresh Linux run')
 test_root = Path(tempfile.mkdtemp(prefix='agencrna-sqlite-relocation-')) if args.native_tmp else ROOT/'local_env/runtime/sqlite-relocation'
-container = test_root/f'{args.label} 迁移测试{suffix}'
+container = test_root/f'{args.label} \u8fc1\u79fb\u6d4b\u8bd5{suffix}'
 moved = container.with_name(container.name+' moved')
 if not args.resume_move and (container.exists() or moved.exists()):
     raise SystemExit('Relocation test refuses existing output paths.')

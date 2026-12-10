@@ -77,7 +77,7 @@ def stage():
     shutil.copy2(TOOLS/'expression.js',TARGET/'static/js/expression.js')
     readme = TARGET/'README.md'
     text = readme.read_text(encoding='utf-8').replace('1.0.0','1.1.0')
-    text = text.replace('表达矩阵未提供时保留原有不可用说明。', '表达查询已覆盖全部 43459 个基因及 607079 个细胞，RNA/data 双精度数值按基因无损压缩在同一 SQLite 文件中。零表达隐式保存；图表采用当前页面已加载的细胞。')
+    text = text.replace('\u8868\u8fbe\u77e9\u9635\u672a\u63d0\u4f9b\u65f6\u4fdd\u7559\u539f\u6709\u4e0d\u53ef\u7528\u8bf4\u660e\u3002', 'Expression queries now cover all 43459 genes and 607079 cells; RNA/data double-precision values are losslessly compressed per gene in the same SQLite file. Zero expression is stored implicitly; charts use the cells currently loaded on the page.')
     readme.write_text(text,encoding='utf-8')
     (TARGET/'docs/verification.md').write_text('# v1.1.0 verification\n\nExpression validation is in data/expression-report.json. The baseline v1.0.0 test report applies only to the original payload; see the separately generated v1.1.0 validation report for updated checks.\n',encoding='utf-8')
     audit('Staged v1.1.0 from verified v1.0.0 payload; independent expression API and all-cells/donor panels; original sites untouched.')

@@ -1,9 +1,9 @@
-# 汇总表：细胞类型/基因数量/捐献者数/细胞数量(标注偏少的)/p<0.1与p<0.05的实际数量vs理论零假设数量。
-# 细胞数量口径：该亚型里实际进入批次固定效应模型的捐献者(性别已知+该亚型细胞数>=20)所贡献的细胞总数之和。
+# Summary table: cell type/number of genes/number of donors/number of cells (flag low counts)/actual vs theoretical null counts for p<0.1 and p<0.05.
+# Cell count definition: total cells contributed by the donors that actually entered the batch fixed-effect model for that subtype (sex known + subtype cell count>=20).
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 raw <- readRDS(file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/pseudobulk/pseudobulk_all.rds"))
 donor_meta_list <- raw$donor_meta
@@ -12,7 +12,7 @@ dir_path <- file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/DE_fixedeffect
 files <- list.files(dir_path, pattern = "_Age_results\\.csv$", full.names = TRUE)
 
 MIN_CELLS_PER_DONOR <- 20
-LOW_CELL_FLAG_THRESHOLD <- 5000  # 该亚型总细胞数低于此值标注为"偏少"
+LOW_CELL_FLAG_THRESHOLD <- 5000  # Subtypes with total cells below this value are flagged as "low"
 
 unit_name_map <- c(
   "CD14_monocyte" = "CD14 monocyte", "CD56dim_NK_cell" = "CD56dim NK cell",
@@ -39,19 +39,19 @@ for (f in files) {
   n_cells <- sum(dm_used$n_cells)
 
   rows[[tag]] <- data.frame(
-    细胞类型 = unit,
-    基因数量 = n_genes,
-    捐献者数 = n_donors,
-    细胞数量 = n_cells,
-    细胞数偏少 = ifelse(n_cells < LOW_CELL_FLAG_THRESHOLD, "是", ""),
-    p0.1_实际数量 = n_p01,
-    p0.1_理论零假设数量 = round(n_genes * 0.1, 0),
-    p0.05_实际数量 = n_p005,
-    p0.05_理论零假设数量 = round(n_genes * 0.05, 0)
+    cell_type = unit,
+    n_genes = n_genes,
+    n_donors = n_donors,
+    n_cells = n_cells,
+    low_cell_count = ifelse(n_cells < LOW_CELL_FLAG_THRESHOLD, "Yes", ""),
+    p0.1_observed_count = n_p01,
+    p0.1_expected_null_count = round(n_genes * 0.1, 0),
+    p0.05_observed_count = n_p005,
+    p0.05_expected_null_count = round(n_genes * 0.05, 0)
   )
 }
 
 out <- do.call(rbind, rows)
-out <- out[order(-out$细胞数量), ]
+out <- out[order(-out$n_cells), ]
 write.csv(out, file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/DE_fixedeffect_batch/final_summary_table.csv"), row.names = FALSE)
 print(out, row.names = FALSE)

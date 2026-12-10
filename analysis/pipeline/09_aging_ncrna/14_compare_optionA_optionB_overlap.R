@@ -1,15 +1,15 @@
-# 阶段8：方案A(dream混合模型) vs 方案B(批次子集阈值)显著基因的基因级别重叠核查。
-# 目的：数量对比之外，检验两种独立的批次校正方法是否挑出同一批基因，
-# 重叠度是判断"这些基因是否为稳健年龄信号"的关键证据，不能只看数量。
+# Stage 8: gene-level overlap check of significant genes between Option A (dream mixed model) and Option B (batch-subset threshold).
+# Purpose: beyond comparing counts, test whether the two independent batch-correction methods pick the same genes;
+# the degree of overlap is key evidence for judging whether "these genes are robust age signals"; counts alone are not enough.
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 library(dplyr)
 
 FDR_CUTOFF <- 0.05
-OPTIONB_THRESHOLD <- 10  # 主要对比阈值；5/10/15全部纳入输出供参考
+OPTIONB_THRESHOLD <- 10  # Main comparison threshold; 5/10/15 are all included in the output for reference
 
 dirA <- file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/DE_optionA_dream")
 dirB_base <- file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/DE_optionB_subset")
@@ -63,11 +63,11 @@ for (th in c(5, 10, 15)) {
 overlap_tbl <- do.call(rbind, overlap_rows)
 write.csv(overlap_tbl, file.path(out_dir, "optionA_vs_optionB_overlap.csv"), row.names = FALSE)
 
-cat("=== 方案A vs 方案B 重叠核查(全部阈值) ===\n")
+cat("=== Option A vs Option B overlap check (all thresholds) ===\n")
 print(overlap_tbl[, c("threshold","analysis_unit","n_sig_A","n_sig_B","n_overlap","jaccard","n_overlap_same_direction")], row.names = FALSE)
 
-cat("\n=== 主对比阈值(", OPTIONB_THRESHOLD, ")重点结果 ===\n", sep="")
+cat("\n=== Key results at the main comparison threshold (", OPTIONB_THRESHOLD, ") ===\n", sep="")
 main_tbl <- overlap_tbl[overlap_tbl$threshold == OPTIONB_THRESHOLD, ]
 print(main_tbl[, c("analysis_unit","n_sig_A","n_sig_B","n_overlap","jaccard","n_overlap_same_direction")], row.names = FALSE)
 
-cat("\n已保存到:", out_dir, "\n完成。\n")
+cat("\nSaved to:", out_dir, "\nDone.\n")

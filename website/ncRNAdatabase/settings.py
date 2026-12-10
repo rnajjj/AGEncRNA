@@ -20,7 +20,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
 
-# 所有敏感配置从环境变量读取，模板见 website/.env.example
+# All sensitive settings are read from environment variables; see the template at website/.env.example
 SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-change-me')
 
 DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true'
@@ -123,13 +123,13 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
 
-# 设置STATIC_URL，表示在URL中访问静态文件的前缀
+# Set STATIC_URL, the URL prefix used to access static files
 STATIC_URL = '/agencrna/static/'
 
-# 静态文件源目录；Docker 部署时可用 STATICFILES_DIR 覆盖
+# Static file source directory; can be overridden with STATICFILES_DIR for Docker deployments
 STATICFILES_DIRS = [os.environ.get('STATICFILES_DIR', str(BASE_DIR / 'static'))]
 
-# Whitenoise 静态文件收集目录
+# Whitenoise static file collection directory
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Default primary key field type

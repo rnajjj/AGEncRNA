@@ -1,16 +1,16 @@
-# 阶段6第一步：对4个大类各自选定的精细聚类结果，做CellTypist L3(71标签)逐细胞预测的
-# 簇级众数投票。复用rerun/celltypist_test/已经跑好的逐细胞L1/L2/L3预测(同一个baseline
-# 对象，barcode完全一致)，不需要重新跑CellTypist模型。
+# Stage 6 step 1: for the fine-clustering result selected for each of the 4 major lineages, take the cluster-level majority vote of
+# per-cell CellTypist L3 (71 labels) predictions. Reuses the per-cell L1/L2/L3 predictions already produced under rerun/celltypist_test/ (same baseline
+# object, barcodes fully identical), so the CellTypist model does not need to be re-run.
 #
-# 选定resolution(已与用户确认，2026-08-20)：
-#   T_cell: res=0.05 (14簇，沿用阶段5预演版验证过的粒度)
-#   Monocyte: res=0.02 (6簇，匹配AIFI L3已知约5-6个单核亚型)
-#   NK_cell: res=0.05 (7簇，子集未变，直接复用阶段1.5预演版聚类结果)
-#   B_cell: res=0.05 (7簇，子集未变，直接复用阶段1.5预演版聚类结果)
+# Selected resolution (confirmed with the user, 2026-08-20):
+#   T_cell: res=0.05 (14 clusters, keeping the granularity validated in the Stage 5 dry-run)
+#   Monocyte: res=0.02 (6 clusters, matching the ~5-6 monocyte subtypes known in AIFI L3)
+#   NK_cell: res=0.05 (7 clusters, subset unchanged, directly reusing the Stage 1.5 dry-run clustering result)
+#   B_cell: res=0.05 (7 clusters, subset unchanged, directly reusing the Stage 1.5 dry-run clustering result)
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 library(Seurat)
 library(dplyr)
@@ -24,10 +24,10 @@ lineages <- list(
   list(tag = "B_cell", path = file.path(PROJECT_ROOT, "rerun/02_clisi_theta_select/results/fine_clustering/B_cell/B_cell_clustered.rds"), res = "0.05")
 )
 
-cat("读取CellTypist逐细胞预测(复用rerun/celltypist_test/结果)...\n")
+cat("Reading CellTypist per-cell predictions (reusing rerun/celltypist_test/ results)...\n")
 ct_pred <- read.csv(file.path(PROJECT_ROOT, "rerun/celltypist_test/results/celltypist_predictions_per_cell.csv"), row.names = 1)
 ct_pred$barcode <- rownames(ct_pred)
-cat("CellTypist预测细胞数:", nrow(ct_pred), "\n\n")
+cat("CellTypist predicted cell count:", nrow(ct_pred), "\n\n")
 
 out_dir <- file.path(PROJECT_ROOT, "rerun/07_fine_annotation/results")
 all_summaries <- list()
@@ -35,19 +35,19 @@ all_summaries <- list()
 for (lin in lineages) {
   t1 <- Sys.time()
   cat("============================================================\n")
-  cat("大类:", lin$tag, "\n")
+  cat("Major lineage:", lin$tag, "\n")
   obj <- readRDS(lin$path)
   res_col <- paste0("RNA_snn_res.", lin$res)
   cluster_meta <- data.frame(
     barcode = rownames(obj@meta.data),
     cluster = obj@meta.data[[res_col]]
   )
-  cat("细胞数:", nrow(cluster_meta), "，簇数:", length(unique(cluster_meta$cluster)), "\n")
+  cat("Cell count:", nrow(cluster_meta), ", cluster count:", length(unique(cluster_meta$cluster)), "\n")
   rm(obj); gc()
 
   merged <- merge(cluster_meta, ct_pred[, c("barcode", "celltypist_L3", "celltypist_L3_conf",
                                              "celltypist_L2", "celltypist_L1")], by = "barcode")
-  cat("合并后细胞数:", nrow(merged), "\n")
+  cat("Cell count after merging:", nrow(merged), "\n")
 
   cluster_summary <- merged %>%
     group_by(cluster) %>%
@@ -68,13 +68,13 @@ for (lin in lineages) {
   print(as.data.frame(cluster_summary), row.names = FALSE)
   all_summaries[[lin$tag]] <- cluster_summary
 
-  cat("本大类用时:", format(Sys.time() - t1), "\n\n")
+  cat("Elapsed for this lineage:", format(Sys.time() - t1), "\n\n")
 }
 
 combined <- do.call(rbind, all_summaries)
 write.csv(combined, file.path(out_dir, "all_lineages_L3_majority_vote.csv"), row.names = FALSE)
 
-cat("\n低置信度簇(众数占比<70%，共", sum(!combined$confident), "个，需marker/SingleR复核):\n")
+cat("\nLow-confidence clusters (majority share <70%,", sum(!combined$confident), "in total, need marker/SingleR review):\n")
 print(combined[!combined$confident, c("lineage", "cluster", "n_cells", "celltypist_majority_L3", "celltypist_majority_L3_frac", "celltypist_L3_mean_conf")])
 
-cat("\n全部完成，总用时:", format(Sys.time() - t0), "\n")
+cat("\nAll done, total elapsed:", format(Sys.time() - t0), "\n")

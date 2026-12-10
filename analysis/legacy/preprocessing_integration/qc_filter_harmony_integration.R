@@ -1,24 +1,24 @@
 
 
-# 加载需要的包
+# Load required packages
 library(Seurat)
 library(ggplot2)
 library(Matrix)
 library(dplyr)
 library(ggplot2)
 
-#自动注释细胞类型工具
+#Automatic cell type annotation tool
 library(SingleR)
 library(celldex)
 
-#注释基因类型，标注非编码RNA
+#Annotate gene types, labeling non-coding RNAs
 library(biomaRt)
-#去除双细胞
+#Remove doublets
 library(DoubletFinder)
 
-# 进度条
+# Progress bar
 library(progressr)
-# 数据整合
+# Data integration
 library(harmony)
 
 library(svglite)
@@ -26,38 +26,38 @@ library(svglite)
 seurat_obj <- readRDS("/root/union2/tezheng/objzhushiwanbi_geneanno1_50new11.rds")
 
 ####################################################################################################################################################
-# 1 去除数量不足的raw样本
-# 用于存储细胞数量少于1500的样本路径，要删除少于1500的raw样本
+# 1 Remove raw samples with too few cells
+# Used to store paths of samples with fewer than 1500 cells; raw samples with fewer than 1500 cells are to be deleted
 low_cell_samples <- c()
 
-# 遍历每个数据目录
+# Loop over each data directory
 for (dir in data_dir) {
-  # 加载数据
+  # Load data
   data <- Read10X(data.dir = dir)
   
-  # 计算细胞数量
+  # Count cells
   n_cells <- ncol(data)
   
-  # 如果细胞数量少于1500，记录样本路径
+  # If the cell count is below 1500, record the sample path
   if (n_cells < 1500) {
     low_cell_samples <- c(low_cell_samples, dir)
-    cat("样本路径:", dir, "细胞数量:", n_cells, "\n")
+    cat("Sample path:", dir, "Cell count:", n_cells, "\n")
   }
 }
 
-# 输出所有细胞数量少于2000的样本路径
+# Output the paths of all samples with fewer than 2000 cells
 if (length(low_cell_samples) > 0) {
-  cat("\n以下样本的细胞数量少于1500：\n")
+  cat("\nThe following samples have fewer than 1500 cells:\n")
   print(low_cell_samples)
 } else {
-  cat("\n所有样本的细胞数量均大于或等于1500。\n")
+  cat("\nAll samples have 1500 or more cells.\n")
 }
 
 
 ####################################################################################################################################################
-# 2 准备创建对象并进行初步过滤raw样本的初始信息
+# 2 Prepare to create objects and do preliminary filtering of the initial information of raw samples
 
-# 21样本
+# 21 samples
 data_dir1 <- c("/root/database2/result1/2/09/SRR13911909/outs/filtered_feature_bc_matrix",
               "/root/database2/result1/2/10/SRR13911910/outs/filtered_feature_bc_matrix",
               
@@ -84,7 +84,7 @@ data_dir1 <- c("/root/database2/result1/2/09/SRR13911909/outs/filtered_feature_b
               "/root/database2/result1/26/28/SRR24783228/outs/filtered_feature_bc_matrix",
               "/root/database2/result1/26/17/SRR24783217/outs/filtered_feature_bc_matrix"
 )
-# 20 样本
+# 20 samples
 data_dir2 <- c("/root/database2/result1/27/08/SRR27227508/outs/filtered_feature_bc_matrix",
               "/root/database2/result1/27/06/SRR27227506/outs/filtered_feature_bc_matrix",
               "/root/database2/result1/27/04/SRR27227504/outs/filtered_feature_bc_matrix",
@@ -114,7 +114,7 @@ data_dir2 <- c("/root/database2/result1/27/08/SRR27227508/outs/filtered_feature_
               "/root/database2/result1/53/29/SRR21935029/outs/filtered_feature_bc_matrix",
               "/root/database2/result1/53/31/SRR21935031/outs/filtered_feature_bc_matrix"
 )
-# 19 样本
+# 19 samples
 data_dir3 <- c("/root/database2/result1/60/L001/sc5p_v2_hs_PBMC_10k_5gex_S1_L001/outs/filtered_feature_bc_matrix",
                     "/root/database2/result1/60/L002/sc5p_v2_hs_PBMC_10k_5gex_S1_L002/outs/filtered_feature_bc_matrix",
                     
@@ -140,7 +140,7 @@ data_dir3 <- c("/root/database2/result1/60/L001/sc5p_v2_hs_PBMC_10k_5gex_S1_L001
                     
                     "/root/database2/result1/78/26new/SRR30150126/outs/filtered_feature_bc_matrix"
 )
-# 9 样本
+# 9 samples
 data_dir4 <- c(
   "/root/database2/result1/85/22new/ERR8978422/outs/filtered_feature_bc_matrix",
   
@@ -154,7 +154,7 @@ data_dir4 <- c(
   "/root/database2/result1/99/34/SRR15319934/outs/filtered_feature_bc_matrix",
   "/root/database2/result1/99/33/SRR15319933/outs/filtered_feature_bc_matrix"
 )
-# 13 样本
+# 13 samples
 data_dir5 <- c("/root/database2/result1/105/934/SRR29319934/outs/filtered_feature_bc_matrix",
               "/root/database2/result1/105/933/SRR29319933/outs/filtered_feature_bc_matrix",
               
@@ -177,7 +177,7 @@ data_dir5 <- c("/root/database2/result1/105/934/SRR29319934/outs/filtered_featur
               "/root/database2/result1/109/92/SRR21728292/outs/filtered_feature_bc_matrix"
               
 )
-# 22 样本
+# 22 samples
 data_dir6 <- c("/root/database2/result1/110/53/SRR23698453/outs/filtered_feature_bc_matrix",
                     "/root/database2/result1/110/52/SRR23698452/outs/filtered_feature_bc_matrix",
 #                    "/root/database2/result1/110/69/SRR23698369/outs/filtered_feature_bc_matrix",
@@ -206,7 +206,7 @@ data_dir6 <- c("/root/database2/result1/110/53/SRR23698453/outs/filtered_feature
                     "/root/database2/result1/110/267/SRR23698267/outs/filtered_feature_bc_matrix"
                     
 ) 
-# 17样本
+# 17 samples
 data_dir7 <- c(
   "/root/database2/result1/110/263/SRR23698263/outs/filtered_feature_bc_matrix",
   "/root/database2/result1/110/262/SRR23698262/outs/filtered_feature_bc_matrix",
@@ -222,11 +222,11 @@ data_dir7 <- c(
   "/root/database2/result1/110/319/SRR23698319/outs/filtered_feature_bc_matrix",
   "/root/database2/result1/110/318/SRR23698318/outs/filtered_feature_bc_matrix"
 )
-# 总共121样本
+# 121 samples in total
 data_dir <- c(data_dir1,data_dir2,data_dir3,data_dir4,data_dir5,data_dir6,data_dir7)
 
 
-# 第1批整合
+# Batch 1 integration
 sample_names <- c("SRR13911909","SRR13911910","SRR28637332","SRR28637338","SRR29761105","SRR29761104","SRR29761103","SRR29761102","SRR29761101","SRR29761100",
                   "SRR29761099","SRR29761082","SRR29761081","SRR28353035","SRR28353039","SRR24783234","SRR24783233","SRR24783232","SRR24783231","SRR24783228",
                   "SRR24783217",
@@ -356,33 +356,33 @@ agegroup <- c("4","4","4","5","4","4","3","4","3","3",
 
 
 ###############################################################################################################
-# 3. 导入数据并创建Seurat对象，同时保留样本标识符
-# 创建一个空的列表用于存储各样本的Seurat对象
+# 3. Import data and create Seurat objects while keeping sample identifiers
+# Create an empty list to store the Seurat object of each sample
 scRNAlist <- list()
 
-# 循环创建对象
+# Create objects in a loop
 for (i in 1:length(data_dir)) {
-  message("\nProcessing: \n", data_dir[i])            # 继续删除不能使用的数据
+  message("\nProcessing: \n", data_dir[i])            # Continue removing unusable data
   
-  # 标志变量，用于控制是否跳过当前样本
+  # Flag variable controlling whether to skip the current sample
   skip_sample <- FALSE
   
-  # 尝试捕获 Read10X 的错误
+  # Try to catch Read10X errors
   counts <- tryCatch(
     {
-      Read10X(data.dir = data_dir[i])  # 把所有内容用10X方式读取
+      Read10X(data.dir = data_dir[i])  # Read everything in 10X format
     },
     error = function(e) {
       message("\n!!!\nError in Read10X for sample: ", data_dir[i], "\nError message: ", e$message, "\nSkipping this sample.\n")
-      skip_sample <<- TRUE  # 设置标志变量为 TRUE
+      skip_sample <<- TRUE  # Set the flag variable to TRUE
       return(NULL)
     }
   )
   
-  # 如果 skip_sample 为 TRUE，跳过当前样本
+  # If skip_sample is TRUE, skip the current sample
   if (skip_sample) next
   
-  # 检查 counts 矩阵的完整性
+  # Check the integrity of the counts matrix
   if (is.null(rownames(counts)) || is.null(colnames(counts))) {
     message("\n!!!\nCounts matrix is missing rownames or colnames for sample: ", data_dir[i], "\nSkipping this sample.\n")
     next
@@ -390,57 +390,57 @@ for (i in 1:length(data_dir)) {
   
   message("Number of cells: ", ncol(counts), "\n")
   
-  # 尝试创建 Seurat 对象
+  # Try to create the Seurat object
   scRNAlist[[i]] <- tryCatch(
     {
       CreateSeuratObject(counts = counts, min.cells = 3, min.features = 200)
     },
     error = function(e) {
       message("\n!!!\nError in CreateSeuratObject for sample: ", data_dir[i], "\nError message: ", e$message, "\nSkipping this sample.\n")
-      skip_sample <<- TRUE  # 设置标志变量为 TRUE
+      skip_sample <<- TRUE  # Set the flag variable to TRUE
       return(NULL)
     }
   )
   
-  # 如果 skip_sample 为 TRUE，跳过当前样本
+  # If skip_sample is TRUE, skip the current sample
   if (skip_sample) next
   
   message("Number of cells after filtering: ", ncol(scRNAlist[[i]]), "\n")
   
-  # 如果细胞数量为 0，跳过当前样本
+  # If the cell count is 0, skip the current sample
   if (ncol(scRNAlist[[i]]) == 0) {
     message("\n!!!\nError: Number of cells is 0. Skipping sample: ", data_dir[i], "\n")
     next
   }
   
-  # 如果细胞数量少于 500，输出警告信息
+  # If the cell count is below 500, print a warning
   if (ncol(scRNAlist[[i]]) < 500) {
     message("\n!!!\nNumber of cells is less than 500. The sample is ", data_dir[i], "\n")
   }
   
-  # 添加样本标识符到 metadata
+  # Add the sample identifier to metadata
   scRNAlist[[i]]$sample_names <- sample_names[i]
-  scRNAlist[[i]]$exp_names <- exp_names[i]  # 添加样本信息，用于后续批次效应校正
+  scRNAlist[[i]]$exp_names <- exp_names[i]  # Add sample information for subsequent batch-effect correction
   scRNAlist[[i]]$age <- age[i]
   scRNAlist[[i]]$gender <- gender[i]
-  scRNAlist[[i]]$personid <- personid[i]  # 第5批使用了这个，才想起来
+  scRNAlist[[i]]$personid <- personid[i]  # Batch 5 used this; I only remembered it then
   scRNAlist[[i]]$agegroup <- agegroup[i]
   
-  # 计算线粒体基因百分比
+  # Compute mitochondrial gene percentage
   scRNAlist[[i]][["percent.mt"]] <- PercentageFeatureSet(scRNAlist[[i]], pattern = "^MT-")
   
-  # 过滤线粒体比例
-  scRNAlist[[i]] <- subset(scRNAlist[[i]], subset = percent.mt < 15)  # 按20 15 10 3种比例过滤
+  # Filter by mitochondrial percentage
+  scRNAlist[[i]] <- subset(scRNAlist[[i]], subset = percent.mt < 15)  # Filtered at 3 thresholds: 20, 15, 10
   
   message("Number of filtered (percent.mt) cells: ", ncol(scRNAlist[[i]]), "\n")
   
-  # 如果过滤后细胞数量为 0，跳过当前样本
+  # If the cell count is 0 after filtering, skip the current sample
   if (ncol(scRNAlist[[i]]) == 0) {
     message("\n!!!\nError: Number of filtered (percent.mt) cells is 0. Skipping sample: ", data_dir[i], "\n")
     next
   }
   
-  # 如果过滤后细胞数量少于 500，输出警告信息
+  # If the cell count is below 500 after filtering, print a warning
   if (ncol(scRNAlist[[i]]) < 500) {
     message("\n!!!\nNumber of filtered (percent.mt) cells is less than 500. The sample is ", data_dir[i], "\n")
   }
@@ -448,11 +448,11 @@ for (i in 1:length(data_dir)) {
 
 
 #####################################################################################################################################
-# 4. 使用 DoubletFinder 过滤双细胞
-# 针对第3批次的合并，由于有很多小数据集，所以有些计算不能成功，所以需要列表中一个一个地跑，如果不成功就修改n_neighbors参数
-# 启用进度条
+# 4. Filter doublets using DoubletFinder
+# For merging batch 3, many datasets are small, so some computations fail; run them one by one in the list, and change the n_neighbors parameter if one fails
+# Enable the progress bar
 handlers(global = TRUE)
-# 创建列表存储过滤后数据
+# Create a list to store the filtered data
 scRNAlist_filtered <- list()
 
 with_progress({
@@ -483,37 +483,37 @@ with_progress({
     print(paste("Max possible npcs:", max_npcs))
     print(paste("npcs to use:", npcs_to_use))
     
-    # 判断有效主成分数量：计算每个主成分的标准差，选择主成分的标准差大于1的个数
+    # Determine the number of effective PCs: compute the standard deviation of each PC and count those with standard deviation > 1
     pca_stdev <- scRNAlist[[i]]@reductions$pca@stdev
-    num_effective_pcs <- sum(pca_stdev > 1)  # 标准差大于1的主成分数量
+    num_effective_pcs <- sum(pca_stdev > 1)  # Number of PCs with standard deviation > 1
     
-    # 如果有效主成分少于10个，则设置实际主成分数量
+    # If fewer than 10 effective PCs, set the actual number of PCs accordingly
     num_pcs_to_use <- min(num_effective_pcs, 10)
     
-    # 确保 UMAP 使用的主成分数量至少为 2————竟然还有主成分小于2的？？？
+    # Make sure UMAP uses at least 2 PCs -- is it even possible to have fewer than 2 PCs???
     num_pcs_to_use <- max(num_pcs_to_use, 2)
     
-    # 根据有效主成分数量调整 FindNeighbors 和 UMAP 中使用的维度数
+    # Adjust the dimensions used in FindNeighbors and UMAP according to the number of effective PCs
     scRNAlist[[i]] <- FindNeighbors(scRNAlist[[i]], dims = 1:num_pcs_to_use)
     scRNAlist[[i]] <- FindClusters(scRNAlist[[i]], resolution = 0.4)
     
-    # 运行 UMAP 降维以便进行可视化，帮助观察聚类和双细胞检测结果
+    # Run UMAP dimensionality reduction for visualization, to help inspect clustering and doublet detection results
     scRNAlist[[i]] <- RunUMAP(scRNAlist[[i]], dims = 1:num_pcs_to_use)
     
-    # 步骤 1: 选择最优 pK 值，通过扫描多个 pK 参数来计算不同条件下的双细胞检测指标
+    # Step 1: Select the optimal pK value by scanning multiple pK parameters to compute doublet detection metrics under different conditions
     sweep.res.list <- paramSweep(scRNAlist[[i]], PCs = 1:num_pcs_to_use, sct = FALSE)
     
-    # 使用 summarizeSweep 汇总扫描结果，得到不同 pK 值下的双细胞检测统计指
+    # Use summarizeSweep to summarize the sweep results and obtain doublet detection statistics for different pK values
     sweep.stats <- summarizeSweep(sweep.res.list, GT = FALSE)
     
-    # 从扫描统计中选择 BCmetric 指标的最大值对应的 pK 值作为最佳 pK
-    bcmvn <- find.pK(sweep.stats)    #显示NULL是正常的
+    # Select the pK value with the maximum BCmetric from the sweep statistics as the optimal pK
+    bcmvn <- find.pK(sweep.stats)    #A NULL display is normal
     pk_optimal <- as.numeric(bcmvn[which.max(bcmvn$BCmetric), "pK"])  
     
-    # 步骤 2: 估算双细胞数量，依据期望的双细胞比例计算样本中的预期双细胞数量  
+    # Step 2: Estimate the number of doublets, computing the expected number of doublets in the sample from the expected doublet rate  
     nExp_poi <- round(doublet_rate * ncol(scRNAlist[[i]]))
     
-    # 步骤 3: 使用 DoubletFinder 识别双细胞，根据 pN 和最佳 pK 值检测双细胞
+    # Step 3: Identify doublets with DoubletFinder, based on pN and the optimal pK
     scRNAlist[[i]] <- doubletFinder(    
       scRNAlist[[i]], PCs = 1:num_pcs_to_use, pN = 0.25, pK = pk_optimal, 
       nExp = nExp_poi, reuse.pANN = FALSE, sct = FALSE
@@ -534,11 +534,11 @@ with_progress({
 
 
 #####################################################################################################################################
-# 4. 使用 DoubletFinder 过滤双细胞
-# 针对第3批次的合并，由于有很多小数据集，所以有些计算不能成功，所以需要列表中一个一个地跑，如果不成功就修改n_neighbors参数
-# 启用进度条
+# 4. Filter doublets using DoubletFinder
+# For merging batch 3, many datasets are small, so some computations fail; run them one by one in the list, and change the n_neighbors parameter if one fails
+# Enable the progress bar
 handlers(global = TRUE)
-# 创建列表存储过滤后数据
+# Create a list to store the filtered data
 scRNAlist_filtered <- list()
 
 with_progress({
@@ -556,37 +556,37 @@ with_progress({
     
     scRNAlist[[i]] <- RunPCA(scRNAlist[[i]])
     
-    # 判断有效主成分数量：计算每个主成分的标准差，选择主成分的标准差大于1的个数
+    # Determine the number of effective PCs: compute the standard deviation of each PC and count those with standard deviation > 1
     pca_stdev <- scRNAlist[[i]]@reductions$pca@stdev
-    num_effective_pcs <- sum(pca_stdev > 1)  # 标准差大于1的主成分数量
+    num_effective_pcs <- sum(pca_stdev > 1)  # Number of PCs with standard deviation > 1
     
-    # 如果有效主成分少于10个，则设置实际主成分数量
+    # If fewer than 10 effective PCs, set the actual number of PCs accordingly
     num_pcs_to_use <- min(num_effective_pcs, 10)
     
-    # 确保 UMAP 使用的主成分数量至少为 2————竟然还有主成分小于2的？？？
+    # Make sure UMAP uses at least 2 PCs -- is it even possible to have fewer than 2 PCs???
     num_pcs_to_use <- max(num_pcs_to_use, 2)
     
-    # 根据有效主成分数量调整 FindNeighbors 和 UMAP 中使用的维度数
+    # Adjust the dimensions used in FindNeighbors and UMAP according to the number of effective PCs
     scRNAlist[[i]] <- FindNeighbors(scRNAlist[[i]], dims = 1:num_pcs_to_use)
     scRNAlist[[i]] <- FindClusters(scRNAlist[[i]], resolution = 0.4)
     
-    # 运行 UMAP 降维以便进行可视化，帮助观察聚类和双细胞检测结果
+    # Run UMAP dimensionality reduction for visualization, to help inspect clustering and doublet detection results
     scRNAlist[[i]] <- RunUMAP(scRNAlist[[i]], dims = 1:num_pcs_to_use)
     
-    # 步骤 1: 选择最优 pK 值，通过扫描多个 pK 参数来计算不同条件下的双细胞检测指标
+    # Step 1: Select the optimal pK value by scanning multiple pK parameters to compute doublet detection metrics under different conditions
     sweep.res.list <- paramSweep(scRNAlist[[i]], PCs = 1:num_pcs_to_use, sct = FALSE)
     
-    # 使用 summarizeSweep 汇总扫描结果，得到不同 pK 值下的双细胞检测统计指
+    # Use summarizeSweep to summarize the sweep results and obtain doublet detection statistics for different pK values
     sweep.stats <- summarizeSweep(sweep.res.list, GT = FALSE)
     
-    # 从扫描统计中选择 BCmetric 指标的最大值对应的 pK 值作为最佳 pK
-    bcmvn <- find.pK(sweep.stats)    #显示NULL是正常的
+    # Select the pK value with the maximum BCmetric from the sweep statistics as the optimal pK
+    bcmvn <- find.pK(sweep.stats)    #A NULL display is normal
     pk_optimal <- as.numeric(bcmvn[which.max(bcmvn$BCmetric), "pK"])  
     
-    # 步骤 2: 估算双细胞数量，依据期望的双细胞比例计算样本中的预期双细胞数量  
+    # Step 2: Estimate the number of doublets, computing the expected number of doublets in the sample from the expected doublet rate  
     nExp_poi <- round(doublet_rate * ncol(scRNAlist[[i]]))
     
-    # 步骤 3: 使用 DoubletFinder 识别双细胞，根据 pN 和最佳 pK 值检测双细胞
+    # Step 3: Identify doublets with DoubletFinder, based on pN and the optimal pK
     scRNAlist[[i]] <- doubletFinder(    
       scRNAlist[[i]], PCs = 1:num_pcs_to_use, pN = 0.25, pK = pk_optimal, 
       nExp = nExp_poi, reuse.pANN = FALSE, sct = FALSE
@@ -604,85 +604,85 @@ with_progress({
   }
 })
 
-# 这一步之后务必先保存数据，然后再尝试不同的合并方法
+# After this step, be sure to save the data first, then try different merging methods
 # saveRDS(scRNAlist_filtered, file = "/root/union2/gao_biao_zhun_20250105scRNAlist_filtered.rds")
 
 
 ###########################################################################################################################
-# 5. harmony  全部数据进行整合
+# 5. Harmony  integrate all data
 
-# 合并所有样本————将过滤后的 全部 样本合并成一个 Seurat 对象，并通过添加标识符区分每个样本的细胞来源。
+# Merge all samples -- merge all filtered samples into one Seurat object, adding identifiers to distinguish the source of each cell.
 seurat_obj <- merge(
-  scRNAlist_filtered[[1]],  # 第一个样本
-  y = scRNAlist_filtered[-1],  # 剩余样本
-  add.cell.ids = sample_names  # 为每个样本的细胞添加标识符，来源于 sample_names 样本名称
+  scRNAlist_filtered[[1]],  # First sample
+  y = scRNAlist_filtered[-1],  # Remaining samples
+  add.cell.ids = sample_names  # Add an identifier to the cells of each sample, taken from the sample_names sample names
 )
 
-# 这一步之后务必先保存数据，然后再尝试不同的合并方法
+# After this step, be sure to save the data first, then try different merging methods
 saveRDS(seurat_obj, file = "/root/union2/gao_biao_zhun_20250105seurat_obj.rds")
 
-# 添加批次信息————将每个样本的批次信息（exp_names）提取并添加到 Seurat 对象的元数据batch中，供后续的批次效应校正使用。
+# Add batch information -- extract the batch information (exp_names) of each sample and add it to the Seurat object metadata as batch, for later batch-effect correction.
 seurat_obj$batch <- unlist(lapply(scRNAlist_filtered, function(x) unique(x$exp_names)))
 
 seurat_obj <- JoinLayers(seurat_obj)
 
-# 数据预处理————对细胞的基因表达数据进行归一化处理，将表达值标准化为相对值，以消除测序深度的影响。
+# Data preprocessing -- normalize the gene expression data, scaling expression values to relative values to remove the effect of sequencing depth.
 seurat_obj <- NormalizeData(seurat_obj)
 
-# 更适合处理批次效应的标准化方法
+# A normalization method better suited to handling batch effects
 # seurat_obj <- SCTransform(seurat_obj, vars.to.regress = c("percent.mt", "nCount_RNA", "nFeature_RNA"), verbose = FALSE)
 
 
-# 选取高变量基因————识别具有最高变异性的基因（高可变基因），这些基因通常驱动主要的生物学差异。
+# Select highly variable genes -- identify the genes with the highest variability (highly variable genes), which usually drive the main biological differences.
 seurat_obj <- FindVariableFeatures(seurat_obj)
 
 seurat_obj <- FindVariableFeatures(seurat_obj, selection.method = "vst", nfeatures = 3000)
 
-# 数据缩放————对数据进行缩放，将基因表达值调整到相同的尺度，以便进行 PCA 和其他下游分析。
+# Data scaling -- scale the data so gene expression values are on the same scale, for PCA and other downstream analyses.
 seurat_obj <- ScaleData(seurat_obj)
 
-# 主成分分析————对高可变基因进行主成分分析 (PCA)，降维并提取主要的变异信息，供后续批次校正和降维可视化使用。
+# Principal component analysis -- run PCA on the highly variable genes to reduce dimensionality and extract the main variation, for later batch correction and dimensionality-reduction visualization.
 seurat_obj <- RunPCA(seurat_obj, features = VariableFeatures(object = seurat_obj))
 
-# 使用 Harmony 进行整合————使用PCA结果进行整合
+# Integrate with Harmony -- integrate using the PCA results
 seurat_obj <- RunHarmony(seurat_obj, group.by.vars = "batch")
-# 功能：在 PCA 的低维空间中使用 Harmony 校正批次效应，将不同批次的相同细胞类型对齐。————这个batch是————exp_names
+# Function: correct batch effects in the PCA low-dimensional space using Harmony, aligning the same cell types across batches. -- this batch is -- exp_names
 
 ElbowPlot(seurat_obj, ndims = 50) 
 
 
-# 保存整合完的结果，进行多参数实验
+# Save the integrated result, to run experiments with multiple parameters
 saveRDS(seurat_obj, file = "/root/union2/20250106harmony.rds")  
 
-# 基于 Harmony 的低维嵌入计算细胞之间的邻近关系    50  80  100 130  160  200                
+# Compute neighbor relationships between cells based on the Harmony low-dimensional embedding    50  80  100 130  160  200                
 seurat_obj <- FindNeighbors(seurat_obj, reduction = "harmony", dims = 1:10, k.param = 50)
-# 功能：将主成分减少到 10，并将邻居数量设置为 50
+# Function: reduce the PCs to 10 and set the number of neighbors to 50
 
-# 对细胞进行聚类分析       梯度实验  1 2 3 3 4 5
-seurat_obj <- FindClusters(seurat_obj, resolution = 1)      # FindClusters 的默认聚类算法是 Louvain 算法 
-# 功能：按照细胞的相似性将它们分配到不同的簇（resolution 控制聚类粒度）  
+# Cluster the cells       gradient experiment  1 2 3 3 4 5
+seurat_obj <- FindClusters(seurat_obj, resolution = 1)      # The default clustering algorithm of FindClusters is the Louvain algorithm 
+# Function: assign cells to different clusters by similarity (resolution controls clustering granularity)  
 
 
 seurat_obj <- RunUMAP(seurat_obj, reduction = "harmony", dims = 1:10)
-# 功能：使用前 10 个主成分重新运行 UMAP
+# Function: rerun UMAP using the first 10 PCs
 
 
 
-# 可视化——————升级ggplot2后再尝试
-# 功能：生成 UMAP 可视化图，按批次（batch）查看整合效果。理想情况下，批次标签之间应该没有明显分离。 DimPlot(seurat_obj2, reduction = "umap", group.by = "batch")
+# Visualization -- try again after upgrading ggplot2
+# Function: generate a UMAP plot colored by batch to assess integration. Ideally there should be no obvious separation between batch labels. DimPlot(seurat_obj2, reduction = "umap", group.by = "batch")
 DimPlot(seurat_obj, reduction = "umap", group.by = "celltype1")
 
 DimPlot(seurat_obj, reduction = "umap", group.by = "batch")
 
-# 功能：生成 UMAP 可视化图，按聚类结果（seurat_clusters）查看细胞类型的分布。理想情况下，不同细胞类型应该自然分开。
-# 同时我想要细胞按照不同的样本来源采取不同的颜色，以便我判断是否整合成功
+# Function: generate a UMAP plot colored by clustering result (seurat_clusters) to view the distribution of cell types. Ideally different cell types separate naturally.
+# I also want cells colored by sample of origin, to judge whether integration succeeded
 DimPlot(seurat_obj, reduction = "umap", group.by = "seurat_clusters",label = TRUE, pt.size = 0.5)
 
-# 保存整合后的 Seurat 对象————保存初步整合的对象  1个new是第一次没有对标准差筛选的整合，2个new是对标准差筛选》1的
-# 每次整合的降维（PCA）、聚类（FindClusters）和降维可视化（UMAP）步骤的结果仅用于该次分析。
-saveRDS(seurat_obj, file = "/root/union/newnewnewperson_3.rds")  # X 为第几次整合
+# Save the integrated Seurat object -- save the preliminary integrated object. One "new" means the first integration without standard-deviation filtering; two "new" means filtering for standard deviation >1
+# The dimensionality reduction (PCA), clustering (FindClusters) and visualization (UMAP) results of each integration are used only for that analysis.
+saveRDS(seurat_obj, file = "/root/union/newnewnewperson_3.rds")  # X is the integration round number
 
-# 保存整个工作空间
+# Save the entire workspace
 save.image(file = "/root/union/12152015newnewfor3.RData")
 
 

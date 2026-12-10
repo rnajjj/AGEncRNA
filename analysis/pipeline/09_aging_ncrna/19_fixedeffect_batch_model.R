@@ -1,22 +1,22 @@
-# 阶段8第2步(专家意见修订版)：批次固定效应主模型，替代此前的方案A(dream随机效应)
-# 和方案B(批次子集丢弃)。
-# 模型：表达量 ~ age_centered + Sex + exp_names(批次固定效应)，用全部合格捐献者。
-# 数学上等价于用"批次内部中心化年龄"做回归(专家1的age_within思路)：
-# 批次固定效应吸收每个批次的截距差异，年龄系数只由批次内部的年龄变异决定，
-# 批次内部年龄方差为0的捐献者不贡献年龄斜率信息，但不被人为剔除样本(区别于方案B)。
-# edgeR核心算法(TMM/tagwise dispersion/glmQLFit)均为确定性计算，无随机优化，
-# 不需要像dream()那样做双跑确定性测试。
+# Stage 8 step 2 (revised per expert opinion): main model with batch fixed effects, replacing the earlier Option A (dream random effects)
+# and Option B (batch-subset dropping).
+# Model: expression ~ age_centered + Sex + exp_names (batch fixed effect), using all qualifying donors.
+# Mathematically equivalent to regressing on "within-batch centered age" (expert 1's age_within idea):
+# the batch fixed effects absorb each batch's intercept difference, so the age coefficient is determined only by within-batch age variation,
+# donors in batches with zero within-batch age variance contribute no age-slope information but are not artificially removed (unlike Option B).
+# The core edgeR algorithms (TMM/tagwise dispersion/glmQLFit) are all deterministic with no random optimization,
+# so no double-run determinism test like the one for dream() is needed.
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 library(edgeR)
 library(dplyr)
 
 MIN_DONORS <- 10
 MIN_CELLS_PER_DONOR <- 20
-MIN_RESIDUAL_DF <- 5  # 残差自由度低于此值，模型不可靠，跳过
+MIN_RESIDUAL_DF <- 5  # If residual degrees of freedom fall below this value, the model is unreliable; skip
 
 raw <- readRDS(file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/pseudobulk/pseudobulk_all.rds"))
 pseudobulk_list <- raw$pseudobulk
@@ -35,13 +35,13 @@ for (u in units) {
   keep <- dm$gender %in% c("F", "M") & dm$n_cells >= MIN_CELLS_PER_DONOR
   dm2 <- dm[keep, ]
   n_batches <- length(unique(dm2$exp_names))
-  residual_df <- nrow(dm2) - (n_batches - 1) - 1 - 1 - 1  # 减去批次哑变量、Sex、Age、截距
+  residual_df <- nrow(dm2) - (n_batches - 1) - 1 - 1 - 1  # Subtract batch dummies, Sex, Age, intercept
 
   if (nrow(dm2) < MIN_DONORS || residual_df < MIN_RESIDUAL_DF) {
-    cat(sprintf("[跳过] %s: 合格捐献者%d个, 涉及批次%d个, 残差df=%d(需要>=%d)\n",
+    cat(sprintf("[Skipped] %s: %d qualifying donors, %d batches involved, residual df=%d (need >=%d)\n",
                 u, nrow(dm2), n_batches, residual_df, MIN_RESIDUAL_DF))
     skip_rows[[u]] <- data.frame(analysis_unit = u, n_donors = nrow(dm2), n_batches = n_batches,
-                                  residual_df = residual_df, reason = "样本量或残差自由度不足")
+                                  residual_df = residual_df, reason = "Insufficient sample size or residual degrees of freedom")
     next
   }
 
@@ -76,7 +76,7 @@ for (u in units) {
   n_sig_age <- sum(tt_age$FDR < 0.05)
   n_sig_sex <- sum(tt_sex$FDR < 0.05)
 
-  cat(sprintf("[完成] %s: %d个捐献者(%d个批次,残差df=%d), %d个基因, Age显著(FDR<0.05)=%d(%.2f%%), Sex显著=%d\n",
+  cat(sprintf("[Done] %s: %d donors (%d batches, residual df=%d), %d genes, Age significant (FDR<0.05)=%d(%.2f%%), Sex significant=%d\n",
               u, nrow(dm2), n_batches, residual_df, nrow(y), n_sig_age, 100*n_sig_age/nrow(y), n_sig_sex))
 
   summary_rows[[u]] <- data.frame(analysis_unit = u, n_donors = nrow(dm2), n_batches = n_batches,
@@ -95,6 +95,6 @@ if (length(skip_rows) > 0) {
   write.csv(skip_tbl, file.path(out_dir, "fixedeffect_skipped_units.csv"), row.names = FALSE)
 }
 
-cat("\n=== 批次固定效应主模型汇总 ===\n")
+cat("\n=== Batch fixed-effect main model summary ===\n")
 print(summary_tbl, row.names = FALSE)
-cat("\n完成。\n")
+cat("\nDone.\n")

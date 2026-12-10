@@ -1,50 +1,50 @@
-# 给final_ncRNA_candidate_summary/FDR0.05_GO_KEGG_enrichment/下全部文件补充"ncRNA_biotype"列，
-# 标注每条记录对应的ncRNA具体种类(lincRNA/antisense/miRNA/snoRNA等)。
-# biotype来源：25号脚本产出的gene_biotype_annotation_full.csv(EnsDb.Hsapiens.v86注释)。
-# 逐候选的_GO_BP_full.csv/_KEGG_full.csv文件本身不含基因名列(每个文件本来就只对应一个
-# 候选ncRNA)，从文件名解析出细胞类型+基因名，再查表补一列(整列同一个值)；
-# 3个汇总文件(本身有ncRNA_gene列)按基因名直接匹配补列。
+# Add an "ncRNA_biotype" column to all files under final_ncRNA_candidate_summary/FDR0.05_GO_KEGG_enrichment/,
+# annotating the specific type of ncRNA for each record (lincRNA/antisense/miRNA/snoRNA, etc.).
+# biotype source: gene_biotype_annotation_full.csv produced by script 25 (EnsDb.Hsapiens.v86 annotation).
+# The per-candidate _GO_BP_full.csv/_KEGG_full.csv files themselves contain no gene name column (each file corresponds to exactly one
+# candidate ncRNA); the cell type + gene name are parsed from the file name, then a column is added by lookup (the whole column has the same value);
+# the 3 summary files (which have an ncRNA_gene column themselves) are matched directly by gene name to add the column.
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 annot <- read.csv(file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/ncRNA_annotation/gene_biotype_annotation_full.csv"))
 biotype_map <- setNames(annot$gene_biotype, annot$query_gene)
 
 enrich_dir <- file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/final_ncRNA_candidate_summary/FDR0.05_GO_KEGG_enrichment")
 
-cand005 <- read.csv(file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/final_ncRNA_candidate_summary/FDR0.05_ncRNA基因清单.csv"),
+cand005 <- read.csv(file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/final_ncRNA_candidate_summary/FDR0.05_ncRNA\u57fa\u56e0\u6e05\u5355.csv"),
                      check.names = FALSE, fileEncoding = "UTF-8")
-ncrna_genes <- unique(cand005[["ncRNA基因"]])
+ncrna_genes <- unique(cand005[["ncRNA\u57fa\u56e0"]])
 
-# 用文件名(unit_tag + 基因名)反查该文件对应的ncRNA基因名：按ncrna_genes里最长匹配的基因名
-# 从文件名尾部识别(避免基因名本身含下划线时误切)
+# Look up the ncRNA gene name for a file from its file name (unit_tag + gene name): by the longest matching gene name in ncrna_genes,
+# identified from the end of the file name (to avoid mis-cutting when the gene name itself contains an underscore)
 all_files <- list.files(enrich_dir, pattern = "_(GO_BP|KEGG)_full\\.csv$", full.names = TRUE)
 
 n_updated <- 0
 for (f in all_files) {
   base <- basename(f)
   stub <- sub("_(GO_BP|KEGG)_full\\.csv$", "", base)
-  # 在候选基因名里找哪个是这个文件名的后缀
+  # Among the candidate gene names, find the one that is the suffix of this file name
   matched_gene <- ncrna_genes[sapply(ncrna_genes, function(g) {
     gtag <- gsub("[^A-Za-z0-9.-]+", "_", g)
     endsWith(stub, gtag)
   })]
   if (length(matched_gene) == 0) {
-    cat("[警告，未匹配到基因名]", base, "\n")
+    cat("[warning, gene name not matched]", base, "\n")
     next
   }
-  matched_gene <- matched_gene[which.max(nchar(matched_gene))]  # 多个匹配时取最长的(更精确)
+  matched_gene <- matched_gene[which.max(nchar(matched_gene))]  # when several match, take the longest (more precise)
 
   df <- read.csv(f, check.names = FALSE)
   df$ncRNA_biotype <- ifelse(matched_gene %in% names(biotype_map), biotype_map[[matched_gene]], NA)
   write.csv(df, f, row.names = FALSE)
   n_updated <- n_updated + 1
 }
-cat("逐候选文件已更新:", n_updated, "/", length(all_files), "\n\n")
+cat("Per-candidate files updated:", n_updated, "/", length(all_files), "\n\n")
 
-# 3个汇总文件
+# The 3 summary files
 summary_files <- c("FDR0.05_GO_KEGG_enrichment_summary.csv", "FDR0.05_GO_BP_hits_fdr025.csv", "FDR0.05_KEGG_hits_fdr025.csv")
 for (fn in summary_files) {
   path <- file.path(enrich_dir, fn)
@@ -52,9 +52,9 @@ for (fn in summary_files) {
   df <- read.csv(path, check.names = FALSE)
   df$ncRNA_biotype <- biotype_map[df$ncRNA_gene]
   write.csv(df, path, row.names = FALSE)
-  cat("已更新:", fn, "\n")
+  cat("Updated:", fn, "\n")
 }
 
-cat("\n=== 19个候选ncRNA的biotype分布 ===\n")
+cat("\n=== biotype distribution of the 19 candidate ncRNAs ===\n")
 print(table(biotype_map[ncrna_genes]))
-cat("\n完成。\n")
+cat("\nDone.\n")

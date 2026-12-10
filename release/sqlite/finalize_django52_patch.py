@@ -31,18 +31,18 @@ snapshot['PATCH_ZIP'] = sha(archive)
 head = hashlib.sha256(json.dumps(snapshot,sort_keys=True).encode()).hexdigest()
 result = {'status':'PASS','base_zip_sha256':'41623c259c69c1efebd377d1dba2020f8102a06155daad2126c6d075eed6f058','head_snapshot':head,'snapshot':snapshot,'patch_bytes':archive.stat().st_size,'changed_payload':changed,'scientific_data_unchanged':True,'unit_tests':31,'browser_checks':{name:len(reports[name]['checks']) for name in ['browser','english-browser']},'linux_offline_relocation':True,'remote_patch_applied':False}
 (OUT/'delivery.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
-prompt = f'''# Django 升级独立复核 prompt
+prompt = f'''# Django upgrade independent review prompt
 
-请在新 Codex 对话只读审核本次 v1.1.0 → v1.1.1 离线补丁，不修改文件、不启动额外 agent。根目录不是 Git 仓库，以下为固定工件快照，不是虚构提交。
+Please review this v1.1.0 → v1.1.1 offline patch read-only in a new Codex conversation, without modifying files or launching extra agents. The root directory is not a Git repository; the following are fixed artifact snapshots, not fabricated commits.
 
-- BASE ZIP SHA256：{result['base_zip_sha256']}
-- HEAD 工件快照 SHA256：{head}
-- 具体文件 SHA256、变更清单及验证结果：`local_env/django52-upgrade/delivery.json`。
-- 实际补丁 ZIP SHA256：{sha(archive)}。
+- BASE ZIP SHA256: {result['base_zip_sha256']}
+- HEAD artifact snapshot SHA256: {head}
+- Specific file SHA256s, change list and verification results: `local_env/django52-upgrade/delivery.json`.
+- Actual patch ZIP SHA256: {sha(archive)}.
 
-先核对快照，再审核 apply_upgrade_patch.py、build_django52_patch.py、对应安装器测试，以及 upgrade-v1.1.1.md。重点：拒绝错误基线/坏分片/路径越界/已有目标，完整复制与原子发布，不复制运行时密钥，不改旧版本；锁定离线依赖及新环境选择；数据库与应用是否字节不变；远端命令是否保留旧服务与回退路径。测试：31 项单元/页面回归、表达浏览器、英文浏览器、实际 ZIP 的 Linux 离线安装与移动后重启。
+First verify the snapshots, then review apply_upgrade_patch.py, build_django52_patch.py, the corresponding installer tests, and upgrade-v1.1.1.md. Focus on: rejecting wrong baselines/bad shards/path escapes/existing targets, complete copying and atomic publishing, not copying runtime secrets, not changing old versions; pinned offline dependencies and new environment selection; whether the database and application are byte-identical; whether the remote commands preserve the old service and the rollback path. Tests: 31 unit/page regressions, the expression browser, the English browser, and Linux offline installation of the actual ZIP and restart after relocation.
 
-复核日志中的早期失败和修正，不把本地验证当成服务器升级完成。不要从头重审旧科学分析；若发现跨模块影响则追查具体依赖。输出按严重性排序的问题、证据路径和遗漏验证；无问题也明确实际审核范围。独立审核尚待用户在新对话执行。
+Review the early failures and corrections in the logs; do not treat local verification as completion of the server upgrade. Do not re-review the old scientific analyses from scratch; if cross-module effects are found, trace the specific dependencies. Output issues ordered by severity, evidence paths and missing verification; even with no issues, state the actual review scope clearly. The independent review is still to be run by the user in a new conversation.
 '''
 (ROOT/'deployment/linux-container/review-django52-patch.md').write_text(prompt,encoding='utf-8')
 print(json.dumps({k:v for k,v in result.items() if k not in ['snapshot','changed_payload']},indent=2))

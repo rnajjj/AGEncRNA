@@ -1,9 +1,9 @@
-# 阶段8 第1步：按Sub_cell_type统计人均细胞数/捐献者覆盖情况，
-# 作为后续pseudobulk建模是否可靠的诊断依据（不用于提前排除任何亚型）。
+# Stage 8 step 1: per Sub_cell_type, count cells per donor / donor coverage,
+# as a diagnostic for whether downstream pseudobulk modeling is reliable (not used to exclude any subtype in advance).
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 library(dplyr)
 
@@ -13,27 +13,27 @@ rm(obj); gc()
 
 md$age <- as.numeric(md$age)
 
-cat("原始细胞总数:", nrow(md), "\n")
+cat("Total raw cells:", nrow(md), "\n")
 
-# 剔除技术性细胞，不进入下游分析
+# Remove technical cells; they do not enter downstream analysis
 md <- md[md$Cell_Type_L1 != "Unclassified_technical", ]
-cat("剔除Unclassified_technical后:", nrow(md), "\n")
+cat("After removing Unclassified_technical:", nrow(md), "\n")
 
-# 用Sub_cell_type为空的情况(pDC/Platelet/Progenitor/RBC未做细分)时，退回用Cell_Type_L1
+# When Sub_cell_type is empty (pDC/Platelet/Progenitor/RBC not subdivided), fall back to Cell_Type_L1
 md$analysis_unit <- ifelse(is.na(md$Sub_cell_type) | md$Sub_cell_type == "",
                             as.character(md$Cell_Type_L1),
                             as.character(md$Sub_cell_type))
 
-# 性别异常值处理提示（None不参与协变量统计，但先看看有多少）
-cat("\n=== gender分布(全体) ===\n")
+# Note on gender outliers (None is not used in covariate statistics, but check how many there are first)
+cat("\n=== gender distribution (all donors) ===\n")
 print(table(md$gender, useNA = "ifany"))
 
-# --- 每个亚型 x 捐献者 的细胞数 ---
+# --- Cells per subtype x donor ---
 per_donor <- md %>%
   group_by(analysis_unit, personid) %>%
   summarise(n_cells = n(), age = dplyr::first(age), gender = dplyr::first(gender), .groups = "drop")
 
-# --- 每个亚型汇总 ---
+# --- Summary per subtype ---
 coverage <- per_donor %>%
   group_by(analysis_unit) %>%
   summarise(
@@ -56,7 +56,7 @@ coverage <- per_donor %>%
 write.csv(coverage, file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/subtype_donor_coverage.csv"), row.names = FALSE)
 write.csv(per_donor, file.path(PROJECT_ROOT, "rerun/09_aging_ncRNA/results/subtype_per_donor_cellcounts.csv"), row.names = FALSE)
 
-cat("\n=== 各亚型捐献者覆盖诊断表 ===\n")
+cat("\n=== Donor coverage diagnostic table per subtype ===\n")
 print(as.data.frame(coverage), row.names = FALSE)
 
-cat("\n完成。\n")
+cat("\nDone.\n")

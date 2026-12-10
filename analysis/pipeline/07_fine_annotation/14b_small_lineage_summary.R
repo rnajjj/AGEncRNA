@@ -1,6 +1,6 @@
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 library(dplyr)
 library(tidyr)
@@ -15,5 +15,5 @@ own_markers <- list(
 )
 contam_markers <- c("CD3D", "CD3E", "MS4A1", "CD79A", "KLRD1", "NKG7", "CD14", "FCGR3A", "CD1C", "CLEC9A")
 
-# 需要cluster size；从dotplot本身拿不到，用pct.exp反推不了，改为读取原rds meta统计
+# Cluster size is needed; it cannot be obtained from the dotplot itself nor back-derived from pct.exp, so read the original rds meta and tabulate instead
 EOF_placeholder <- TRUE

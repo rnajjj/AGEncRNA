@@ -1,10 +1,10 @@
-# 目的：阶段4。按阶段3最终确定的Cell_Type_L1(8类)拆分成独立对象，供阶段5各大类内部
-# 重新聚类使用。大类数比阶段1.5预演版少一个(9->8)，因为Unclassified_technical已消化、
-# Basophil/Mast已改判为Progenitor cell。
+# Purpose: Stage 4. Split into separate objects by the final Cell_Type_L1 from Stage 3 (8 classes), for use in the within-lineage
+# re-clustering of Stage 5. One fewer major lineage than the Stage 1.5 dry-run (9->8), because Unclassified_technical has been absorbed and
+# Basophil/Mast has been reassigned to Progenitor cell.
 
-# 数据根目录（原始工作区，含 rds 与 results/）由环境变量 AGENCRNA_ROOT 指定，见 configs/paths.example.env
+# Data root (original workspace with the rds files and results/) is set by the AGENCRNA_ROOT environment variable; see configs/paths.example.env
 PROJECT_ROOT <- Sys.getenv("AGENCRNA_ROOT")
-if (!nzchar(PROJECT_ROOT)) stop("请先设置环境变量 AGENCRNA_ROOT")
+if (!nzchar(PROJECT_ROOT)) stop("Please set the AGENCRNA_ROOT environment variable first")
 
 library(Seurat)
 
@@ -13,12 +13,12 @@ in_path <- file.path(PROJECT_ROOT, "rerun/04_coarse_annotation/results/coarse_an
 out_dir <- file.path(PROJECT_ROOT, "rerun/05_lineage_subsetting/results")
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
-cat("读取阶段3产出:", format(Sys.time()), "\n")
+cat("Reading Stage 3 output:", format(Sys.time()), "\n")
 seurat_obj <- readRDS(in_path)
-cat("读取完成，用时:", format(Sys.time() - t0), "，细胞数:", ncol(seurat_obj), "\n")
+cat("Read complete, elapsed:", format(Sys.time() - t0), ", cells:", ncol(seurat_obj), "\n")
 
 lineages <- unique(seurat_obj$Cell_Type_L1)
-cat("大类:", paste(lineages, collapse=", "), "\n\n")
+cat("Major lineages:", paste(lineages, collapse=", "), "\n\n")
 
 summary_rows <- list()
 for (lin in lineages) {
@@ -28,14 +28,14 @@ for (lin in lineages) {
   safe_name <- gsub("[/ ]", "_", lin)
   out_path <- file.path(out_dir, paste0("subset_", safe_name, ".rds"))
   saveRDS(sub, out_path)
-  cat(lin, ": 细胞数", ncol(sub), "，人数", n_people, "，用时", format(Sys.time() - t1), "-> 已保存至", out_path, "\n")
+  cat(lin, ": cells", ncol(sub), ", donors", n_people, ", elapsed", format(Sys.time() - t1), "-> saved to", out_path, "\n")
   summary_rows[[lin]] <- data.frame(lineage = lin, n_cells = ncol(sub), n_people = n_people, file = out_path)
   rm(sub); gc()
 }
 
 summary_df <- do.call(rbind, summary_rows)
 write.csv(summary_df, file.path(out_dir, "lineage_subset_summary.csv"), row.names = FALSE)
-cat("\n=== 拆分汇总 ===\n")
+cat("\n=== Split summary ===\n")
 print(summary_df)
 
-cat("\n全部完成，总用时:", format(Sys.time() - t0), "\n")
+cat("\nAll done, total elapsed:", format(Sys.time() - t0), "\n")
